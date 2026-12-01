@@ -4,6 +4,7 @@ import { displayName } from "@/lib/display";
 import { Avatar } from "./avatar";
 import { Brand } from "./brand";
 import { NavLinks } from "./nav-links";
+import { WalletLink } from "./wallet-link";
 
 export function SiteHeader({ session }: { session: SessionUser | null }) {
   return (
@@ -16,6 +17,7 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
         <div className="nav-right">
           {session ? (
             <>
+              <WalletLink />
               <div className="nav-user">
                 <Avatar name={session.name} src={session.picture} />
                 <div className="nav-user-name">
@@ -30,7 +32,7 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
                   Sign out
                 </button>
               </form>
-              <Link href="/dashboard" className="btn btn-ghost btn-sm">
+              <Link href="/dashboard" className="btn btn-ghost btn-sm nav-dashboard">
                 Dashboard
               </Link>
             </>

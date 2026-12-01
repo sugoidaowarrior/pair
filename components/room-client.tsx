@@ -167,6 +167,9 @@ export function RoomClient({ user }: { user: SessionUser }) {
           <div className="label">Your position</div>
           <div className="big">1,200 USDC</div>
           <div className="sub">0.8% of the raise / 16,438 HELIO / Demo position</div>
+          <Link href="/wallet" className="link-btn mt2">
+            Open your wallet <span aria-hidden="true">→</span>
+          </Link>
         </div>
         <div className="side-card">
           <div className="label">Next vote</div>

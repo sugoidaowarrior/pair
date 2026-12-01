@@ -21,7 +21,7 @@ The web interface, Google and X sign in, the protected investor room, and the fo
 
 ## Stack
 
-Next.js 16, React 19, TypeScript, CSS, and `jose` for the signed session cookie. Auth is Google and X OAuth 2.0 with PKCE. The session is a signed JWT cookie; there is no user database. The contract layer is not in this build.
+Next.js 16, React 19, TypeScript, CSS, `jose` for the signed session cookie, and `viem` for the testnet wallet. Auth is Google and X OAuth 2.0 with PKCE. The session is a signed JWT cookie; there is no user database. The contract layer is not in this build.
 
 ## Run the app
 
@@ -73,6 +73,14 @@ npm run dev:session
 
 That prints a development session token. The protected routes can be tested with that token. The token is not for production.
 
+## Wallet
+
+Every signed in account gets a testnet wallet on Base Sepolia. The wallet is created in the browser on first use. The private key is stored in `localStorage` for that account and is never sent to the server. The platform does not custody it.
+
+The wallet page shows the address, its QR code, the testnet ETH balance, a send form, and a receive address. It can send testnet ETH to any Base Sepolia address. Use a Base Sepolia faucet to fund it.
+
+Clearing site data removes the key. Export the private key before you clear the browser or switch devices. The same account on another browser gets a new wallet. The wallet has no real value.
+
 ## Deploy to Vercel
 
 1. Push this private repo to GitHub.
@@ -98,6 +106,7 @@ The build has no database and no native dependencies.
 3. The investor room with a working composer and local demo posts.
 4. The founder dashboard with a demo raise, tranche timeline, cap table, and questions.
 5. The commit modal with a simulated testnet commitment.
+6. The browser wallet with receive, send, QR, balance, and private key export.
 
 The demo data is sample data. The platform does not take custody, move funds, or issue a token in this build.
 

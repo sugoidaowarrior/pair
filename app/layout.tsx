@@ -4,6 +4,7 @@ import { Cormorant_Garamond, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { getSession } from "@/lib/auth";
 import { SiteHeader } from "@/components/site-header";
+import { WalletBootstrap } from "@/components/wallet-bootstrap";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <SiteHeader session={session} />
+        <WalletBootstrap sub={session?.sub ?? null} />
         {children}
       </body>
     </html>

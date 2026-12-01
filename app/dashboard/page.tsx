@@ -37,6 +37,7 @@ export default async function DashboardPage() {
           <Link href="#milestones">Milestones</Link>
           <Link href="#investors">Investors</Link>
           <Link href="/room">Room</Link>
+          <Link href="/wallet">Wallet</Link>
           <div className="dash-note">Testnet mode. No KYC. Simulated USDC.</div>
         </aside>
 
