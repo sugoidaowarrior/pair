@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { SessionUser } from "@/lib/auth";
+import { displayName } from "@/lib/display";
 import { Avatar } from "./avatar";
 import { Brand } from "./brand";
 import { NavLinks } from "./nav-links";
@@ -18,7 +19,7 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
               <div className="nav-user">
                 <Avatar name={session.name} src={session.picture} />
                 <div className="nav-user-name">
-                  {session.name}
+                  {displayName(session.name)}
                   <span className="nav-user-meta">
                     {session.provider === "google" ? "Google" : session.username ? `@${session.username}` : "X"}
                   </span>

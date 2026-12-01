@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { SessionUser } from "@/lib/auth";
+import { displayName } from "@/lib/display";
 import { Avatar } from "./avatar";
 import { Toast, useToast } from "./toast";
 
@@ -58,7 +59,7 @@ export function RoomClient({ user }: { user: SessionUser }) {
     setPosts((current) => [
       {
         id: `local-${Date.now()}`,
-        name: user.name,
+        name: displayName(user.name),
         role: providerLabel,
         time: "Now",
         text,
@@ -95,7 +96,7 @@ export function RoomClient({ user }: { user: SessionUser }) {
       <div className="room-feed">
         <div className="room-head">
           <div>
-            <div className="eyebrow">Demo room / 37 investors / Signed in as {user.name}</div>
+            <div className="eyebrow">Demo room / 37 investors / Signed in as {displayName(user.name)}</div>
             <h2>Helio / Investor room</h2>
           </div>
           <Link className="btn btn-ghost btn-sm" href="/builds/helio">

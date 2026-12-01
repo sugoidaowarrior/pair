@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
+import { displayName } from "@/lib/display";
 import { requireSession } from "@/lib/auth";
 
 export const metadata = {
@@ -42,7 +43,7 @@ export default async function DashboardPage() {
         <div className="dash-main">
           <div className="dash-head">
             <div>
-              <div className="eyebrow">Founder demo / Signed in as {user.name}</div>
+              <div className="eyebrow">Founder demo / Signed in as {displayName(user.name)}</div>
               <h1>Good evening, Ada.</h1>
               <p>Your raise is 64% funded. Milestone 1 vote is open.</p>
             </div>

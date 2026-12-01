@@ -119,14 +119,14 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:-.02em}
 .need{padding:26px 32px 10px 0;border-right:1px solid var(--line)}
 .need:last-child{border-right:0;padding-right:0}
 .need .n{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted)}
-.need h3{font-size:26px;margin:14px 0 10px}
+.need h3{font-size:26px;margin:26px 0 10px}
 .need p{font-size:14px;line-height:1.6;color:var(--muted);max-width:32ch}
 .how{padding:24px 0 96px}
 .how-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
 .step{padding:26px 26px 10px 0;border-right:1px solid var(--line)}
 .step:last-child{border-right:0;padding-right:0}
 .step-n{font-family:var(--serif);font-size:44px;line-height:1;color:var(--line-2)}
-.step h3{font-size:24px;margin:18px 0 8px}
+.step h3{font-size:24px;margin:36px 0 8px}
 .step p{font-size:14px;line-height:1.6;color:var(--muted);max-width:28ch}
 .band{position:relative;overflow:hidden;background:var(--dark);color:var(--dark-ink)}
 .band-inner{position:relative;z-index:2;display:grid;grid-template-columns:1.2fr .8fr;gap:64px;padding:96px 0;align-items:end}
@@ -557,3 +557,13 @@ body[data-screen="room"] .site-foot,body[data-screen="dashboard"] .site-foot,bod
 .auth-card .fine a{color:var(--accent);border-bottom:1px solid var(--line-2);padding-bottom:1px}
 .auth-card .fine a:hover{color:var(--ink);border-color:var(--ink)}
 .auth-caption span{display:block}
+
+/* Keep the column rules centered in the gutters and pull the content away from them. */
+@media(min-width:861px){
+  .need:nth-child(n+2){padding-left:32px}
+  .step:nth-child(n+2){padding-left:26px}
+}
+
+@media(min-width:561px) and (max-width:860px){
+  .step:nth-child(2n){padding-left:26px}
+}
