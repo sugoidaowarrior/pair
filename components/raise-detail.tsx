@@ -1,0 +1,606 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  createPublicClient,
+  createWalletClient,
+  formatEther,
+  http,
+  parseEther,
+  type Address,
+  type Transport,
+  type WalletClient
+} from "viem";
+import { baseSepolia } from "viem/chains";
+import type { PrivateKeyAccount } from "viem/accounts";
+import type { SessionUser } from "@/lib/auth";
+import {
+  explorerAddress,
+  explorerTx,
+  raiseAbi,
+  raiseStateLabel,
+  tokenAbi
+} from "@/lib/contracts";
+import { ensureWallet, getWalletAccount } from "@/lib/wallet";
+
+type RaiseData = {
+  founder: Address;
+  treasury: Address;
+  projectToken: Address;
+  stockToken: Address;
+  softCap: bigint;
+  hardCap: bigint;
+  deadline: bigint;
+  totalRaised: bigint;
+  state: number;
+  pool: Address;
+  founderClaimable: bigint;
+  founderTokensUnlocked: bigint;
+  nextMilestone: number;
+  voteOpen: boolean;
+  voteEnd: bigint;
+  voteId: bigint;
+  voteMilestone: number;
+  votesFor: bigint;
+  votesAgainst: bigint;
+  name: string;
+  symbol: string;
+  contribution: bigint;
+  claimable: bigint;
+  claimed: boolean;
+  hasVoted: boolean;
+  passed: [boolean, boolean, boolean];
+};
+
+type PairWallet = WalletClient<Transport, typeof baseSepolia, PrivateKeyAccount>;
+
+export function RaiseDetail({ address, user }: { address: Address; user: SessionUser }) {
+  const [data, setData] = useState<RaiseData | null>(null);
+  const [walletAddress, setWalletAddress] = useState<Address | null>(null);
+  const [amount, setAmount] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [tx, setTx] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const rpcUrl = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC;
+  const publicClient = useMemo(
+    () => createPublicClient({ chain: baseSepolia, transport: http(rpcUrl || undefined) }),
+    [rpcUrl]
+  );
+
+  useEffect(() => {
+    try {
+      const stored = ensureWallet(user.sub);
+      setWalletAddress(getWalletAccount(stored).address);
+    } catch {
+      setError("The browser wallet could not be loaded.");
+    }
+  }, [user.sub]);
+
+  const load = useCallback(async () => {
+    if (!walletAddress) return;
+    try {
+      const [
+        founder,
+        treasury,
+        projectToken,
+        stockToken,
+        softCap,
+        hardCap,
+        deadline,
+        totalRaised,
+        state,
+        pool,
+        founderClaimable,
+        founderTokensUnlocked,
+        nextMilestone,
+        voteOpen,
+        voteEnd,
+        voteId,
+        voteMilestone,
+        votesFor,
+        votesAgainst,
+        contribution,
+        claimable,
+        claimed
+      ] = await Promise.all([
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "founder" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "treasury" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "projectToken" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "stockToken" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "softCap" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "hardCap" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "deadline" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "totalRaised" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "state" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "pool" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "founderClaimable" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "founderTokensUnlocked" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "nextMilestone" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "voteOpen" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "voteEnd" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "voteId" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "voteMilestone" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "votesFor" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "votesAgainst" }),
+        publicClient.readContract({
+          address,
+          abi: raiseAbi,
+          functionName: "contributions",
+          args: [walletAddress]
+        }),
+        publicClient.readContract({
+          address,
+          abi: raiseAbi,
+          functionName: "getClaimable",
+          args: [walletAddress]
+        }),
+        publicClient.readContract({
+          address,
+          abi: raiseAbi,
+          functionName: "claimed",
+          args: [walletAddress]
+        })
+      ]);
+
+      const [name, symbol] = await Promise.all([
+        publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "name" }),
+        publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "symbol" })
+      ]);
+
+      const [passedOne, passedTwo, passedThree, hasVoted] = await Promise.all([
+        publicClient.readContract({
+          address,
+          abi: raiseAbi,
+          functionName: "milestonePassed",
+          args: [1]
+        }),
+        publicClient.readContract({
+          address,
+          abi: raiseAbi,
+          functionName: "milestonePassed",
+          args: [2]
+        }),
+        publicClient.readContract({
+          address,
+          abi: raiseAbi,
+          functionName: "milestonePassed",
+          args: [3]
+        }),
+        publicClient.readContract({
+          address,
+          abi: raiseAbi,
+          functionName: "hasVoted",
+          args: [voteId, walletAddress]
+        })
+      ]);
+
+      setData({
+        founder,
+        treasury,
+        projectToken,
+        stockToken,
+        softCap,
+        hardCap,
+        deadline,
+        totalRaised,
+        state,
+        pool,
+        founderClaimable,
+        founderTokensUnlocked,
+        nextMilestone,
+        voteOpen,
+        voteEnd,
+        voteId,
+        voteMilestone,
+        votesFor,
+        votesAgainst,
+        name,
+        symbol,
+        contribution,
+        claimable,
+        claimed,
+        hasVoted,
+        passed: [passedOne, passedTwo, passedThree]
+      });
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The raise could not be read.");
+    } finally {
+      setLoading(false);
+    }
+  }, [address, publicClient, walletAddress]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function run(action: (wallet: PairWallet, account: PrivateKeyAccount) => Promise<`0x${string}`>) {
+    setBusy(true);
+    setError(null);
+    setTx(null);
+    try {
+      const stored = ensureWallet(user.sub);
+      const account = getWalletAccount(stored);
+      const wallet = createWalletClient({
+        account,
+        chain: baseSepolia,
+        transport: http(rpcUrl || undefined)
+      });
+      const hash = await action(wallet, account);
+      setTx(hash);
+      await publicClient.waitForTransactionReceipt({ hash });
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The transaction did not go through.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading || !data) {
+    return <div className="live-loading">Reading the raise...</div>;
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const isActive = data.state === 0;
+  const isSuccess = data.state === 1;
+  const isFailed = data.state === 2;
+  const isFounder = data.founder.toLowerCase() === walletAddress?.toLowerCase();
+  const hasContribution = data.contribution > BigInt(0);
+  const canCommit = isActive && now < Number(data.deadline) && data.totalRaised < data.hardCap;
+  const canFinalize = isActive && (now >= Number(data.deadline) || data.totalRaised >= data.hardCap);
+  const canClaim = isSuccess && hasContribution && !data.claimed;
+  const canRefund = isFailed && hasContribution;
+  const canVote =
+    isSuccess &&
+    data.voteOpen &&
+    now < Number(data.voteEnd) &&
+    hasContribution &&
+    !data.hasVoted;
+  const canWithdraw = isFounder && isSuccess && data.founderClaimable > BigInt(0);
+  const canOpen = isFounder && isSuccess && !data.voteOpen && data.nextMilestone <= 3;
+  const canFinalizeVote = isSuccess && data.voteOpen && now >= Number(data.voteEnd);
+
+  return (
+    <>
+      <div className="live-head">
+        <div className="eyebrow">Live raise / Base Sepolia</div>
+        <h1>{data.name}.</h1>
+        <p className="lead">
+          {data.symbol} paired with NVDAc test stock. The founder is {data.founder.slice(0, 6)}...{data.founder.slice(-4)}.
+        </p>
+        <div className="live-head-actions">
+          <span className="pill">
+            <span className="dot blue" />
+            {raiseStateLabel(data.state)}
+          </span>
+          <a className="link-btn" href={explorerAddress(address)} target="_blank" rel="noreferrer">
+            Basescan <span aria-hidden="true">→</span>
+          </a>
+          <button className="link-btn" type="button" onClick={() => void load()}>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      {error && <div className="live-error">{error}</div>}
+      {tx && (
+        <div className="live-tx">
+          Transaction sent.{" "}
+          <a href={explorerTx(tx)} target="_blank" rel="noreferrer">
+            View on Basescan <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      )}
+
+      <div className="live-stats">
+        <div>
+          <b>{formatEther(data.totalRaised)} ETH</b>
+          <span>Raised of {formatEther(data.hardCap)} ETH</span>
+        </div>
+        <div>
+          <b>{formatEther(data.softCap)} ETH</b>
+          <span>Minimum raise</span>
+        </div>
+        <div>
+          <b>{new Date(Number(data.deadline) * 1000).toLocaleDateString()}</b>
+          <span>Deadline</span>
+        </div>
+        <div>
+          <b>{data.nextMilestone > 3 ? "Done" : `Milestone ${data.nextMilestone}`}</b>
+          <span>{data.voteOpen ? "Vote open" : "Next gate"}</span>
+        </div>
+      </div>
+
+      <div className="live-grid">
+        <section className="live-card">
+          <div className="label">Commit</div>
+          <h2>{canCommit ? "Back the build." : isActive ? "The raise is closed." : "Commit closed."}</h2>
+          {canCommit ? (
+            <>
+              <p className="fine">Send testnet ETH to the raise. The wallet signs the transaction.</p>
+              <div className="live-form">
+                <label className="form-field">
+                  <span>Amount (ETH)</span>
+                  <input
+                    className="live-input"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    placeholder="0.005"
+                    inputMode="decimal"
+                  />
+                </label>
+                <button
+                  className="btn btn-primary"
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    void run((wallet) =>
+                      wallet.writeContract({
+                        address,
+                        abi: raiseAbi,
+                        functionName: "commit",
+                        value: parseEther(amount || "0")
+                      })
+                    )
+                  }
+                >
+                  {busy ? "Signing..." : "Commit ETH"}
+                </button>
+              </div>
+            </>
+          ) : canFinalize ? (
+            <>
+              <p className="fine">The window is closed. Finalize the raise to open the pool and move to milestone votes.</p>
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void run((wallet) =>
+                    wallet.writeContract({ address, abi: raiseAbi, functionName: "finalize" })
+                  )
+                }
+              >
+                {busy ? "Finalizing..." : "Finalize the raise"}
+              </button>
+            </>
+          ) : (
+            <p className="fine">
+              {isSuccess ? "The raise succeeded. The pool is open." : "The raise did not reach the minimum."}
+            </p>
+          )}
+        </section>
+
+        <section className="live-card">
+          <div className="label">Your position</div>
+          <h2>{hasContribution ? "In the room." : "Not a backer yet."}</h2>
+          <div className="live-meta">
+            <div>
+              <span>Contribution</span>
+              <b>{formatEther(data.contribution)} ETH</b>
+            </div>
+            <div>
+              <span>Claimable</span>
+              <b>{formatEther(data.claimable)} {data.symbol}</b>
+            </div>
+          </div>
+          <div className="live-actions">
+            {canClaim && (
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void run((wallet) =>
+                    wallet.writeContract({ address, abi: raiseAbi, functionName: "claimTokens" })
+                  )
+                }
+              >
+                Claim tokens
+              </button>
+            )}
+            {canRefund && (
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void run((wallet) =>
+                    wallet.writeContract({ address, abi: raiseAbi, functionName: "refund" })
+                  )
+                }
+              >
+                Refund
+              </button>
+            )}
+            {data.claimed && <span className="live-note">Tokens claimed.</span>}
+          </div>
+        </section>
+      </div>
+
+      <div className="live-grid mt4">
+        <section className="live-card">
+          <div className="label">Milestones</div>
+          <h2>The gates.</h2>
+          <div className="live-milestones">
+            {[1, 2, 3].map((milestone) => (
+              <div key={milestone} className={`live-milestone${data.passed[milestone - 1] ? " passed" : ""}`}>
+                <span>{String(milestone).padStart(2, "0")}</span>
+                <div>
+                  <b>Milestone {milestone}</b>
+                  <small>
+                    {data.passed[milestone - 1]
+                      ? "Released"
+                      : data.voteMilestone === milestone && data.voteOpen
+                        ? "Voting now"
+                        : "Locked"}
+                  </small>
+                </div>
+              </div>
+            ))}
+          </div>
+          {canVote && (
+            <div className="live-vote">
+              <div className="live-note">
+                Vote on milestone {data.voteMilestone}. For {formatEther(data.votesFor)} / Against{" "}
+                {formatEther(data.votesAgainst)}.
+              </div>
+              <div className="live-actions">
+                <button
+                  className="btn btn-primary"
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    void run((wallet) =>
+                      wallet.writeContract({ address, abi: raiseAbi, functionName: "vote", args: [true] })
+                    )
+                  }
+                >
+                  Vote yes
+                </button>
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    void run((wallet) =>
+                      wallet.writeContract({ address, abi: raiseAbi, functionName: "vote", args: [false] })
+                    )
+                  }
+                >
+                  Vote no
+                </button>
+              </div>
+            </div>
+          )}
+          {canFinalizeVote && (
+            <button
+              className="btn btn-ghost"
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void run((wallet) =>
+                  wallet.writeContract({ address, abi: raiseAbi, functionName: "finalizeMilestone" })
+                )
+              }
+            >
+              Finalize the milestone vote
+            </button>
+          )}
+          {data.voteOpen && !canVote && (
+            <p className="live-note">
+              The vote is open. {data.hasVoted ? "You have voted." : "Only backers can vote."}
+            </p>
+          )}
+        </section>
+
+        <section className="live-card">
+          <div className="label">Founder</div>
+          <h2>{isFounder ? "Your raise." : "The founder side."}</h2>
+          <div className="live-meta">
+            <div>
+              <span>Claimable now</span>
+              <b>{formatEther(data.founderClaimable)} ETH</b>
+            </div>
+            <div>
+              <span>Founder tokens unlocked</span>
+              <b>{formatEther(data.founderTokensUnlocked)} {data.symbol}</b>
+            </div>
+          </div>
+          <div className="live-actions">
+            {canWithdraw && (
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void run((wallet) =>
+                    wallet.writeContract({ address, abi: raiseAbi, functionName: "withdrawFounder" })
+                  )
+                }
+              >
+                Withdraw the tranche
+              </button>
+            )}
+            {canOpen && (
+              <button
+                className="btn btn-ghost"
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void run((wallet) =>
+                    wallet.writeContract({ address, abi: raiseAbi, functionName: "openMilestoneVote" })
+                  )
+                }
+              >
+                Open milestone {data.nextMilestone} vote
+              </button>
+            )}
+          </div>
+          {!isFounder && <p className="live-note">Only the founder wallet can withdraw and open votes.</p>}
+        </section>
+      </div>
+
+      <div className="live-grid mt4">
+        <section className="live-card">
+          <div className="label">Contracts</div>
+          <h2>The pair.</h2>
+          <div className="live-contracts">
+            <div>
+              <span>Project token</span>
+              <a href={explorerAddress(data.projectToken)} target="_blank" rel="noreferrer">
+                {data.projectToken.slice(0, 10)}...{data.projectToken.slice(-6)}
+              </a>
+            </div>
+            <div>
+              <span>Stock token</span>
+              <a href={explorerAddress(data.stockToken)} target="_blank" rel="noreferrer">
+                {data.stockToken.slice(0, 10)}...{data.stockToken.slice(-6)}
+              </a>
+            </div>
+            <div>
+              <span>Pool</span>
+              {data.pool === "0x0000000000000000000000000000000000000000" ? (
+                <b className="live-note">Opens at finalize</b>
+              ) : (
+                <a href={explorerAddress(data.pool)} target="_blank" rel="noreferrer">
+                  {data.pool.slice(0, 10)}...{data.pool.slice(-6)}
+                </a>
+              )}
+            </div>
+            <div>
+              <span>Treasury</span>
+              <a href={explorerAddress(data.treasury)} target="_blank" rel="noreferrer">
+                {data.treasury.slice(0, 10)}...{data.treasury.slice(-6)}
+              </a>
+            </div>
+          </div>
+          <p className="live-note">
+            The stock is a test token on Base Sepolia. It is not real NVDA equity. The project token is not a security
+            offering.
+          </p>
+        </section>
+
+        <section className="live-card">
+          <div className="label">Room</div>
+          <h2>The same room.</h2>
+          <p className="fine">
+            Every backer gets a seat. The founder posts the evidence. The milestone vote decides the next tranche.
+          </p>
+          <div className="live-actions">
+            <Link className="btn btn-ghost" href="/room">
+              Open the demo room
+            </Link>
+            <Link className="btn btn-ghost" href={explorerAddress(address)} target="_blank" rel="noreferrer">
+              Read the contract
+            </Link>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}

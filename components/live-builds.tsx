@@ -1,0 +1,142 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { createPublicClient, formatEther, http, type Address } from "viem";
+import { baseSepolia } from "viem/chains";
+import {
+  PAIR_FACTORY,
+  factoryAbi,
+  isPairConfigured,
+  raiseAbi,
+  raiseStateLabel,
+  tokenAbi
+} from "@/lib/contracts";
+
+type LiveBuild = {
+  address: Address;
+  name: string;
+  symbol: string;
+  total: bigint;
+  cap: bigint;
+  deadline: bigint;
+  state: number;
+};
+
+export function LiveBuilds() {
+  const [items, setItems] = useState<LiveBuild[]>([]);
+  const [loading, setLoading] = useState(true);
+  const rpcUrl = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC;
+  const publicClient = useMemo(
+    () => createPublicClient({ chain: baseSepolia, transport: http(rpcUrl || undefined) }),
+    [rpcUrl]
+  );
+
+  useEffect(() => {
+    if (!isPairConfigured()) {
+      setLoading(false);
+      return;
+    }
+    const factoryAddress = PAIR_FACTORY as Address;
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const count = await publicClient.readContract({
+          address: factoryAddress,
+          abi: factoryAbi,
+          functionName: "raiseCount"
+        });
+        const list: LiveBuild[] = [];
+        for (let index = BigInt(0); index < count; index++) {
+          const raiseAddress = await publicClient.readContract({
+            address: factoryAddress,
+            abi: factoryAbi,
+            functionName: "raises",
+            args: [index]
+          });
+          const [projectToken, total, cap, deadline, state] = await Promise.all([
+            publicClient.readContract({
+              address: raiseAddress,
+              abi: raiseAbi,
+              functionName: "projectToken"
+            }),
+            publicClient.readContract({
+              address: raiseAddress,
+              abi: raiseAbi,
+              functionName: "totalRaised"
+            }),
+            publicClient.readContract({
+              address: raiseAddress,
+              abi: raiseAbi,
+              functionName: "hardCap"
+            }),
+            publicClient.readContract({
+              address: raiseAddress,
+              abi: raiseAbi,
+              functionName: "deadline"
+            }),
+            publicClient.readContract({
+              address: raiseAddress,
+              abi: raiseAbi,
+              functionName: "state"
+            })
+          ]);
+          const [name, symbol] = await Promise.all([
+            publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "name" }),
+            publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "symbol" })
+          ]);
+          list.push({ address: raiseAddress, name, symbol, total, cap, deadline, state });
+        }
+        if (!cancelled) setItems(list);
+      } catch {
+        if (!cancelled) setItems([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [publicClient]);
+
+  if (!isPairConfigured()) return null;
+  if (loading) return <div className="live-loading">Reading the factory...</div>;
+  if (items.length === 0) return null;
+
+  return (
+    <section className="live-builds">
+      <div className="section-head">
+        <div>
+          <div className="eyebrow">Onchain builds</div>
+          <h2>Live raises.</h2>
+        </div>
+        <div className="side">{items.length} on Base Sepolia</div>
+      </div>
+      <div className="live-build-grid">
+        {items.map((item) => (
+          <Link key={item.address} href={`/raise/${item.address}`} className="live-build-card">
+            <div className="live-build-top">
+              <span className="pill">
+                <span className="dot blue" />
+                {raiseStateLabel(item.state)}
+              </span>
+              <span className="tiny">{new Date(Number(item.deadline) * 1000).toLocaleDateString()}</span>
+            </div>
+            <h3>{item.name}</h3>
+            <p>{item.symbol} / paired with NVDAc test stock</p>
+            <div className="live-build-meta">
+              <b>{formatEther(item.total)} ETH</b>
+              <span>of {formatEther(item.cap)} ETH</span>
+            </div>
+            <span className="link-btn">
+              Open the raise <span aria-hidden="true">→</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}

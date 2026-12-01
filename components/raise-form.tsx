@@ -1,8 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import {
+  createPublicClient,
+  createWalletClient,
+  formatEther,
+  http,
+  parseEther,
+  parseEventLogs,
+  type Address
+} from "viem";
+import { baseSepolia } from "viem/chains";
 import type { SessionUser } from "@/lib/auth";
+import { PAIR_FACTORY, explorerTx, factoryAbi, isPairConfigured } from "@/lib/contracts";
+import { ensureWallet, getWalletAccount } from "@/lib/wallet";
 
 type RaiseDraft = {
   name: string;
@@ -10,10 +22,20 @@ type RaiseDraft = {
   liveUrl: string;
   live: string;
   evidence: string;
-  target: string;
-  allocation: string;
+  symbol: string;
+  softCap: string;
+  hardCap: string;
+  days: string;
   milestones: [string, string, string];
   pair: string;
+};
+
+type LiveResult = {
+  raise: string;
+  token: string;
+  tx: string;
+  name: string;
+  symbol: string;
 };
 
 const EMPTY: RaiseDraft = {
@@ -22,8 +44,10 @@ const EMPTY: RaiseDraft = {
   liveUrl: "",
   live: "",
   evidence: "",
-  target: "",
-  allocation: "30",
+  symbol: "",
+  softCap: "",
+  hardCap: "",
+  days: "7",
   milestones: ["", "", ""],
   pair: "NVDAc"
 };
@@ -34,29 +58,52 @@ export function RaiseForm({ user }: { user: SessionUser }) {
   const [saved, setSaved] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [balance, setBalance] = useState<bigint | null>(null);
+  const [live, setLive] = useState<LiveResult | null>(null);
+
+  const rpcUrl = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC;
+  const publicClient = useMemo(
+    () => createPublicClient({ chain: baseSepolia, transport: http(rpcUrl || undefined) }),
+    [rpcUrl]
+  );
 
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(storageKey);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as Partial<RaiseDraft>;
-      setForm({
-        ...EMPTY,
-        ...parsed,
-        milestones:
-          Array.isArray(parsed.milestones) && parsed.milestones.length === 3
-            ? (parsed.milestones as [string, string, string])
-            : EMPTY.milestones
-      });
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<RaiseDraft>;
+        setForm({
+          ...EMPTY,
+          ...parsed,
+          milestones:
+            Array.isArray(parsed.milestones) && parsed.milestones.length === 3
+              ? (parsed.milestones as [string, string, string])
+              : EMPTY.milestones
+        });
+      }
     } catch {
       // A missing or malformed draft starts from the empty form.
     }
-  }, [storageKey]);
+    try {
+      const stored = ensureWallet(user.sub);
+      const account = getWalletAccount(stored);
+      setWalletAddress(account.address);
+      void publicClient
+        .getBalance({ address: account.address })
+        .then(setBalance)
+        .catch(() => setBalance(null));
+    } catch {
+      setError("The browser wallet could not be loaded.");
+    }
+  }, [publicClient, storageKey, user.sub]);
 
   function setField<K extends keyof RaiseDraft>(key: K, value: RaiseDraft[K]) {
     setForm((current) => ({ ...current, [key]: value }));
     setSaved(false);
     setSubmitted(false);
+    setLive(null);
   }
 
   function setMilestone(index: number, value: string) {
@@ -67,6 +114,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
     });
     setSaved(false);
     setSubmitted(false);
+    setLive(null);
   }
 
   function persist() {
@@ -84,22 +132,131 @@ export function RaiseForm({ user }: { user: SessionUser }) {
     }
   }
 
-  function submit() {
+  function validate(): string | null {
     if (!form.name.trim() || !form.oneLine.trim() || !form.evidence.trim()) {
-      setError("Add the build name, the one line, and the evidence.");
+      return "Add the build name, the one line, and the evidence.";
+    }
+    const soft = Number(form.softCap);
+    const hard = Number(form.hardCap);
+    if (!form.softCap.trim() || !form.hardCap.trim() || !Number.isFinite(soft) || !Number.isFinite(hard)) {
+      return "Add the minimum raise and the target raise in ETH.";
+    }
+    if (soft <= 0 || hard <= soft) {
+      return "The target raise must be larger than the minimum raise.";
+    }
+    const days = Number(form.days);
+    if (!Number.isFinite(days) || days < 1 || days > 60) {
+      return "Set the raise window between 1 and 60 days.";
+    }
+    return null;
+  }
+
+  async function createOnchain() {
+    const validation = validate();
+    if (validation) {
+      setError(validation);
       return;
     }
-    if (!form.target.trim() || Number(form.target) <= 0) {
-      setError("Add a target raise above zero.");
-      return;
-    }
+    setBusy(true);
+    setError(null);
     try {
+      const stored = ensureWallet(user.sub);
+      const account = getWalletAccount(stored);
+      const wallet = createWalletClient({
+        account,
+        chain: baseSepolia,
+        transport: http(rpcUrl || undefined)
+      });
+      const now = Math.floor(Date.now() / 1000);
+      const deadline = BigInt(now + Math.max(1, Number(form.days)) * 86400);
+      const symbol = (
+        form.symbol.trim() || form.name.trim().replace(/[^a-zA-Z0-9]/g, "").slice(0, 6)
+      ).toUpperCase();
+      const hash = await wallet.writeContract({
+        address: PAIR_FACTORY as Address,
+        abi: factoryAbi,
+        functionName: "createRaise",
+        args: [
+          form.name.trim(),
+          symbol,
+          parseEther(form.softCap),
+          parseEther(form.hardCap),
+          deadline,
+          parseEther("1000"),
+          BigInt(86400),
+          3000
+        ]
+      });
+      const receipt = await publicClient.waitForTransactionReceipt({ hash });
+      const created = parseEventLogs({
+        abi: factoryAbi,
+        eventName: "RaiseCreated",
+        logs: receipt.logs
+      })[0];
+      if (!created) throw new Error("The factory did not return a raise event.");
+      setLive({
+        raise: String(created.args.raise),
+        token: String(created.args.projectToken),
+        tx: hash,
+        name: form.name.trim(),
+        symbol
+      });
       persist();
-      setSubmitted(true);
-      setError(null);
-    } catch {
-      setError("The idea could not be saved in this browser.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "The raise was not created. Check the wallet, the balance, and the form."
+      );
+    } finally {
+      setBusy(false);
     }
+  }
+
+  function submit() {
+    const validation = validate();
+    if (validation) {
+      setError(validation);
+      return;
+    }
+    if (!isPairConfigured()) {
+      try {
+        persist();
+        setSubmitted(true);
+        setError(null);
+      } catch {
+        setError("The idea could not be saved in this browser.");
+      }
+      return;
+    }
+    void createOnchain();
+  }
+
+  if (live) {
+    return (
+      <section className="raise-confirm">
+        <div className="eyebrow">Base Sepolia</div>
+        <h2>The raise is live.</h2>
+        <p>
+          {live.name} / {live.symbol}. The project token and the raise are deployed. The pool opens when the raise is
+          finalized.
+        </p>
+        <div className="live-links">
+          <Link className="btn btn-primary" href={`/raise/${live.raise}`}>
+            Open the live raise
+          </Link>
+          <a className="btn btn-ghost" href={explorerTx(live.tx)} target="_blank" rel="noreferrer">
+            View the transaction
+          </a>
+          <Link className="btn btn-ghost" href="/builds">
+            See the builds
+          </Link>
+        </div>
+        <div className="live-address">Raise {live.raise}</div>
+        <div className="live-address">Token {live.token}</div>
+        <p className="fine">Testnet assets only. No real funds. The founder is your browser wallet.</p>
+      </section>
+    );
   }
 
   if (submitted) {
@@ -108,8 +265,8 @@ export function RaiseForm({ user }: { user: SessionUser }) {
         <div className="eyebrow">Saved</div>
         <h2>The idea is saved.</h2>
         <p>
-          This demo saved the submission in this browser. No raise, token, or pool was created. The real intake needs the
-          pool contract and a database.
+          This deployment has no factory configured, so the idea was saved in this browser. No raise, token, or pool was
+          created.
         </p>
         <div className="raise-confirm-actions">
           <Link className="btn btn-primary" href="/dashboard">
@@ -126,8 +283,27 @@ export function RaiseForm({ user }: { user: SessionUser }) {
   return (
     <>
       <div className="notice raise-notice">
-        <b>Demo intake.</b> This form saves the idea in this browser. It does not deploy a token, open a raise, or create
-        a pool. The contract layer is not in this build.
+        <b>{isPairConfigured() ? "Live testnet raise." : "Demo intake."}</b>{" "}
+        {isPairConfigured()
+          ? "This form deploys a project token, opens a raise, and mints the test stock liquidity on Base Sepolia. The pool opens when the raise is finalized. No real funds."
+          : "The factory is not configured in this environment, so the form saves the idea in this browser. No raise or token is created."}
+      </div>
+
+      <div className="wallet-strip">
+        <div>
+          <div className="label">Founder wallet</div>
+          <div className="wallet-strip-address">{walletAddress ?? "Creating the wallet..."}</div>
+        </div>
+        <div className="wallet-strip-side">
+          <b>{balance !== null ? `${formatEther(balance)} ETH` : "..."}</b>
+          <a
+            href="https://www.coinbase.com/faucets/base-ethereum-sepolia-faucet"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Get testnet ETH <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
 
       <form
@@ -153,6 +329,16 @@ export function RaiseForm({ user }: { user: SessionUser }) {
               />
             </label>
             <label className="form-field">
+              <span>Token symbol</span>
+              <input
+                value={form.symbol}
+                onChange={(event) => setField("symbol", event.target.value.toUpperCase())}
+                placeholder="HELIO"
+                autoComplete="off"
+                maxLength={8}
+              />
+            </label>
+            <label className="form-field form-field-wide">
               <span>One line</span>
               <input
                 value={form.oneLine}
@@ -204,26 +390,39 @@ export function RaiseForm({ user }: { user: SessionUser }) {
           </div>
           <div className="form-grid">
             <label className="form-field">
-              <span>Target raise (USD)</span>
+              <span>Minimum raise (ETH)</span>
               <input
-                value={form.target}
-                onChange={(event) => setField("target", event.target.value)}
-                placeholder="250000"
+                value={form.softCap}
+                onChange={(event) => setField("softCap", event.target.value)}
+                placeholder="0.01"
                 inputMode="decimal"
               />
             </label>
             <label className="form-field">
-              <span>Founder allocation (max 30%)</span>
+              <span>Target raise (ETH)</span>
               <input
-                value={form.allocation}
-                onChange={(event) => setField("allocation", event.target.value)}
-                placeholder="30"
+                value={form.hardCap}
+                onChange={(event) => setField("hardCap", event.target.value)}
+                placeholder="0.05"
                 inputMode="decimal"
+              />
+            </label>
+            <label className="form-field">
+              <span>Raise window (days)</span>
+              <input
+                value={form.days}
+                onChange={(event) => setField("days", event.target.value)}
+                placeholder="7"
+                inputMode="numeric"
               />
             </label>
             <label className="form-field">
               <span>Pair</span>
               <input value={form.pair} readOnly aria-readonly="true" />
+            </label>
+            <label className="form-field">
+              <span>Founder allocation</span>
+              <input value="30% / locked until milestone votes" readOnly aria-readonly="true" />
             </label>
           </div>
           <div className="form-grid">
@@ -258,10 +457,10 @@ export function RaiseForm({ user }: { user: SessionUser }) {
         </section>
 
         <div className="form-actions">
-          <button className="btn btn-primary" type="submit">
-            Submit for review
+          <button className="btn btn-primary" type="submit" disabled={busy}>
+            {busy ? "Creating the raise..." : isPairConfigured() ? "Create the raise" : "Save the idea"}
           </button>
-          <button className="btn btn-ghost" type="button" onClick={saveDraft}>
+          <button className="btn btn-ghost" type="button" onClick={saveDraft} disabled={busy}>
             {saved ? "Draft saved" : "Save draft"}
           </button>
           {error && <span className="form-error">{error}</span>}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FilterTabs } from "@/components/filter-tabs";
+import { LiveBuilds } from "@/components/live-builds";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata = {
@@ -20,8 +21,10 @@ export default function BuildsPage() {
 
         <div className="builds-filters">
           <FilterTabs />
-          <span className="label">0 live builds / 1 demo</span>
+          <span className="label">Live builds / 1 demo</span>
         </div>
+
+        <LiveBuilds />
 
         <div className="builds-empty">
           <div className="empty-side">

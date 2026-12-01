@@ -8,7 +8,7 @@ PAIR is a stock paired fundraising platform on Base. Founders raise against a wo
 
 Testnet first. Base Sepolia. No KYC on testnet. The mainnet path is documented but not live.
 
-The web interface, Google sign in, the three sign in roles, the protected investor room, the founder dashboard, and the founder intake form are in this repo. The onchain contracts and the testnet token flows are the next layer. The demo data is labelled and no funds move.
+The web interface, Google sign in, the three sign in roles, the protected investor room, the founder dashboard, the founder intake, and the Foundry contract layer are in this repo. The testnet deployment is waiting on Base Sepolia gas. The demo data is labelled and no real funds move.
 
 ## What is in this repo
 
@@ -18,10 +18,11 @@ The web interface, Google sign in, the three sign in roles, the protected invest
 4. `research/` and `PAIR_Research_Monograph.pdf` hold the research monograph.
 5. `spikes/nvdac/` proves the NVDAc secondary transfer policy.
 6. `docs/testnet_scope.md` is the testnet scope.
+7. `contracts/` is the Foundry project: the factory, the project token, the raise, the pool, the test stock, and 16 tests.
 
 ## Stack
 
-Next.js 16, React 19, TypeScript, CSS, `jose` for the signed session cookie, and `viem` for the testnet wallet. Auth is Google OAuth 2.0 with PKCE. The session is a signed JWT cookie that carries the role; there is no user database. The contract layer is not in this build.
+Next.js 16, React 19, TypeScript, CSS, `jose` for the signed session cookie, `viem` for the testnet wallet and the live contracts, and Foundry with Solidity 0.8.24 for the contracts. Auth is Google OAuth 2.0 with PKCE. The session is a signed JWT cookie that carries the role; there is no user database. The contract layer is in `contracts/`.
 
 ## Run the app
 
@@ -85,10 +86,10 @@ Clearing site data removes the key. Export the private key before you clear the 
 
 1. Push this private repo to GitHub.
 2. Import it in Vercel and give the Vercel GitHub app access to the private repo.
-3. Add `AUTH_SECRET`, `APP_URL`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in the Vercel project settings.
-4. Set `APP_URL` to the Vercel URL.
+3. Add `AUTH_SECRET`, `APP_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `NEXT_PUBLIC_PAIR_FACTORY` in the Vercel project settings.
+4. Set `APP_URL` to the Vercel URL and `NEXT_PUBLIC_PAIR_FACTORY` to the deployed factory.
 5. Deploy. Then add the Vercel callback URL to Google.
-6. Redeploy if you change `APP_URL`.
+6. Redeploy if you change `APP_URL` or the factory.
 
 Or deploy from the CLI:
 
@@ -107,9 +108,10 @@ The build has no database and no native dependencies.
 4. The founder dashboard with a demo raise, tranche timeline, cap table, and questions.
 5. The commit modal with a simulated testnet commitment.
 6. The browser wallet with receive, send, QR, balance, and private key export.
-7. The founder intake form, which saves a demo draft in the browser. It does not create a raise or a pool.
+7. The founder intake form, which creates a live testnet raise when the factory is configured. Without a factory it saves a demo draft.
+8. The live raise page with commitments, finalization, token claims, milestone votes, founder withdrawals, and the pool links.
 
-The demo data is sample data. The platform does not take custody, move funds, or issue a token in this build. The founder intake is a local draft; no contract or pool exists.
+The testnet contracts are tested with 16 Foundry tests. The deployment needs Base Sepolia ETH. The testnet token and stock have no value. No real funds move.
 
 ## Run the spike
 
