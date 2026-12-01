@@ -8,12 +8,12 @@ PAIR is a stock paired fundraising platform on Base. Founders raise against a wo
 
 Testnet first. Base Sepolia. No KYC on testnet. The mainnet path is documented but not live.
 
-The web interface, Google and X sign in, the protected investor room, and the founder dashboard are in this repo. The onchain contracts and the testnet token flows are the next layer. The demo data is labelled and no funds move.
+The web interface, Google sign in, the three sign in roles, the protected investor room, the founder dashboard, and the founder intake form are in this repo. The onchain contracts and the testnet token flows are the next layer. The demo data is labelled and no funds move.
 
 ## What is in this repo
 
-1. `app/` is the Next.js app: landing, builds, the Helio demo, sign in, the investor room, the founder dashboard, and the legal page.
-2. `components/` and `lib/` hold the interface, the signed session, and the Google and X OAuth routes.
+1. `app/` is the Next.js app: landing, builds, the Helio demo, sign in, the role selection, the investor room, the founder dashboard, the founder intake, and the legal page.
+2. `components/` and `lib/` hold the interface, the signed session, the role model, and the Google OAuth route.
 3. `design/` holds the light UI prototype and the screens.
 4. `research/` and `PAIR_Research_Monograph.pdf` hold the research monograph.
 5. `spikes/nvdac/` proves the NVDAc secondary transfer policy.
@@ -21,7 +21,7 @@ The web interface, Google and X sign in, the protected investor room, and the fo
 
 ## Stack
 
-Next.js 16, React 19, TypeScript, CSS, `jose` for the signed session cookie, and `viem` for the testnet wallet. Auth is Google and X OAuth 2.0 with PKCE. The session is a signed JWT cookie; there is no user database. The contract layer is not in this build.
+Next.js 16, React 19, TypeScript, CSS, `jose` for the signed session cookie, and `viem` for the testnet wallet. Auth is Google OAuth 2.0 with PKCE. The session is a signed JWT cookie that carries the role; there is no user database. The contract layer is not in this build.
 
 ## Run the app
 
@@ -41,9 +41,9 @@ npm run dev
 
 The landing is at `http://localhost:3000`. The builds page, the Helio demo, and the legal page are public. The investor room and the founder dashboard need a session.
 
-## Google and X sign in
+## Google sign in
 
-The sign in buttons read the four provider values from the environment. Without them the sign in page shows a clear config notice. To complete the live flow:
+The sign in button reads the two provider values from the environment. Without them the sign in page shows a clear config notice. To complete the live flow:
 
 ### Google
 
@@ -51,19 +51,19 @@ The sign in buttons read the four provider values from the environment. Without 
 2. Add `http://localhost:3000/api/auth/google/callback` and `https://yourproject.vercel.app/api/auth/google/callback` as authorized redirect URIs.
 3. Copy the client ID and client secret into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
-### X
-
-1. Open the X Developer Portal and create an app with OAuth 2.0.
-2. Set the app type to Web App.
-3. Add `http://localhost:3000/api/auth/x/callback` and `https://yourproject.vercel.app/api/auth/x/callback` as callback URLs.
-4. Set the permissions to `users.read`.
-5. Copy the client ID and client secret into `X_CLIENT_ID` and `X_CLIENT_SECRET`.
-
 The callback URL must match the URL in `APP_URL` exactly. The app derives the OAuth callback from `APP_URL`.
+
+## Roles
+
+The sign in page asks for one of three roles: founder, investor, or both. The role is stored in the signed session.
+
+1. A founder lands on the dashboard, can submit a build to the intake, and sees the founder tools.
+2. An investor lands on the builds page, sees the investor side, and has no founder dashboard link.
+3. Both sees the founder dashboard with a link to the investor view.
 
 ## Sessions
 
-The app signs a `pair_session` cookie with `AUTH_SECRET`. The cookie is HTTP only, lasts 7 days, and is `secure` on Vercel. Signing out clears it. The room and dashboard read the session on the server. There is no user database and no KYC on testnet.
+The app signs a `pair_session` cookie with `AUTH_SECRET`. The cookie is HTTP only, lasts 7 days, and is `secure` on Vercel. Signing out clears it. The room, dashboard, and founder intake read the session on the server. There is no user database and no KYC on testnet.
 
 For a local test without provider credentials, run:
 
@@ -85,9 +85,9 @@ Clearing site data removes the key. Export the private key before you clear the 
 
 1. Push this private repo to GitHub.
 2. Import it in Vercel and give the Vercel GitHub app access to the private repo.
-3. Add `AUTH_SECRET`, `APP_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `X_CLIENT_ID`, and `X_CLIENT_SECRET` in the Vercel project settings.
+3. Add `AUTH_SECRET`, `APP_URL`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in the Vercel project settings.
 4. Set `APP_URL` to the Vercel URL.
-5. Deploy. Then add the Vercel callback URLs to Google and X.
+5. Deploy. Then add the Vercel callback URL to Google.
 6. Redeploy if you change `APP_URL`.
 
 Or deploy from the CLI:
@@ -102,13 +102,14 @@ The build has no database and no native dependencies.
 ## What works now
 
 1. The landing, the builds empty state, the Helio demo, and the legal page.
-2. Google and X OAuth routes with state and PKCE, a signed session, and protected routes.
+2. Google OAuth with state and PKCE, a signed session with the founder, investor, and both roles, and protected routes.
 3. The investor room with a working composer and local demo posts.
 4. The founder dashboard with a demo raise, tranche timeline, cap table, and questions.
 5. The commit modal with a simulated testnet commitment.
 6. The browser wallet with receive, send, QR, balance, and private key export.
+7. The founder intake form, which saves a demo draft in the browser. It does not create a raise or a pool.
 
-The demo data is sample data. The platform does not take custody, move funds, or issue a token in this build.
+The demo data is sample data. The platform does not take custody, move funds, or issue a token in this build. The founder intake is a local draft; no contract or pool exists.
 
 ## Run the spike
 

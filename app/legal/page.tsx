@@ -37,13 +37,12 @@ export default function LegalPage() {
 
         <h2 id="privacy">Privacy</h2>
         <p>
-          When you sign in with Google or X, we receive your name, profile image, and either your email (Google) or your
-          username (X). We use this to create a session cookie and show your identity in the room. We do not sell this
-          data.
+          When you sign in with Google, we receive your name, profile image, and email. We use this to create a session
+          cookie, save your role, and show your identity in the room. We do not sell this data.
         </p>
         <p>
-          The session cookie is signed and expires after 7 days. Signing out clears it. Google and X handle
-          authentication. We do not receive your password. We do not use analytics.
+          The session cookie is signed and expires after 7 days. Signing out clears it. Google handles authentication. We
+          do not receive your password. We do not use analytics.
         </p>
 
         <div className="notice">

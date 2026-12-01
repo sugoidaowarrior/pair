@@ -2,33 +2,37 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Brand } from "@/components/brand";
-import { GoogleMark, XMark } from "@/components/social-marks";
-import { getSession, safeNext } from "@/lib/auth";
+import { RolePicker } from "@/components/role-picker";
+import { getSession, landingForRole, safeNext, safeRole } from "@/lib/auth";
 
 export const metadata = {
   title: "Sign in / PAIR"
 };
 
 const errors: Record<string, string> = {
-  config: "Google and X are not configured yet. Add the client IDs and secrets to the environment.",
+  config: "Google is not configured yet. Add the Google client ID and secret to the environment.",
   state: "The sign in attempt expired. Try again.",
-  access: "The provider returned an error. Try again.",
+  access: "Google returned an error. Try again.",
   provider: "The sign in did not complete. Try again."
 };
 
 export default async function SignInPage({
   searchParams
 }: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; role?: string }>;
 }) {
   const params = await searchParams;
-  const next = safeNext(params.next, "/room");
+  const nextParam = params.next ? safeNext(params.next, "/dashboard") : null;
   const session = await getSession();
-  if (session) redirect(next);
+  if (session) redirect(nextParam ?? landingForRole(session.role));
 
+  const defaultRole =
+    params.role && safeRole(params.role) === params.role
+      ? safeRole(params.role)
+      : nextParam?.startsWith("/dashboard") || nextParam?.startsWith("/raise")
+        ? "founder"
+        : "both";
   const error = params.error ? errors[params.error] ?? "Sign in did not complete. Try again." : null;
-  const googleHref = `/api/auth/google/start?next=${encodeURIComponent(next)}`;
-  const xHref = `/api/auth/x/start?next=${encodeURIComponent(next)}`;
 
   return (
     <main className="wrap">
@@ -68,25 +72,14 @@ export default async function SignInPage({
         <div className="auth-right">
           <div className="auth-card">
             <div className="eyebrow">Enter the room</div>
-            <h2>Sign in.</h2>
-            <p>Use Google or X to enter the demo room. No KYC on testnet.</p>
+            <h2>Choose your side.</h2>
+            <p>One account. Three ways to use PAIR. No KYC on testnet.</p>
             {error && (
               <div className="callout" role="alert">
                 {error}
               </div>
             )}
-            <a className="auth-btn primary" href={googleHref}>
-              <span className="mark">
-                <GoogleMark />
-              </span>
-              Continue with Google
-            </a>
-            <a className="auth-btn" href={xHref}>
-              <span className="mark">
-                <XMark />
-              </span>
-              Continue with X
-            </a>
+            <RolePicker initialRole={defaultRole} nextPath={nextParam} />
             <div className="notice">
               <b>Testnet demo.</b> All raises, tokens, and balances are simulated. They have no monetary value. They give
               no ownership, revenue, or governance rights. Do not send real funds.

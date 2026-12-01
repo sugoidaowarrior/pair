@@ -48,7 +48,7 @@ export function RoomClient({ user }: { user: SessionUser }) {
   const [voted, setVoted] = useState(false);
   const { message, show } = useToast();
 
-  const providerLabel = user.provider === "google" ? "Signed in with Google" : user.username ? `@${user.username}` : "Signed in with X";
+  const roleLabel = user.role === "founder" ? "Founder" : user.role === "investor" ? "Investor" : "Both";
 
   function postUpdate() {
     const text = draft.trim();
@@ -60,7 +60,7 @@ export function RoomClient({ user }: { user: SessionUser }) {
       {
         id: `local-${Date.now()}`,
         name: displayName(user.name),
-        role: providerLabel,
+        role: roleLabel,
         time: "Now",
         text,
         picture: user.picture

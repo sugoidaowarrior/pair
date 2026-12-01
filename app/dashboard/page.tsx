@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { displayName } from "@/lib/display";
-import { requireSession } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 
 export const metadata = {
   title: "Dashboard / PAIR"
 };
 
 export default async function DashboardPage() {
-  const user = await requireSession("/dashboard");
+  const user = await requireRole("/dashboard", ["founder", "both"]);
 
   return (
     <main className="wrap">
@@ -33,6 +33,7 @@ export default async function DashboardPage() {
           <Link href="/dashboard" className="active">
             Overview
           </Link>
+          <Link href="/raise/new">Submit an idea</Link>
           <Link href="#raise">My raise</Link>
           <Link href="#milestones">Milestones</Link>
           <Link href="#investors">Investors</Link>
@@ -52,7 +53,15 @@ export default async function DashboardPage() {
               <Link className="btn btn-ghost" href="/builds/helio">
                 View public page
               </Link>
-              <Link className="btn btn-primary" href="/room">
+              <Link className="btn btn-primary" href="/raise/new">
+                Submit an idea
+              </Link>
+              {user.role === "both" && (
+                <Link className="btn btn-ghost" href="/builds">
+                  Investor view
+                </Link>
+              )}
+              <Link className="btn btn-ghost" href="/room">
                 Post an update
               </Link>
             </div>

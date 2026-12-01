@@ -6,12 +6,14 @@ import {
   createSessionToken,
   getBaseUrl,
   isSecureCookie,
+  landingForRole,
   safeNext,
+  safeRole,
   sessionCookieOptions,
   type SessionUser
 } from "@/lib/auth";
 
-export type OAuthProvider = "google" | "x";
+export type OAuthProvider = "google";
 
 type OAuthConfig = {
   clientId: string;
@@ -25,33 +27,19 @@ type OAuthConfig = {
 };
 
 function getConfig(provider: OAuthProvider): OAuthConfig | null {
-  if (provider === "google") {
-    const clientId = process.env.GOOGLE_CLIENT_ID;
-    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-    if (!clientId || !clientSecret) return null;
-    return {
-      clientId,
-      clientSecret,
-      authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
-      tokenUrl: "https://oauth2.googleapis.com/token",
-      userInfoUrl: "https://openidconnect.googleapis.com/v1/userinfo",
-      scope: "openid email profile",
-      callbackPath: "/api/auth/google/callback",
-      extraAuthParams: { access_type: "online", prompt: "select_account" }
-    };
-  }
-
-  const clientId = process.env.X_CLIENT_ID;
-  const clientSecret = process.env.X_CLIENT_SECRET;
+  if (provider !== "google") return null;
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   if (!clientId || !clientSecret) return null;
   return {
     clientId,
     clientSecret,
-    authorizeUrl: "https://twitter.com/i/oauth2/authorize",
-    tokenUrl: "https://api.twitter.com/2/oauth2/token",
-    userInfoUrl: "https://api.twitter.com/2/users/me?user.fields=profile_image_url,username,name",
-    scope: "users.read",
-    callbackPath: "/api/auth/x/callback"
+    authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    userInfoUrl: "https://openidconnect.googleapis.com/v1/userinfo",
+    scope: "openid email profile",
+    callbackPath: "/api/auth/google/callback",
+    extraAuthParams: { access_type: "online", prompt: "select_account" }
   };
 }
 
@@ -84,7 +72,7 @@ function statesMatch(left: string, right: string): boolean {
 }
 
 function clearOAuthCookies(response: NextResponse, provider: OAuthProvider): void {
-  for (const suffix of ["state", "verifier", "next"]) {
+  for (const suffix of ["state", "verifier", "next", "role"]) {
     response.cookies.set(cookieName(provider, suffix), "", { ...oauthCookieOptions(), maxAge: 0 });
   }
 }
@@ -101,17 +89,19 @@ function errorRedirect(code: string, next: string, base: string, provider: OAuth
 export async function beginOAuth(
   provider: OAuthProvider,
   request: NextRequest,
-  nextParam: string | null
+  nextParam: string | null,
+  roleParam: string | null
 ): Promise<NextResponse> {
   const base = getBaseUrl(request);
+  const role = safeRole(roleParam);
+  const next = safeNext(nextParam, landingForRole(role));
   const config = getConfig(provider);
   if (!config || !process.env.AUTH_SECRET) {
-    return errorRedirect("config", nextParam ?? "/room", base, provider);
+    return errorRedirect("config", next, base, provider);
   }
 
   const state = randomToken(32);
   const verifier = randomToken(48);
-  const next = safeNext(nextParam);
   const authorizeUrl = new URL(config.authorizeUrl);
   authorizeUrl.searchParams.set("response_type", "code");
   authorizeUrl.searchParams.set("client_id", config.clientId);
@@ -128,11 +118,11 @@ export async function beginOAuth(
   response.cookies.set(cookieName(provider, "state"), state, oauthCookieOptions());
   response.cookies.set(cookieName(provider, "verifier"), verifier, oauthCookieOptions());
   response.cookies.set(cookieName(provider, "next"), next, oauthCookieOptions());
+  response.cookies.set(cookieName(provider, "role"), role, oauthCookieOptions());
   return response;
 }
 
 async function exchangeCode(
-  provider: OAuthProvider,
   config: OAuthConfig,
   code: string,
   verifier: string,
@@ -142,23 +132,16 @@ async function exchangeCode(
     grant_type: "authorization_code",
     code,
     redirect_uri: redirectUri,
-    code_verifier: verifier
+    code_verifier: verifier,
+    client_id: config.clientId,
+    client_secret: config.clientSecret
   });
-  const headers: Record<string, string> = {
-    "content-type": "application/x-www-form-urlencoded",
-    accept: "application/json"
-  };
-
-  if (provider === "google") {
-    body.set("client_id", config.clientId);
-    body.set("client_secret", config.clientSecret);
-  } else {
-    headers.authorization = `Basic ${Buffer.from(`${config.clientId}:${config.clientSecret}`).toString("base64")}`;
-  }
-
   const response = await fetch(config.tokenUrl, {
     method: "POST",
-    headers,
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      accept: "application/json"
+    },
     body,
     cache: "no-store"
   });
@@ -168,11 +151,7 @@ async function exchangeCode(
   return payload.access_token;
 }
 
-async function fetchProfile(
-  provider: OAuthProvider,
-  config: OAuthConfig,
-  accessToken: string
-): Promise<SessionUser> {
+async function fetchProfile(config: OAuthConfig, accessToken: string): Promise<Omit<SessionUser, "role">> {
   const authorization = ["Bearer", accessToken].join(" ");
   const response = await fetch(config.userInfoUrl, {
     headers: { authorization, accept: "application/json" },
@@ -180,32 +159,14 @@ async function fetchProfile(
   });
   if (!response.ok) throw new Error(`Profile request failed with ${response.status}`);
   const payload = (await response.json()) as Record<string, unknown>;
-
-  if (provider === "google") {
-    const id = payload.sub;
-    if (typeof id !== "string" || !id) throw new Error("Google profile has no subject");
-    return {
-      sub: `google:${id}`,
-      name: typeof payload.name === "string" ? payload.name : "Google member",
-      email: typeof payload.email === "string" ? payload.email : null,
-      picture: typeof payload.picture === "string" ? payload.picture : null,
-      provider: "google",
-      username: null
-    };
-  }
-
-  const data = payload.data as Record<string, unknown> | undefined;
-  const id = data?.id;
-  if (typeof id !== "string" || !id) throw new Error("X profile has no id");
-  const username = typeof data?.username === "string" ? data.username : null;
-  const image = typeof data?.profile_image_url === "string" ? data.profile_image_url.replace("_normal", "_400x400") : null;
+  const id = payload.sub;
+  if (typeof id !== "string" || !id) throw new Error("Google profile has no subject");
   return {
-    sub: `x:${id}`,
-    name: typeof data?.name === "string" ? data.name : username ? `@${username}` : "X member",
-    email: null,
-    picture: image,
-    provider: "x",
-    username
+    sub: `google:${id}`,
+    name: typeof payload.name === "string" ? payload.name : "Google member",
+    email: typeof payload.email === "string" ? payload.email : null,
+    picture: typeof payload.picture === "string" ? payload.picture : null,
+    provider: "google"
   };
 }
 
@@ -213,7 +174,8 @@ export async function completeOAuth(provider: OAuthProvider, request: NextReques
   const base = getBaseUrl(request);
   const config = getConfig(provider);
   const store = await cookies();
-  const next = safeNext(store.get(cookieName(provider, "next"))?.value);
+  const role = safeRole(store.get(cookieName(provider, "role"))?.value);
+  const next = safeNext(store.get(cookieName(provider, "next"))?.value, landingForRole(role));
   if (!config || !process.env.AUTH_SECRET) {
     return errorRedirect("config", next, base, provider);
   }
@@ -232,9 +194,9 @@ export async function completeOAuth(provider: OAuthProvider, request: NextReques
   }
 
   try {
-    const accessToken = await exchangeCode(provider, config, code, verifier, `${base}${config.callbackPath}`);
-    const user = await fetchProfile(provider, config, accessToken);
-    const token = await createSessionToken(user);
+    const accessToken = await exchangeCode(config, code, verifier, `${base}${config.callbackPath}`);
+    const user = await fetchProfile(config, accessToken);
+    const token = await createSessionToken({ ...user, role });
     const response = NextResponse.redirect(new URL(next, base), 303);
     response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
     clearOAuthCookies(response, provider);

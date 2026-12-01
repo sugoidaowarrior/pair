@@ -20,7 +20,7 @@ export default function HomePage() {
                 deck. Every investor gets a room with the founder.
               </p>
               <div className="hero-actions">
-                <Link className="btn btn-primary" href="/signin?next=/dashboard">
+                <Link className="btn btn-primary" href="/signin?role=founder&next=/dashboard">
                   Start a raise
                 </Link>
                 <Link className="link-btn" href="/builds/helio">
@@ -82,7 +82,7 @@ export default function HomePage() {
                 first one ships, it gets the floor.
               </p>
               <div className="hero-actions">
-                <Link className="btn btn-primary" href="/signin?next=/dashboard">
+                <Link className="btn btn-primary" href="/signin?role=founder&next=/dashboard">
                   Start a raise
                 </Link>
                 <Link className="link-btn" href="/builds/helio">
@@ -100,7 +100,7 @@ export default function HomePage() {
               </div>
               <div className="empty-line" />
               <p>The first live build gets the floor, the first room, and the first pair.</p>
-              <Link className="btn btn-ghost btn-block" href="/signin?next=/dashboard">
+              <Link className="btn btn-ghost btn-block" href="/signin?role=founder&next=/dashboard">
                 Claim the slot
               </Link>
             </div>
@@ -240,7 +240,7 @@ export default function HomePage() {
                 <li>Unlock on milestones</li>
                 <li>A room for every investor</li>
               </ul>
-              <Link className="link-btn" href="/signin?next=/dashboard">
+              <Link className="link-btn" href="/signin?role=founder&next=/dashboard">
                 Start a raise <span aria-hidden="true">→</span>
               </Link>
             </div>

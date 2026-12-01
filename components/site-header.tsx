@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { SessionUser } from "@/lib/auth";
+import { roleLabel, type SessionUser } from "@/lib/auth";
 import { displayName } from "@/lib/display";
 import { Avatar } from "./avatar";
 import { Brand } from "./brand";
@@ -22,9 +22,7 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
                 <Avatar name={session.name} src={session.picture} />
                 <div className="nav-user-name">
                   {displayName(session.name)}
-                  <span className="nav-user-meta">
-                    {session.provider === "google" ? "Google" : session.username ? `@${session.username}` : "X"}
-                  </span>
+                  <span className="nav-user-meta">{roleLabel(session.role)}</span>
                 </div>
               </div>
               <form action="/api/auth/signout" method="post">
@@ -32,16 +30,18 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
                   Sign out
                 </button>
               </form>
-              <Link href="/dashboard" className="btn btn-ghost btn-sm nav-dashboard">
-                Dashboard
-              </Link>
+              {session.role !== "investor" && (
+                <Link href="/dashboard" className="btn btn-ghost btn-sm nav-dashboard">
+                  Dashboard
+                </Link>
+              )}
             </>
           ) : (
             <>
               <Link href="/signin" className="nav-link">
                 Sign in
               </Link>
-              <Link href="/signin?next=/dashboard" className="btn btn-ghost">
+              <Link href="/signin?role=founder&next=/dashboard" className="btn btn-ghost">
                 Start a raise
               </Link>
             </>

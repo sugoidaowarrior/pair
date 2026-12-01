@@ -36,7 +36,7 @@ export default function BuildsPage() {
               The floor opens with the first working product. If you have shipped something, the first slot is yours.
             </p>
             <div className="hero-actions">
-              <Link className="btn btn-primary" href="/signin?next=/dashboard">
+              <Link className="btn btn-primary" href="/signin?role=founder&next=/dashboard">
                 Start a raise
               </Link>
               <Link className="link-btn" href="/builds/helio">
