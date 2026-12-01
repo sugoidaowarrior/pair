@@ -1,0 +1,295 @@
+<header class="nav">
+  <div class="wrap nav-in">
+    <button class="brand" data-go="explore" aria-label="PAIR home">
+      <span class="brand-mark">P</span>
+      <span><span class="brand-word">PAIR</span> <span class="brand-sub">stock paired</span></span>
+    </button>
+    <nav class="nav-links" aria-label="Primary">
+      <button class="nav-link active" data-nav="explore" data-go="explore">Explore</button>
+      <button class="nav-link" data-nav="project" data-go="project">Builds</button>
+      <button class="nav-link" data-nav="room" data-go="room">Rooms</button>
+      <button class="nav-link" data-scroll="how">How it works</button>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" aria-label="Search" data-toast="Search is part of the full build">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l4 4"></path></svg>
+      </button>
+      <button class="icon-btn" aria-label="Toggle theme" onclick="toggleTheme()">
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"></path></svg>
+      </button>
+      <button class="icon-btn" aria-label="Prototype screens" onclick="toggleScreens()">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"></rect><rect x="14" y="4" width="6" height="6"></rect><rect x="4" y="14" width="6" height="6"></rect><rect x="14" y="14" width="6" height="6"></rect></svg>
+      </button>
+      <span class="pill"><span class="dot blue"></span>Base Sepolia</span>
+      <button class="btn btn-ghost btn-sm wallet" data-go="auth">0x7A...3F</button>
+    </div>
+  </div>
+</header>
+
+<section class="screen active" data-screen="explore">
+  <div class="tape">
+    <div class="wrap tape-in">
+      <span class="live"><span class="dot"></span>LIVE</span>
+      <span class="sep"></span>
+      <span><b>NVDAc</b> 182.40 <span class="up">Up 1.2%</span></span>
+      <span><b>AAPLc</b> 241.10 <span class="up">Up 0.4%</span></span>
+      <span><b>METAc</b> 612.80 <span class="down">Down 0.8%</span></span>
+      <span><b>GOOGLc</b> 198.20 <span class="up">Up 0.6%</span></span>
+      <span class="sep"></span>
+      <span>BLOCK 63,892,226</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="kicker">Base Stocks Maxxing / Testnet</div>
+        <h1>Fund the build.<br><span>Price it in equity.</span></h1>
+        <p class="hero-sub">A stock paired launchpad for built products. Raise in USDC, price the token in a real Base stock, and release capital on milestones.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-scroll="builds">Explore builds <span class="arr">&rarr;</span></button>
+          <button class="btn btn-ghost" data-go="auth">Start a raise</button>
+        </div>
+        <div class="hero-note">No KYC on testnet / One founder / One stock / One raise</div>
+      </div>
+
+      <div class="featured">
+        <div class="featured-top">
+          <span>Featured build / 01</span>
+          <span class="pill panel"><span class="dot blue"></span>Testnet live</span>
+        </div>
+        <h3>Helio</h3>
+        <p>AI grid optimization for data centers. Paired with NVDAc.</p>
+        <svg class="chart" viewBox="0 0 400 116" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="heroFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7aa2ff" stop-opacity=".26"/>
+              <stop offset="100%" stop-color="#7aa2ff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="28" x2="400" y2="28" stroke="rgba(244,242,236,.09)"/>
+          <line x1="0" y1="60" x2="400" y2="60" stroke="rgba(244,242,236,.09)"/>
+          <line x1="0" y1="92" x2="400" y2="92" stroke="rgba(244,242,236,.09)"/>
+          <path d="M0,96 L30,88 L60,92 L90,76 L120,80 L150,64 L180,68 L210,50 L240,56 L270,38 L300,42 L330,28 L360,32 L400,16 L400,116 L0,116 Z" fill="url(#heroFill)"/>
+          <path d="M0,96 L30,88 L60,92 L90,76 L120,80 L150,64 L180,68 L210,50 L240,56 L270,38 L300,42 L330,28 L360,32 L400,16" fill="none" stroke="#c8f36a" stroke-width="1.8"/>
+          <circle cx="400" cy="16" r="3" fill="#c8f36a"/>
+          <text x="4" y="12" fill="#9aa0aa" font-size="8" font-family="SF Mono, monospace" letter-spacing="1">HELIO / NVDAc</text>
+          <text x="348" y="12" fill="#c8f36a" font-size="8" font-family="SF Mono, monospace">0.00042</text>
+        </svg>
+        <div class="featured-stats">
+          <div><div class="n">$250K</div><div class="l">Target</div></div>
+          <div><div class="n">64%</div><div class="l">Funded</div></div>
+          <div><div class="n">18</div><div class="l">Days left</div></div>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Funding progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" style="height:5px;margin:0 0 12px;background:rgba(244,242,236,.14)"><i style="width:64%;background:var(--lime)"></i></div>
+        <button class="btn btn-white btn-block" data-commit>Back this build <span class="arr">&rarr;</span></button>
+      </div>
+    </div>
+
+    <div class="stat-band">
+      <div class="cell"><div class="n">3</div><div class="l">Live builds</div></div>
+      <div class="cell"><div class="n">128</div><div class="l">Wallets</div></div>
+      <div class="cell"><div class="n">$184,200</div><div class="l">Test USDC committed</div></div>
+      <div class="cell"><div class="n">12</div><div class="l">Milestone votes</div></div>
+    </div>
+
+    <section id="builds">
+      <div class="section-head">
+        <div><div class="label mb2">The floor</div><h2>Live builds</h2></div>
+        <div class="side">Base Sepolia / Testnet</div>
+      </div>
+      <div class="filters">
+        <div class="filter-group">
+          <button class="filter active" aria-pressed="true">All</button>
+          <button class="filter" aria-pressed="false">AI</button>
+          <button class="filter" aria-pressed="false">Consumer</button>
+          <button class="filter" aria-pressed="false">Fintech</button>
+          <button class="filter" aria-pressed="false">Index</button>
+        </div>
+        <input class="search" type="text" placeholder="Search builds" aria-label="Search builds">
+      </div>
+
+      <div class="projects">
+        <article class="project" role="button" tabindex="0" data-go="project" style="--c1:#0e1b33;--c2:#1f3f7a">
+          <div class="cover">
+            <span class="tag">AI</span>
+            <span class="proof" title="Proof score out of 100">PROOF 91</span>
+            <svg viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,58 L24,52 L48,55 L72,44 L96,48 L120,36 L144,40 L168,28 L192,33 L216,22 L240,26 L264,16 L288,20 L300,14 L300,66 L0,66 Z" fill="rgba(255,255,255,.08)"/>
+              <path d="M0,58 L24,52 L48,55 L72,44 L96,48 L120,36 L144,40 L168,28 L192,33 L216,22 L240,26 L264,16 L288,20 L300,14" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="project-body">
+            <h3>Helio</h3>
+            <p class="desc">AI grid optimization for data centers.</p>
+            <div class="meta"><span class="pill ticker">NVDAc</span><span class="pill">Signal 82</span></div>
+            <div class="progress" aria-hidden="true"><i style="width:64%"></i></div>
+            <div class="stats"><span>64% funded</span><span>18 days left</span></div>
+            <div class="foot"><span>37 investors / $160K</span><span class="go">View build &rarr;</span></div>
+          </div>
+        </article>
+
+        <article class="project" role="button" tabindex="0" data-go="project" style="--c1:#1d130f;--c2:#392015">
+          <div class="cover">
+            <span class="tag">INDEX</span>
+            <span class="proof" title="Proof score out of 100">PROOF 88</span>
+            <svg viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,44 L24,48 L48,40 L72,46 L96,34 L120,38 L144,30 L168,36 L192,26 L216,30 L240,20 L264,26 L288,16 L300,20 L300,66 L0,66 Z" fill="rgba(255,255,255,.08)"/>
+              <path d="M0,44 L24,48 L48,40 L72,46 L96,34 L120,38 L144,30 L168,36 L192,26 L216,30 L240,20 L264,26 L288,16 L300,20" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="project-body">
+            <h3>Basquet</h3>
+            <p class="desc">Stock baskets for every thesis.</p>
+            <div class="meta"><span class="pill ticker">GOOGLc</span><span class="pill">Signal 74</span></div>
+            <div class="progress" aria-hidden="true"><i style="width:41%"></i></div>
+            <div class="stats"><span>41% funded</span><span>21 days left</span></div>
+            <div class="foot"><span>24 investors / $49K</span><span class="go">View build &rarr;</span></div>
+          </div>
+        </article>
+
+        <article class="project" role="button" tabindex="0" data-go="project" style="--c1:#0a2521;--c2:#16443b">
+          <div class="cover">
+            <span class="tag">FINTECH</span>
+            <span class="proof" title="Proof score out of 100">PROOF 84</span>
+            <svg viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,54 L24,46 L48,50 L72,38 L96,42 L120,30 L144,34 L168,24 L192,28 L216,18 L240,22 L264,12 L288,16 L300,10 L300,66 L0,66 Z" fill="rgba(255,255,255,.08)"/>
+              <path d="M0,54 L24,46 L48,50 L72,38 L96,42 L120,30 L144,34 L168,24 L192,28 L216,18 L240,22 L264,12 L288,16 L300,10" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="project-body">
+            <h3>StoxCredit</h3>
+            <p class="desc">Credit against tokenized stocks.</p>
+            <div class="meta"><span class="pill ticker">AAPLc</span><span class="pill">Signal 69</span></div>
+            <div class="progress" aria-hidden="true"><i style="width:78%"></i></div>
+            <div class="stats"><span>78% funded</span><span>9 days left</span></div>
+            <div class="foot"><span>52 investors / $312K</span><span class="go">View build &rarr;</span></div>
+          </div>
+        </article>
+
+        <article class="project" role="button" tabindex="0" data-go="project" style="--c1:#1a1028;--c2:#33204d">
+          <div class="cover">
+            <span class="tag">CONSUMER</span>
+            <span class="proof" title="Proof score out of 100">PROOF 79</span>
+            <svg viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,50 L24,54 L48,44 L72,48 L96,38 L120,42 L144,32 L168,36 L192,28 L216,32 L240,22 L264,26 L288,18 L300,22 L300,66 L0,66 Z" fill="rgba(255,255,255,.08)"/>
+              <path d="M0,50 L24,54 L48,44 L72,48 L96,38 L120,42 L144,32 L168,36 L192,28 L216,32 L240,22 L264,26 L288,18 L300,22" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="project-body">
+            <h3>Gifted</h3>
+            <p class="desc">Stock gifts for teams.</p>
+            <div class="meta"><span class="pill ticker">METAc</span><span class="pill">Signal 61</span></div>
+            <div class="progress" aria-hidden="true"><i style="width:22%"></i></div>
+            <div class="stats"><span>22% funded</span><span>26 days left</span></div>
+            <div class="foot"><span>11 investors / $18K</span><span class="go">View build &rarr;</span></div>
+          </div>
+        </article>
+
+        <article class="project" role="button" tabindex="0" data-go="project" style="--c1:#1d140d;--c2:#38230f">
+          <div class="cover">
+            <span class="tag">INDEX</span>
+            <span class="proof" title="Proof score out of 100">PROOF 86</span>
+            <svg viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,46 L24,50 L48,42 L72,38 L96,44 L120,32 L144,36 L168,26 L192,30 L216,20 L240,24 L264,14 L288,18 L300,12 L300,66 L0,66 Z" fill="rgba(255,255,255,.08)"/>
+              <path d="M0,46 L24,50 L48,42 L72,38 L96,44 L120,32 L144,36 L168,26 L192,30 L216,20 L240,24 L264,14 L288,18 L300,12" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="project-body">
+            <h3>Indexio</h3>
+            <p class="desc">Build your own stock index.</p>
+            <div class="meta"><span class="pill ticker">NVDAc</span><span class="pill">Signal 77</span></div>
+            <div class="progress" aria-hidden="true"><i style="width:55%"></i></div>
+            <div class="stats"><span>55% funded</span><span>14 days left</span></div>
+            <div class="foot"><span>31 investors / $82K</span><span class="go">View build &rarr;</span></div>
+          </div>
+        </article>
+
+        <article class="project" role="button" tabindex="0" data-go="project" style="--c1:#121a2c;--c2:#24345c">
+          <div class="cover">
+            <span class="tag">CONSUMER</span>
+            <span class="proof" title="Proof score out of 100">PROOF 73</span>
+            <svg viewBox="0 0 300 66" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,56 L24,50 L48,54 L72,46 L96,50 L120,40 L144,44 L168,34 L192,38 L216,30 L240,34 L264,24 L288,28 L300,20 L300,66 L0,66 Z" fill="rgba(255,255,255,.08)"/>
+              <path d="M0,56 L24,50 L48,54 L72,46 L96,50 L120,40 L144,44 L168,34 L192,38 L216,30 L240,34 L264,24 L288,28 L300,20" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="project-body">
+            <h3>Roomzz</h3>
+            <p class="desc">Rooms for stock clubs.</p>
+            <div class="meta"><span class="pill ticker">GOOGLc</span><span class="pill">Signal 58</span></div>
+            <div class="progress" aria-hidden="true"><i style="width:12%"></i></div>
+            <div class="stats"><span>12% funded</span><span>29 days left</span></div>
+            <div class="foot"><span>8 investors / $7K</span><span class="go">View build &rarr;</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="how" class="how">
+      <div class="step"><div class="n">01</div><h3>Prove the build</h3><p>Connect the product, the repo, and the wallet. No deck only raises.</p></div>
+      <div class="step"><div class="n">02</div><h3>Price the pair</h3><p>Raise in USDC. Seed a token and stock pool. Quote the pair in shares.</p></div>
+      <div class="step"><div class="n">03</div><h3>Fund the milestones</h3><p>First tranche at close. Later tranches need evidence and a vote.</p></div>
+      <div class="step"><div class="n">04</div><h3>Build in the room</h3><p>One room per project. Investors only. The evidence stays public.</p></div>
+    </section>
+
+    <section class="signal-band">
+      <div>
+        <div class="label panel">Signal / the agent</div>
+        <h2>The agent reads the market. You make the call.</h2>
+        <p>Signal scans public venture data, funding rounds, research, and onchain activity. It shows where the idea sits, who is building it, and what would need to be true. It is a research signal, not a verdict.</p>
+        <div class="matrix" aria-label="Attention versus evidence">
+          <div class="q"><div class="qname">Hype</div><div class="qdesc">High attention, low evidence.</div><div class="dot" style="right:14px;top:18px;"></div></div>
+          <div class="q"><div class="qname">Consensus</div><div class="qdesc">High attention, high evidence.</div><div class="dot lime" style="right:28px;top:30px;"></div></div>
+          <div class="q"><div class="qname">Too early</div><div class="qdesc">Low attention, low evidence.</div></div>
+          <div class="q"><div class="qname">Under the radar</div><div class="qdesc">Low attention, high evidence.</div><div class="dot blue" style="right:44px;bottom:22px;"></div></div>
+        </div>
+      </div>
+      <div class="signal-card">
+        <div class="label panel">A report / Helio</div>
+        <div class="score-grid mt3">
+          <div class="score"><div class="n">82 <span class="u">/ 100</span></div><div class="l">Attention</div></div>
+          <div class="score"><div class="n">64 <span class="u">/ 100</span></div><div class="l">Evidence</div></div>
+          <div class="score"><div class="n">71 <span class="u">/ 100</span></div><div class="l">Crowding</div></div>
+          <div class="score"><div class="n">38 <span class="u">/ 100</span></div><div class="l">White space</div></div>
+        </div>
+        <p class="tiny panel">Confidence medium / 14 sources / 26 Nov 2026.</p>
+        <p class="tiny panel"><b>Moonshot case.</b> If grid utilization becomes a board level metric, the buyer expands from data centers to utilities. First 10x milestone: three paying sites at 60% gross margin.</p>
+        <p class="tiny panel"><b>Kill criteria.</b> No paid pilot in 90 days, or gross margin below 35% at 10 sites.</p>
+        <div class="component-row">
+          <span class="pill panel">Read the evidence</span>
+          <span class="pill panel">Challenge the bot</span>
+          <span class="pill panel">Add conviction</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div><div class="label mb2">Build log</div><h2>Built in public</h2></div>
+        <div class="side">8 posts / 1 Loom</div>
+      </div>
+      <div class="logs">
+        <div class="log">
+          <div class="date">Nov 27 / 2026</div>
+          <h3>The stock side is permissionless</h3>
+          <p>NVDAc policy 5 allows a fresh address. A simulated transfer to a new wallet passed. KYC is only for mint and redeem.</p>
+          <span class="hash">Read call / Base mainnet</span>
+        </div>
+        <div class="log">
+          <div class="date">Nov 28 / 2026</div>
+          <h3>One loop, not the platform</h3>
+          <p>One founder, one stock, one raise, one vote, one room. The demo is the loop.</p>
+          <span class="hash">Scope / testnet_scope.md</span>
+        </div>
+        <div class="log">
+          <div class="date">Nov 29 / 2026</div>
+          <h3>The room opens after the first ticket</h3>
+          <p>Google or X login, wallet linked, position checked on the server. No KYC on testnet.</p>
+          <span class="hash">Access flow / prototype</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>

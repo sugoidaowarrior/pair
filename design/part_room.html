@@ -1,0 +1,107 @@
+<section class="screen" data-screen="room">
+  <div class="wrap">
+    <div class="crumb"><button class="link-btn" data-go="explore">Explore</button> <span>/</span> Helio <span>/</span> Demo room</div>
+    <div class="room-shell">
+      <aside class="room-list">
+        <div class="label">Your rooms</div>
+        <input class="search" type="text" placeholder="Search rooms" aria-label="Search rooms">
+        <button class="room-item active">
+          <span class="mono">H</span>
+          <span><b>Helio</b><span>Milestone 1 vote is open</span></span>
+          <span class="dot"></span>
+        </button>
+        <div class="room-empty">No other rooms yet. Your next raise opens here.</div>
+      </aside>
+
+      <div class="room-feed">
+        <div class="room-head">
+          <div>
+            <div class="eyebrow">Demo room / 37 investors</div>
+            <h2>Helio / Investor room</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-go="project">Project page</button>
+        </div>
+
+        <div class="room-feed-body">
+          <div class="pinned">
+            <div class="label">Milestone 1 / vote open</div>
+            <h3>Three pilot sites live</h3>
+            <p>11,400 API calls / $4,200 revenue / 62% gross margin. The site contracts and the model are in the data room.</p>
+            <div class="row">
+              <span class="chip">3 files</span><span class="chip">26 Nov</span><span class="chip">Data room</span>
+              <button class="btn btn-ghost btn-sm" data-toast="Evidence opened">View evidence</button>
+              <button class="btn btn-primary btn-sm" data-toast="Vote recorded on testnet">Vote</button>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">TK</span>
+            <div>
+              <div class="who"><b>Tunde K.</b><span>Verified investor / 1,200 USDC</span><span>26 Nov / 10:02</span></div>
+              <div class="txt">What is the gross margin at 10 sites, not 3? The pilot may not hold at scale.</div>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">AO</span>
+            <div>
+              <div class="who"><b>Ada Okafor</b><span>Founder</span><span>26 Nov / 10:18</span></div>
+              <div class="txt">58% at 10 sites. The drop is from the second region's grid fees, not hardware. The model is in the data room.</div>
+            </div>
+          </div>
+
+          <div class="post system">
+            <span class="avatar">P</span>
+            <div>
+              <div class="who"><b>PAIR</b><span>System</span><span>26 Nov / 11:00</span></div>
+              <div class="txt">Milestone 1 vote closes on 30 Nov. 37 investors can vote. Quorum is 20% of the invested position.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <textarea placeholder="Share an update with 37 investors..." aria-label="Share an update"></textarea>
+          <div class="row">
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button class="chip" data-toast="Evidence picker opened">Attach evidence</button>
+              <button class="chip" data-toast="Milestone pinned">Pin milestone</button>
+            </div>
+            <button class="btn btn-primary btn-sm" data-toast="Update posted to the testnet room">Post update</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="room-side">
+        <div class="side-card">
+          <div class="label">Your position</div>
+          <div class="big">1,200 USDC</div>
+          <div class="sub">0.8% of the raise / 16,438 HELIO</div>
+        </div>
+        <div class="side-card">
+          <div class="label">Next vote</div>
+          <div class="big">Milestone 1</div>
+          <div class="sub">Vote closes 30 Nov. Review the evidence, then vote.</div>
+          <button class="btn btn-ghost btn-sm btn-block mt3" data-toast="Vote panel opened">Review and vote</button>
+        </div>
+        <div class="side-card">
+          <div class="label">The pair</div>
+          <div class="pair-mini">1 HELIO = 0.00042 NVDAc</div>
+          <svg style="height:64px;width:100%;margin-top:6px" viewBox="0 0 240 64" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="18" x2="240" y2="18" stroke="#e6e0d5"/>
+            <line x1="0" y1="38" x2="240" y2="38" stroke="#e6e0d5"/>
+            <path d="M0,54 L20,48 L40,52 L60,42 L80,46 L100,36 L120,40 L140,30 L160,34 L180,24 L200,28 L220,18 L240,22" fill="none" stroke="#1f4dff" stroke-width="1.5"/>
+          </svg>
+          <div class="fine" style="margin-top:4px">$0.073 USD / Up 12.4% this month</div>
+        </div>
+        <div class="side-card" style="border-bottom:0">
+          <div class="label">Room rules</div>
+          <div class="rule-list">
+            <span>Investors only. Position checked on the server.</span>
+            <span>No material nonpublic information.</span>
+            <span>Evidence or it did not happen.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

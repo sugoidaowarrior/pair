@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAIR / UI v2</title>
+<style>
+:root{
+  --paper:#f5f2ea;
+  --paper-2:#ece7dc;
+  --card:#fbf9f4;
+  --ink:#0c0d0f;
+  --muted:#6e6a62;
+  --faint:#9a958b;
+  --line:rgba(12,13,15,.16);
+  --line-strong:rgba(12,13,15,.32);
+  --blue:#0052ff;
+  --blue-soft:#e9efff;
+  --lime:#c8f36a;
+  --panel:#0b0d12;
+  --panel-2:#11141b;
+  --panel-ink:#f6f3ea;
+  --panel-muted:#9ea3ad;
+  --panel-line:rgba(246,243,234,.18);
+  --green:#1f7a3a;
+  --red:#b42318;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+  --r:0px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;hyphens:none}
+::selection{background:var(--blue);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img,svg{display:block;max-width:100%}
+.wrap{width:min(1240px,calc(100% - 80px));margin:0 auto}
+.screen{display:none}
+.screen.active{display:block}
+body[data-screen="room"] .site-foot,body[data-screen="dashboard"] .site-foot,body[data-screen="auth"] .site-foot{display:none}
+
+/* type */
+.kicker{font-family:var(--mono);font-size:10px;line-height:1.4;letter-spacing:.18em;text-transform:uppercase;color:var(--blue)}
+.label{font-family:var(--mono);font-size:10px;line-height:1.4;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.label.blue{color:var(--blue)}
+.label.panel{color:var(--panel-muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.ticker{text-transform:none;letter-spacing:.02em}
+.serif{font-family:var(--serif)}
+.muted{color:var(--muted)}
+.blue{color:var(--blue)}
+.tiny{font-size:11.5px;line-height:1.6;color:var(--muted)}
+.tiny.panel{color:var(--panel-muted)}
+.nowrap{white-space:nowrap}
+.mt1{margin-top:4px}.mt2{margin-top:8px}.mt3{margin-top:12px}.mt4{margin-top:16px}.mt5{margin-top:20px}.mt6{margin-top:24px}.mt7{margin-top:32px}.mt8{margin-top:40px}
+.mb0{margin-bottom:0}.mb1{margin-bottom:4px}.mb2{margin-bottom:8px}.mb3{margin-bottom:12px}.mb4{margin-bottom:16px}.mb5{margin-bottom:20px}.mb6{margin-bottom:24px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
+.nav-in{height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:32px}
+.brand{display:inline-flex;align-items:center;gap:11px;background:none;border:0;padding:0;text-align:left}
+.brand-mark{width:30px;height:30px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--serif);font-size:18px;line-height:1;position:relative;border:1px solid var(--ink)}
+.brand-mark::after{content:"";position:absolute;right:-4px;bottom:-4px;width:9px;height:9px;background:var(--blue)}
+.brand-word{font-family:var(--serif);font-size:24px;letter-spacing:.01em;line-height:1}
+.brand-sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-left:2px}
+.nav-links{display:flex;gap:30px;align-items:center}
+.nav-link{font-size:14px;color:var(--muted);padding:26px 0;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.nav-link:hover{color:var(--ink)}
+.nav-link.active{color:var(--ink);border-bottom-color:var(--blue)}
+.nav-right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.icon-btn{width:36px;height:36px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);background:transparent;transition:border-color .15s,color .15s}
+.icon-btn:hover{border-color:var(--line-strong);color:var(--ink)}
+.icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:1px solid transparent;font-size:13px;font-weight:600;letter-spacing:.01em;border-radius:var(--r);transition:background .15s,border-color .15s,color .15s,transform .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-ghost{border-color:rgba(12,13,15,.26);color:var(--ink);background:transparent}
+.btn-ghost:hover{border-color:var(--line-strong)}
+.btn-white{background:#fff;color:var(--ink)}
+.btn-sm{height:36px;padding:0 14px;font-size:12px}
+.btn-block{width:100%}
+.btn .arr{font-size:15px;line-height:1;transition:transform .15s}
+.btn:hover .arr{transform:translateX(2px)}
+.wallet{font-family:var(--mono);font-size:11px;letter-spacing:.03em}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);padding:6px 10px;font-family:var(--mono);font-size:10.5px;line-height:1.2;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;border-radius:var(--r)}
+.pill.panel{border-color:var(--panel-line);color:var(--panel-muted)}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.pill .dot.lime{background:var(--lime)}
+.pill .ticker{text-transform:none;letter-spacing:.02em}
+.link{color:var(--blue);font-size:12px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.link:hover{color:var(--ink)}
+.component-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+
+/* market strip */
+.market-strip{border-bottom:1px solid var(--line);background:var(--card)}
+.market-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:36px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;overflow:hidden}
+.market-in b{color:var(--ink);font-weight:500}
+.market-in .up{color:var(--green)}
+.market-in .down{color:var(--red)}
+.market-in .sep{width:1px;height:12px;background:var(--line)}
+.market-group{display:flex;align-items:center;gap:18px;overflow:hidden}
+
+/* landing hero */
+.land-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:start;padding:64px 0 56px}
+.land-hero h1{font-family:var(--serif);font-size:clamp(52px,7vw,96px);line-height:.92;letter-spacing:-.035em;margin:14px 0 0;font-weight:400;text-wrap:balance}
+.land-hero h1 span{color:var(--blue)}
+.land-hero .sub{font-size:16px;line-height:1.7;color:var(--muted);max-width:46ch;margin:24px 0 0;text-wrap:pretty}
+.land-actions{display:flex;gap:10px;align-items:center;margin-top:28px;flex-wrap:wrap}
+.land-note{font-family:var(--mono);font-size:11px;line-height:1.6;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:16px}
+.slot{border:1px solid var(--ink);background:var(--card);padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:430px}
+.slot-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.slot-number{font-family:var(--serif);font-size:104px;line-height:.88;letter-spacing:-.045em;margin:16px 0 0}
+.slot h3{font-family:var(--serif);font-size:26px;line-height:1.15;margin:14px 0 6px;font-weight:400}
+.slot p{font-size:14px;line-height:1.65;color:var(--muted);margin:0}
+.slot-rule{border-top:1px solid var(--line);margin:22px 0 12px}
+.slot-rows{display:grid;gap:8px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.slot-rows div{display:flex;justify-content:space-between;gap:12px}
+.slot-rows b{color:var(--ink);font-weight:500}
+.slot .btn{margin-top:18px}
+.stat-line{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 80px}
+.stat-line .cell{padding:18px 22px;border-right:1px solid var(--line)}
+.stat-line .cell:last-child{border-right:0}
+.stat-line .n{font-family:var(--serif);font-size:38px;line-height:1;font-weight:400}
+.stat-line .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+
+/* dark pair band */
+.pair-band{background:var(--panel);color:var(--panel-ink);padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:48px;margin:0 0 80px}
+.pair-band .label{color:var(--lime)}
+.pair-band h2{font-family:var(--serif);font-size:46px;line-height:1.04;margin:10px 0 14px;font-weight:400;color:var(--panel-ink);max-width:16ch}
+.pair-band p{font-size:14.5px;line-height:1.75;color:var(--panel-muted);max-width:46ch;margin:0 0 20px}
+.pair-band .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.pair-band .pill{border-color:var(--panel-line);color:var(--panel-muted)}
+.pair-chart{border:1px solid var(--panel-line);padding:20px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;justify-content:space-between}
+.pair-chart .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--panel-muted)}
+.pair-chart .big{font-family:var(--serif);font-size:34px;line-height:1;color:var(--panel-ink);margin-top:14px}
+.pair-chart .usd{font-family:var(--mono);font-size:10.5px;color:var(--panel-muted);margin-top:4px}
+.pair-chart svg{width:100%;height:140px;margin-top:10px}
+.pair-chart .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid var(--panel-line);margin-top:14px;padding-top:12px}
+.pair-chart .stats .n{font-family:var(--mono);font-size:10px;color:var(--panel-ink)}
+.pair-chart .stats .l{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--panel-muted);margin-top:3px}
+
+/* how */
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:32px}
+.section-head h2{font-family:var(--serif);font-size:46px;line-height:1.02;margin:0;font-weight:400}
+.section-head .side{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.how{margin:0 0 80px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.step{padding:28px 28px 30px;border-right:1px solid var(--line)}
+.step:first-child{padding-left:0}
+.step:last-child{border-right:0;padding-right:0}
+.step .n{font-family:var(--serif);font-size:52px;line-height:1;color:var(--blue);font-weight:400}
+.step h3{font-family:var(--serif);font-size:25px;line-height:1.15;margin:12px 0 6px;font-weight:400}
+.step p{font-size:14.5px;line-height:1.7;color:var(--muted);margin:0;max-width:34ch}
+
+/* first build / empty state */
+.first{border-top:1px solid var(--line);padding:72px 0;display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:start;margin-bottom:80px}
+.first h2{font-family:var(--serif);font-size:56px;line-height:1;letter-spacing:-.025em;margin:10px 0 16px;font-weight:400;max-width:14ch}
+.first p{font-size:15px;line-height:1.75;color:var(--muted);max-width:44ch;margin:0 0 24px}
+.preview{border:1px solid var(--line);background:var(--card);padding:24px}
+.preview .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.preview h3{font-family:var(--serif);font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:400}
+.preview p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 16px}
+.preview .row{display:grid;grid-template-columns:1fr auto;gap:12px;border-top:1px solid var(--line);padding:9px 0;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.preview .row b{color:var(--ink);font-weight:500}
+.preview .btn{margin-top:16px}
+
+/* gate */
+.gate{border-top:1px solid var(--line);padding:72px 0;display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;margin-bottom:0}
+.gate h2{font-family:var(--serif);font-size:46px;line-height:1.05;margin:10px 0 14px;font-weight:400}
+.gate p{font-size:15px;line-height:1.75;color:var(--muted);max-width:44ch;margin:0}
+.gate-row{display:grid;grid-template-columns:120px 1fr auto;gap:18px;border-top:1px solid var(--line);padding:18px 0;align-items:baseline}
+.gate-row:last-child{border-bottom:1px solid var(--line)}
+.gate-row .k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.gate-row .v{font-size:14.5px;line-height:1.5}
+.gate-row .s{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+
+/* sample strip and crumb */
+.sample-strip{background:var(--blue-soft);border-bottom:1px solid var(--line)}
+.sample-in{display:flex;justify-content:space-between;gap:16px;align-items:center;height:34px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.sample-in a{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.crumb{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:18px 0 0}
+
+/* project banner */
+.project-banner{border:1px solid var(--line);background:var(--card);display:grid;grid-template-columns:1.08fr .92fr;gap:0;margin-top:18px}
+.project-id{padding:32px}
+.project-id .monogram{width:52px;height:52px;background:var(--blue);color:#fff;font-family:var(--serif);font-size:28px;display:grid;place-items:center;margin-bottom:16px}
+.project-id h1{font-family:var(--serif);font-size:72px;line-height:.92;margin:0 0 10px;font-weight:400;letter-spacing:-.03em}
+.project-id .one{font-size:16px;line-height:1.65;color:var(--muted);max-width:42ch;margin:0}
+.project-id .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.project-id .founder{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+.project-id .founder .avatar{width:34px;height:34px;border:1px solid var(--line);background:var(--paper-2);display:grid;place-items:center;font-family:var(--mono);font-size:10px}
+.project-id .founder .who{font-size:12px;line-height:1.5}
+.project-id .founder .who b{display:block;font-weight:600}
+.project-id .founder .who span{color:var(--muted);font-family:var(--mono);font-size:9.5px;letter-spacing:.04em}
+.project-pair{background:var(--panel);color:var(--panel-ink);padding:32px;border-left:1px solid var(--panel-line);display:flex;flex-direction:column;justify-content:space-between}
+.project-pair .chart{height:150px;width:100%;margin-top:14px}
+.pair-price{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px}
+.pair-price .big{font-family:var(--mono);font-size:22px;line-height:1.2;color:var(--panel-ink)}
+.pair-price .usd{font-family:var(--mono);font-size:10.5px;color:var(--panel-muted)}
+.pair-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid var(--panel-line);padding-top:12px;margin-top:12px}
+.pair-stats .n{font-family:var(--mono);font-size:11px;color:var(--panel-ink)}
+.pair-stats .l{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--panel-muted);margin-top:3px}
+
+/* tabs and project body */
+.tabs{display:flex;gap:32px;border-bottom:1px solid var(--line);margin:28px 0 32px;overflow:auto}
+.tab{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:14px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--blue)}
+.project-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:48px;align-items:start}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.prose h2{font-family:var(--serif);font-size:40px;line-height:1.05;margin:0 0 14px;font-weight:400}
+.prose h3{font-family:var(--serif);font-size:26px;line-height:1.15;margin:36px 0 10px;font-weight:400}
+.prose p{font-size:15px;line-height:1.75;color:var(--ink);max-width:64ch;margin:0 0 14px}
+.prose .muted{color:var(--muted)}
+.prose ul{margin:10px 0 0;padding:0;list-style:none}
+.prose li{position:relative;padding-left:16px;font-size:14.5px;line-height:1.7;margin:8px 0;color:var(--muted)}
+.prose li::before{content:"";position:absolute;left:0;top:.72em;width:5px;height:5px;background:var(--blue)}
+.mock{background:var(--panel);border:1px solid var(--panel-line);padding:24px;margin:24px 0;color:var(--panel-ink)}
+.mock-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--panel-muted)}
+.mock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.mock-stat{border:1px solid var(--panel-line);padding:14px}
+.mock-stat .n{font-family:var(--serif);font-size:26px;line-height:1.1;color:var(--panel-ink)}
+.mock-stat .l{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--panel-muted);margin-top:4px}
+.mock-bars{display:flex;align-items:flex-end;gap:5px;height:64px;margin-top:18px;border-bottom:1px solid var(--panel-line);padding-bottom:1px}
+.mock-bars i{flex:1;background:var(--blue);opacity:.8}
+.mock-rows{margin-top:12px}
+.mock-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;border-top:1px solid var(--panel-line);padding:8px 0;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--panel-muted)}
+.mock-row b{color:var(--panel-ink);font-weight:500}
+.matrix{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100%;max-width:360px;aspect-ratio:1/1;border:1px solid var(--panel-line);margin-top:14px}
+.matrix .q{padding:14px;border-right:1px solid var(--panel-line);border-bottom:1px solid var(--panel-line);position:relative}
+.matrix .q:nth-child(2n){border-right:0}
+.matrix .q:nth-child(n+3){border-bottom:0}
+.matrix .qname{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--panel-muted)}
+.matrix .qdesc{font-size:11px;line-height:1.45;margin-top:5px;color:var(--panel-muted);max-width:16ch}
+.matrix .dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.matrix .dot.lime{background:var(--lime)}
+.matrix .dot.blue{background:var(--blue)}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-bottom:1px solid var(--panel-line);padding-bottom:14px;margin-bottom:14px}
+.score .n{font-family:var(--serif);font-size:30px;line-height:1;color:var(--panel-ink)}
+.score .l{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--panel-muted);margin-top:4px}
+.score .u{font-family:var(--mono);font-size:9px;color:var(--panel-muted)}
+.milestone-list{border-top:1px solid var(--line)}
+.milestone-row{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:start;border-bottom:1px solid var(--line);padding:16px 0}
+.milestone-row .m{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--blue)}
+.milestone-row h4{font-family:var(--serif);font-size:19px;line-height:1.2;margin:0 0 3px;font-weight:400}
+.milestone-row p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+.milestone-row .st{font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:4px 7px;white-space:nowrap}
+.milestone-row .st.on{color:var(--blue);border-color:var(--blue)}
+.team{display:grid;grid-template-columns:38px 1fr;gap:14px;border-top:1px solid var(--line);padding-top:16px;margin-top:10px}
+.team .avatar{width:38px;height:38px;border:1px solid var(--line);background:var(--paper-2);display:grid;place-items:center;font-family:var(--mono);font-size:10px}
+.team h4{font-family:var(--serif);font-size:19px;margin:0 0 2px;font-weight:400}
+.team p{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+.cap-mini{margin-top:16px}
+.stack{display:flex;height:10px;border:1px solid var(--line);overflow:hidden}
+.stack i{height:100%}
+.cap-labels{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:10px;font-family:var(--mono);font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+/* raise rail */
+.raise-rail{position:sticky;top:96px}
+.raise-card{border:1px solid var(--line);background:var(--card);padding:24px}
+.raise-card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.raise-card .big{font-family:var(--serif);font-size:40px;line-height:1;font-weight:400}
+.raise-card .progress{height:6px;background:var(--line);margin:14px 0 8px}
+.raise-card .progress i{display:block;height:100%;background:var(--blue)}
+.raise-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin:16px 0}
+.raise-stats .n{font-family:var(--serif);font-size:22px;line-height:1.1;font-weight:400}
+.raise-stats .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.raise-note{border:1px solid var(--line);background:var(--paper-2);padding:11px;font-size:11.5px;line-height:1.55;color:var(--muted);margin-top:14px}
+
+/* room */
+.room-shell{display:grid;grid-template-columns:240px minmax(0,1fr) 320px;border:1px solid var(--line);background:var(--card);height:760px;margin-top:18px}
+.room-list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.room-list-head{padding:16px;border-bottom:1px solid var(--line)}
+.room-list-head h2{font-family:var(--serif);font-size:24px;line-height:1;margin:0 0 12px;font-weight:400}
+.room-search{width:100%;border:1px solid var(--line);background:var(--paper);height:34px;padding:0 10px;font-family:var(--mono);font-size:10px;color:var(--ink);outline:none}
+.room-search:focus{border-color:var(--blue)}
+.room-item{display:grid;grid-template-columns:34px 1fr auto;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;text-align:left;width:100%;background:none;border-left:2px solid transparent}
+.room-item:hover{background:var(--paper-2)}
+.room-item.active{background:var(--paper-2);border-left-color:var(--blue)}
+.room-item .mono{font-family:var(--serif);font-size:15px;width:34px;height:34px;border:1px solid var(--line);display:grid;place-items:center}
+.room-item .name{display:block;font-size:12.5px;font-weight:600;line-height:1.3}
+.room-item .last{display:block;font-size:10.5px;color:var(--muted);line-height:1.4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.room-item .unread{width:6px;height:6px;border-radius:50%;background:var(--blue);margin-top:6px}
+.room-feed{display:flex;flex-direction:column;min-height:0}
+.room-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.room-head h2{font-family:var(--serif);font-size:26px;line-height:1.1;margin:0;font-weight:400}
+.room-head .sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.room-feed-body{flex:1;overflow:auto;padding:0 22px}
+.pinned{margin:18px 0;border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--blue-soft);padding:16px}
+.pinned .label{color:var(--blue)}
+.pinned h3{font-family:var(--serif);font-size:22px;line-height:1.15;margin:6px 0 5px;font-weight:400}
+.pinned p{font-size:13px;color:var(--ink);line-height:1.6;margin:0 0 10px}
+.pinned .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.post{padding:18px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:36px 1fr;gap:12px}
+.post:last-child{border-bottom:0}
+.avatar{width:36px;height:36px;border:1px solid var(--line);background:var(--paper-2);display:grid;place-items:center;font-family:var(--mono);font-size:10px;color:var(--ink);flex:none}
+.post .who{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.post .who b{color:var(--ink);font-weight:600}
+.post .txt{font-size:14px;line-height:1.7;margin-top:6px;color:var(--ink)}
+.post .evidence{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);padding:5px 8px;color:var(--muted);background:transparent}
+.composer{border-top:1px solid var(--line);padding:14px 22px}
+.composer textarea{width:100%;min-height:60px;resize:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.6;padding:10px;outline:none}
+.composer textarea:focus{border-color:var(--blue)}
+.composer .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.room-side{border-left:1px solid var(--line);padding:16px;overflow:auto}
+.side-card{border:1px solid var(--line);padding:16px;margin-bottom:12px}
+.side-card .label{margin-bottom:8px}
+.side-card .big{font-family:var(--serif);font-size:28px;line-height:1.1;font-weight:400}
+.side-card .sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.side-card .chart{height:80px;width:100%;margin-top:8px}
+.rule-list{display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.55;color:var(--muted)}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:220px minmax(0,1fr);border:1px solid var(--line);background:var(--card);margin-top:18px;min-height:760px}
+.dash-side{border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column}
+.dash-side .label{margin-bottom:10px}
+.dash-side .switch{border:1px solid var(--line);padding:10px;margin-bottom:16px}
+.dash-side .switch b{display:block;font-size:12.5px;font-weight:600}
+.dash-side .switch span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.dash-side button{display:block;width:100%;text-align:left;font-size:12.5px;padding:9px 10px;color:var(--muted);border-left:2px solid transparent;margin:1px 0;background:none;border-top:0;border-right:0;border-bottom:0}
+.dash-side button:hover{color:var(--ink);background:var(--paper-2)}
+.dash-side button.active{color:var(--ink);border-left-color:var(--blue);background:var(--paper-2)}
+.dash-side .tiny.mt4{margin-top:auto;padding-top:16px}
+.dash-main{padding:28px;min-width:0}
+.dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px;flex-wrap:wrap}
+.dash-head h1{font-family:var(--serif);font-size:36px;line-height:1.05;margin:0 0 5px;font-weight:400}
+.dash-head p{font-size:13.5px;line-height:1.55;color:var(--muted);margin:0}
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat-card{border:1px solid var(--line);padding:16px}
+.stat-card .n{font-family:var(--serif);font-size:30px;line-height:1;font-weight:400}
+.stat-card .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+.stat-card .d{font-family:var(--mono);font-size:9.5px;color:var(--green);margin-top:5px}
+.dash-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:16px}
+.panel-box{border:1px solid var(--line);padding:18px}
+.panel-box h3{font-family:var(--serif);font-size:22px;line-height:1.15;margin:0 0 10px;font-weight:400}
+.tl-item{display:grid;grid-template-columns:16px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);position:relative}
+.tl-item::before{content:"";position:absolute;left:4px;top:18px;bottom:-10px;width:1px;background:var(--line)}
+.tl-item:last-child::before{display:none}
+.tl-item:last-child{border-bottom:0}
+.tl-dot{width:10px;height:10px;border:1px solid var(--line-strong);margin-top:4px;position:relative;z-index:1}
+.tl-dot.done{background:var(--blue);border-color:var(--blue)}
+.tl-dot.now{background:var(--lime);border-color:var(--ink);box-shadow:0 0 0 4px rgba(12,13,15,.06)}
+.tl-item .t{font-size:13px;font-weight:600;line-height:1.3}
+.tl-item .s{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:3px}
+.tl-item .a{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.action{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:11px 0;font-size:12.5px}
+.action:last-child{border-bottom:0}
+.action .b{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.question{display:grid;grid-template-columns:32px 1fr auto;gap:10px;border-bottom:1px solid var(--line);padding:11px 0;align-items:start}
+.question:last-child{border-bottom:0}
+.question .avatar{width:32px;height:32px;font-size:9px}
+.question .q{font-size:12.5px;line-height:1.5}
+.question .w{font-family:var(--mono);font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.question .b{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);white-space:nowrap}
+
+/* auth */
+.auth{display:grid;grid-template-columns:1.05fr .95fr;border:1px solid var(--line);margin-top:18px;min-height:680px;background:var(--card)}
+.auth-left{background:var(--panel);color:var(--panel-ink);padding:44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-left h1{font-family:var(--serif);font-size:56px;line-height:1;max-width:12ch;margin:0;font-weight:400;color:var(--panel-ink)}
+.auth-left .quote{font-size:14px;color:var(--panel-muted);max-width:40ch;line-height:1.7;margin:0}
+.auth-left .chart{height:150px;width:100%;margin-top:20px}
+.auth-right{display:flex;align-items:center;justify-content:center;padding:40px}
+.auth-card{width:100%;max-width:380px}
+.auth-card h2{font-family:var(--serif);font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:400}
+.auth-card p{font-size:13.5px;color:var(--muted);line-height:1.6;margin:0 0 20px}
+.auth-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:48px;border:1px solid var(--line);background:var(--paper);font-size:13px;font-weight:600;margin-bottom:9px;transition:border-color .15s}
+.auth-btn:hover{border-color:var(--line-strong)}
+.auth-btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin:16px 0}
+.divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+.notice{border:1px solid var(--line);background:var(--paper-2);padding:12px;font-size:11.5px;line-height:1.6;color:var(--muted);margin-top:14px}
+
+/* footer */
+.site-foot{border-top:1px solid var(--line);padding:40px 0 36px;margin-top:80px}
+.foot-grid{display:grid;grid-template-columns:1.4fr .55fr .55fr .55fr;gap:32px}
+.foot-brand{font-family:var(--serif);font-size:24px;line-height:1;font-weight:400}
+.foot-note{font-size:12px;color:var(--muted);line-height:1.65;max-width:36ch;margin-top:10px}
+.foot-col .label{margin-bottom:6px}
+.foot-col a{display:block;font-size:12.5px;color:var(--muted);margin:7px 0;cursor:pointer}
+.foot-col a:hover{color:var(--ink)}
+.foot-bottom{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);margin-top:28px;padding-top:14px;font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);flex-wrap:wrap}
+
+/* modal, screens, toast */
+.modal{position:fixed;inset:0;background:rgba(12,13,15,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
+.modal.open{display:flex}
+.modal-card{width:min(440px,100%);max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--ink);padding:26px;position:relative}
+.modal-card h2{font-family:var(--serif);font-size:32px;line-height:1.05;margin:0 0 4px;font-weight:400}
+.modal-close{position:absolute;right:12px;top:10px;width:30px;height:30px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:15px;line-height:1}
+.amount-input{display:flex;align-items:center;border:1px solid var(--line);padding:12px;margin:14px 0}
+.amount-input input{flex:1;border:0;background:transparent;color:var(--ink);font-family:var(--serif);font-size:32px;outline:none;width:100%;min-width:0}
+.amount-input .unit{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+.modal-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-size:12px;color:var(--muted)}
+.modal-row b{color:var(--ink);font-weight:600}
+.screens-panel{position:fixed;right:20px;top:82px;z-index:70;background:var(--card);border:1px solid var(--ink);padding:6px;display:none;width:200px}
+.screens-panel.open{display:block}
+.screens-panel button{display:block;width:100%;text-align:left;padding:9px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.screens-panel button:hover{background:var(--paper-2);color:var(--ink)}
+.toast{position:fixed;right:20px;bottom:20px;z-index:90;background:var(--ink);color:var(--paper);padding:12px 15px;font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;max-width:280px}
+.toast.show{opacity:1;transform:none}
+
+@media(max-width:1100px){
+  .room-shell{grid-template-columns:220px minmax(0,1fr)}
+  .room-side{display:none}
+}
+@media(max-width:980px){
+  .nav-in{grid-template-columns:1fr auto}
+  .nav-links{display:none}
+  .land-hero{grid-template-columns:1fr;gap:36px;padding:56px 0 40px}
+  .land-hero h1{max-width:16ch}
+  .slot{min-height:0}
+  .pair-band{grid-template-columns:1fr;gap:32px;padding:36px}
+  .project-grid{grid-template-columns:1fr}
+  .raise-rail{position:static}
+  .dash{grid-template-columns:200px minmax(0,1fr)}
+}
+@media(max-width:820px){
+  .wrap{width:calc(100% - 32px)}
+  .stat-line{grid-template-columns:1fr 1fr}
+  .stat-line .cell:nth-child(2){border-right:0}
+  .steps{grid-template-columns:1fr}
+  .step{padding:22px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .first,.gate{grid-template-columns:1fr;gap:28px;padding:48px 0}
+  .project-banner{grid-template-columns:1fr}
+  .project-pair{border-left:0;border-top:1px solid var(--panel-line)}
+  .project-id h1{font-size:56px}
+  .room-shell{grid-template-columns:1fr;height:auto}
+  .room-list,.room-side{display:none}
+  .room-feed{height:680px}
+  .dash{grid-template-columns:1fr}
+  .dash-side{display:none}
+  .dash-stats{grid-template-columns:1fr 1fr}
+  .dash-grid{grid-template-columns:1fr}
+  .auth{grid-template-columns:1fr}
+  .auth-left{min-height:320px;padding:32px}
+  .auth-right{padding:32px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .market-in{justify-content:flex-start}
+  .market-group:last-child{display:none}
+}
+</style>
+</head>
+<body data-screen="home">
+<header class="nav">
+  <div class="wrap nav-in">
+    <button class="brand" data-go="home" aria-label="PAIR home">
+      <span class="brand-mark">P</span>
+      <span><span class="brand-word">PAIR</span> <span class="brand-sub">stock paired</span></span>
+    </button>
+    <nav class="nav-links" aria-label="Primary">
+      <button class="nav-link active" data-nav="home" data-go="home">Explore</button>
+      <button class="nav-link" data-scroll="how">How it works</button>
+      <button class="nav-link" data-scroll="pair">The pair</button>
+      <button class="nav-link" data-scroll="gate">Proof</button>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" aria-label="Prototype screens" onclick="toggleScreens()">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"></rect><rect x="14" y="4" width="6" height="6"></rect><rect x="4" y="14" width="6" height="6"></rect><rect x="14" y="14" width="6" height="6"></rect></svg>
+      </button>
+      <button class="btn btn-ghost btn-sm" data-go="auth">Sign in</button>
+      <button class="btn btn-blue btn-sm" data-go="auth">Start a raise</button>
+    </div>
+  </div>
+</header>
+
+<section class="screen active" data-screen="home">
+  <div class="market-strip">
+    <div class="wrap market-in">
+      <div class="market-group">
+        <span>Base Sepolia testnet</span>
+        <span class="sep"></span>
+        <span>First slot open</span>
+      </div>
+      <div class="market-group">
+        <span><b><span class="ticker">NVDAc</span></b> 182.40 <span class="up">Up 1.2%</span></span>
+        <span class="sep"></span>
+        <span><b><span class="ticker">AAPLc</span></b> 241.10 <span class="up">Up 0.4%</span></span>
+        <span class="sep"></span>
+        <span>Block 63,892,226</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="land-hero">
+      <div>
+        <div class="kicker">Stock paired launchpad / Base</div>
+        <h1>Back the build.<br><span>Not the deck.</span></h1>
+        <p class="sub">PAIR is a launchpad for products that ship. Fund the build in USDC, pair the token with a tokenized stock, and release capital on proof.</p>
+        <div class="land-actions">
+          <button class="btn btn-primary" data-go="auth">Start the first raise <span class="arr">&rarr;</span></button>
+          <button class="btn btn-ghost" data-scroll="how">See how it works</button>
+        </div>
+        <div class="land-note">No KYC on testnet / Built products only / Base Sepolia</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-top"><span class="label">The first slot</span><span class="pill" style="color:var(--ink);border-color:var(--line-strong)"><span class="dot"></span>Open</span></div>
+        <div>
+          <div class="slot-number">001</div>
+          <h3>No builds yet.</h3>
+          <p>The first raise starts here. The first founder gets the room, the pair, and the audience.</p>
+        </div>
+        <div>
+          <div class="slot-rule"></div>
+          <div class="slot-rows">
+            <div><span>Builds live</span><b>0</b></div>
+            <div><span>Raised</span><b>$0</b></div>
+            <div><span>Network</span><b>Base Sepolia</b></div>
+          </div>
+          <button class="btn btn-primary btn-block" data-go="auth">Claim slot 001 <span class="arr">&rarr;</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-line">
+      <div class="cell"><div class="n">0</div><div class="l">Builds live</div></div>
+      <div class="cell"><div class="n">$0</div><div class="l">Raised</div></div>
+      <div class="cell"><div class="n">001</div><div class="l">First slot</div></div>
+      <div class="cell"><div class="n">Base</div><div class="l">Sepolia testnet</div></div>
+    </div>
+
+    <section id="pair" class="pair-band">
+      <div>
+        <div class="label">The pair</div>
+        <h2>Every build trades against a stock.</h2>
+        <p>The token is priced in NVDAc, AAPLc, or another tokenized stock on Base. The pair is a market, not a promise. The stock belongs to the LPs. The token is not a claim on the company.</p>
+        <div class="pills">
+          <span class="pill"><span class="ticker">NVDAc</span></span>
+          <span class="pill"><span class="ticker">AAPLc</span></span>
+          <span class="pill"><span class="ticker">METAc</span></span>
+          <span class="pill"><span class="ticker">GOOGLc</span></span>
+        </div>
+        <button class="btn btn-ghost" style="color:var(--panel-ink);border-color:var(--panel-line)" data-toast="Pair memo opened">Read the pair memo</button>
+      </div>
+      <div class="pair-chart">
+        <div class="top"><span>Sample pair / 30 days</span><span>Not live</span></div>
+        <div class="big">0.00042 <span class="ticker">NVDAc</span></div>
+        <div class="usd">USD equivalent $0.073</div>
+        <svg viewBox="0 0 420 140" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="v2Fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c8f36a" stop-opacity=".2"/>
+              <stop offset="100%" stop-color="#c8f36a" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="34" x2="420" y2="34" stroke="rgba(246,243,234,.1)"/>
+          <line x1="0" y1="76" x2="420" y2="76" stroke="rgba(246,243,234,.1)"/>
+          <line x1="0" y1="118" x2="420" y2="118" stroke="rgba(246,243,234,.1)"/>
+          <path d="M0,122 L32,112 L64,116 L96,98 L128,104 L160,86 L192,92 L224,72 L256,78 L288,56 L320,62 L352,44 L384,50 L420,26 L420,140 L0,140 Z" fill="url(#v2Fill)"/>
+          <path d="M0,122 L32,112 L64,116 L96,98 L128,104 L160,86 L192,92 L224,72 L256,78 L288,56 L320,62 L352,44 L384,50 L420,26" fill="none" stroke="#c8f36a" stroke-width="1.8"/>
+          <circle cx="420" cy="26" r="3" fill="#c8f36a"/>
+        </svg>
+        <div class="stats">
+          <div><div class="n">Up 12.4%</div><div class="l">This month</div></div>
+          <div><div class="n">$48K</div><div class="l">Liquidity</div></div>
+          <div><div class="n">12m</div><div class="l">LP lock</div></div>
+        </div>
+        <div class="tiny panel" style="margin-top:10px">Sample data. Not a live raise.</div>
+      </div>
+    </section>
+
+    <section id="how" class="how">
+      <div class="section-head">
+        <div><div class="label mb2">How it works</div><h2>Three steps. No deck.</h2></div>
+        <div class="side">01 / 02 / 03</div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">01</div><h3>Prove the build.</h3><p>Connect the product, the repo, and the wallet. If it does not ship, it does not raise.</p></div>
+        <div class="step"><div class="n">02</div><h3>Price the stock.</h3><p>Raise in USDC. Pair the token with a tokenized stock on Base. The market prices the pair.</p></div>
+        <div class="step"><div class="n">03</div><h3>Release on proof.</h3><p>First tranche at close. Later tranches need evidence and a vote. The founder earns tokens per milestone.</p></div>
+      </div>
+    </section>
+
+    <section id="first" class="first">
+      <div>
+        <div class="label blue">The first slot</div>
+        <h2>The first build is yours.</h2>
+        <p>No builds. No raises. No fake traction. The first founder gets the room, the pair, and the audience from day one.</p>
+        <div class="land-actions">
+          <button class="btn btn-primary" data-go="auth">Start a raise <span class="arr">&rarr;</span></button>
+          <button class="btn btn-ghost" data-go="project">See a sample build</button>
+        </div>
+      </div>
+      <div class="preview">
+        <div class="top"><span class="label">Sample build / not live</span><span class="pill">Preview</span></div>
+        <h3>Helio</h3>
+        <p>AI grid optimization for data centers. Paired with NVDAc.</p>
+        <div class="row"><span>Raise</span><b>$160K of $250K sample</b></div>
+        <div class="row"><span>Investors</span><b>37 sample</b></div>
+        <div class="row"><span>Pair</span><b>NVDAc</b></div>
+        <button class="btn btn-ghost btn-block" data-go="project">Open the sample <span class="arr">&rarr;</span></button>
+      </div>
+    </section>
+
+    <section id="gate" class="gate">
+      <div>
+        <div class="label">The gate</div>
+        <h2>Credibility, not KYC.</h2>
+        <p>Proof scans X, the repo, and the deployer. Signal reads the market. A human panel reviews the edge cases. No passport. No platform KYC.</p>
+      </div>
+      <div>
+        <div class="gate-row"><span class="k">X account</span><span class="v">3 months or older</span><span class="s">Required</span></div>
+        <div class="gate-row"><span class="k">Followers</span><span class="v">300 or more</span><span class="s">Required</span></div>
+        <div class="gate-row"><span class="k">Build posts</span><span class="v">10 or more about the project</span><span class="s">Required</span></div>
+        <div class="gate-row"><span class="k">Fraud screen</span><span class="v">Fewer than 10 accusations</span><span class="s">Required</span></div>
+        <div class="gate-row"><span class="k">Ethos API</span><span class="v">Credibility score</span><span class="s">Boost</span></div>
+        <div class="gate-row"><span class="k">Human review</span><span class="v">Appeals are open</span><span class="s">Always</span></div>
+      </div>
+    </section>
+  </div>
+</section>
+<section class="screen" data-screen="project">
+  <div class="sample-strip"><div class="wrap sample-in"><span>Sample build / Preview data / No funds move</span><a data-go="home">Back to home</a></div></div>
+  <div class="wrap">
+    <div class="crumb"><button class="link" data-go="home">Sample builds</button> <span class="muted">/</span> Helio</div>
+
+    <div class="project-banner">
+      <div class="project-id">
+        <div class="monogram">H</div>
+        <h1>Helio</h1>
+        <p class="one">AI grid optimization for data centers. The product shifts workloads to the cheapest and cleanest hours.</p>
+        <div class="tags">
+          <span class="pill">AI infrastructure</span>
+          <span class="pill"><span class="dot blue"></span>Base Sepolia</span>
+          <span class="pill">Paired with <span class="ticker">NVDAc</span></span>
+          <span class="pill">Sample / testnet</span>
+        </div>
+        <div class="founder">
+          <span class="avatar">AO</span>
+          <div class="who"><b>Ada Okafor</b><span>Founder / Lagos / 4 years in grid software</span></div>
+        </div>
+        <div class="component-row" style="margin-top:12px">
+          <button class="btn btn-ghost btn-sm" data-toast="Website link copied">Website</button>
+          <button class="btn btn-ghost btn-sm" data-toast="GitHub link copied">GitHub</button>
+          <button class="btn btn-ghost btn-sm" data-toast="X link copied">X</button>
+          <button class="btn btn-ghost btn-sm" data-toast="Share link copied">Share</button>
+        </div>
+      </div>
+      <div class="project-pair">
+        <div>
+          <div class="label panel">Pair price</div>
+          <svg class="chart" viewBox="0 0 420 138" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="pairFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7aa2ff" stop-opacity=".26"/>
+                <stop offset="100%" stop-color="#7aa2ff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="34" x2="420" y2="34" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="72" x2="420" y2="72" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="110" x2="420" y2="110" stroke="rgba(244,242,236,.09)"/>
+            <path d="M0,118 L32,110 L64,114 L96,96 L128,102 L160,84 L192,90 L224,70 L256,76 L288,54 L320,60 L352,42 L384,48 L420,24 L420,138 L0,138 Z" fill="url(#pairFill)"/>
+            <path d="M0,118 L32,110 L64,114 L96,96 L128,102 L160,84 L192,90 L224,70 L256,76 L288,54 L320,60 L352,42 L384,48 L420,24" fill="none" stroke="#c8f36a" stroke-width="1.8"/>
+            <circle cx="420" cy="24" r="3" fill="#c8f36a"/>
+            <text x="4" y="14" fill="#9aa0aa" font-size="8" font-family="SF Mono, monospace" letter-spacing="1">HELIO / NVDAc</text>
+            <text x="370" y="14" fill="#c8f36a" font-size="8" font-family="SF Mono, monospace">0.00042</text>
+          </svg>
+          <div class="pair-price">
+            <div><div class="big">0.00042 NVDAc</div><div class="usd">USD equivalent $0.073</div></div>
+            <span class="pill panel"><span class="dot blue"></span><span class="ticker">NVDAc</span> policy 5 / allowed</span>
+          </div>
+          <p class="tiny panel" style="margin:10px 0 0;max-width:34ch">30 day chart / Base mainnet. The stock in the pool belongs to the LPs. The token is not a claim on NVDA.</p>
+        </div>
+        <div class="pair-stats">
+          <div><div class="n">Up 12.4%</div><div class="l">This month</div></div>
+          <div><div class="n">$48K</div><div class="l">Liquidity</div></div>
+          <div><div class="n">12 months</div><div class="l">LP lock</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Project sections">
+      <button class="tab active" data-tab-go="overview" role="tab" aria-selected="true">Overview</button>
+      <button class="tab" data-tab-go="signal" role="tab" aria-selected="false">Signal</button>
+      <button class="tab" data-tab-go="proof" role="tab" aria-selected="false">Proof</button>
+      <button class="tab" data-tab-go="milestones" role="tab" aria-selected="false">Milestones</button>
+      <button class="tab" data-tab-go="room" role="tab" aria-selected="false">Room</button>
+    </div>
+
+    <div class="project-grid">
+      <div class="prose">
+        <div class="tab-panel active" data-tab="overview">
+          <h2>The build</h2>
+          <p>Helio is a grid optimization layer for data centers. It reads load, price, and carbon signals, then moves workloads to the cheapest and cleanest hours. The sample build ships with three pilot sites and pays for itself on the first bill.</p>
+
+          <div class="mock">
+            <div class="mock-top"><span>Helio console / sample data</span><span>Base Sepolia / 3 sample sites</span></div>
+            <div class="mock-grid">
+              <div class="mock-stat"><div class="n">94%</div><div class="l">Grid load</div></div>
+              <div class="mock-stat"><div class="n">11,400</div><div class="l">API calls</div></div>
+              <div class="mock-stat"><div class="n">$4,200</div><div class="l">Revenue this month</div></div>
+            </div>
+            <div class="mock-bars">
+              <i style="height:32%"></i><i style="height:44%"></i><i style="height:38%"></i><i style="height:56%"></i><i style="height:48%"></i><i style="height:62%"></i><i style="height:58%"></i><i style="height:72%"></i><i style="height:66%"></i><i style="height:82%"></i><i style="height:76%"></i><i style="height:92%"></i>
+            </div>
+            <div class="mock-rows">
+              <div class="mock-row"><b>Lagos 1</b><span>94% load</span><span>62% margin</span></div>
+              <div class="mock-row"><b>Lagos 2</b><span>88% load</span><span>58% margin</span></div>
+              <div class="mock-row"><b>Abuja</b><span>91% load</span><span>61% margin</span></div>
+            </div>
+          </div>
+
+          <h3>Why now</h3>
+          <ul>
+            <li>Data center demand is outpacing grid capacity, and the price of power is now a board level metric.</li>
+            <li>Tokenized stocks make the sector benchmark liquid on Base, so the market can price Helio against NVDAc.</li>
+            <li>Milestone capital lets the build prove the unit economics before the next tranche.</li>
+          </ul>
+
+          <h3>The plan</h3>
+          <div class="milestone-list">
+            <div class="milestone-row"><div class="m">M1</div><div><h4>Three pilot sites live</h4><p>11,400 API calls and $4,200 revenue. Gross margin 62%. Evidence in the room.</p></div><span class="st on">Voting</span></div>
+            <div class="milestone-row"><div class="m">M2</div><div><h4>Ten sites and $18K monthly revenue</h4><p>Second region live. Gross margin above 50% at ten sites.</p></div><span class="st">Locked</span></div>
+            <div class="milestone-row"><div class="m">M3</div><div><h4>Twenty sites and $45K monthly revenue</h4><p>Third region live. The model is ready for a stock treasury.</p></div><span class="st">Locked</span></div>
+          </div>
+
+          <h3>The team</h3>
+          <div class="team">
+            <span class="avatar">AO</span>
+            <div><h4>Ada Okafor / Founder</h4><p>Built grid scheduling tools at a Lagos utility. Shipped two energy data products. PhD in power systems. She writes the weekly build log in the room.</p></div>
+          </div>
+
+          <h3>The cap table</h3>
+          <div class="cap-mini">
+            <div class="stack"><i style="width:30%;background:var(--blue-fill)"></i><i style="width:15%;background:var(--lime)"></i><i style="width:45%;background:var(--line-strong)"></i><i style="width:10%;background:var(--orange)"></i></div>
+            <div class="cap-labels"><span>Founder 30%</span><span>Investors 15%</span><span>Treasury 45%</span><span>Community 10%</span></div>
+          </div>
+          <p class="tiny mt3">The founder earns 10% per milestone. No founder tokens at close. The treasury tokens do not vote. The platform takes a cash fee, not equity.</p>
+
+          <h3>The pair</h3>
+          <p>Helio is paired with NVDAc because the buyer is a data center and the benchmark is the AI compute trade. The pair is a market, not a promise. The stock in the pool belongs to the liquidity providers. The token is not a claim on NVDA.</p>
+          <p><button class="link" data-toast="Pair memo opened">Read the pair memo</button></p>
+        </div>
+
+        <div class="tab-panel" data-tab="signal">
+          <h2>Signal report</h2>
+          <p class="muted">26 Nov 2026 / 14 sources / confidence medium. This is a research signal, not a verdict.</p>
+          <div class="mock">
+            <div class="mock-top"><span>Attention vs evidence / Helio</span><span>Signal 82 / 100</span></div>
+            <div class="matrix" style="max-width:340px;margin-top:12px" aria-label="Attention versus evidence">
+              <div class="q"><div class="qname">Hype</div><div class="qdesc">High attention, low evidence.</div><div class="dot" style="right:14px;top:18px;"></div></div>
+              <div class="q"><div class="qname">Consensus</div><div class="qdesc">High attention, high evidence.</div><div class="dot lime" style="right:28px;top:30px;"></div></div>
+              <div class="q"><div class="qname">Too early</div><div class="qdesc">Low attention, low evidence.</div></div>
+              <div class="q"><div class="qname">Under the radar</div><div class="qdesc">Low attention, high evidence.</div><div class="dot blue" style="right:44px;bottom:22px;"></div></div>
+            </div>
+            <div class="score-grid" style="margin-top:12px">
+              <div class="score"><div class="n">82 <span class="u">/ 100</span></div><div class="l">Attention</div></div>
+              <div class="score"><div class="n">64 <span class="u">/ 100</span></div><div class="l">Evidence</div></div>
+              <div class="score"><div class="n">71 <span class="u">/ 100</span></div><div class="l">Crowding</div></div>
+              <div class="score"><div class="n">38 <span class="u">/ 100</span></div><div class="l">White space</div></div>
+            </div>
+          </div>
+
+          <h3>Who is building</h3>
+          <ul>
+            <li>GridShift, a load shifting layer for industrial buyers.</li>
+            <li>Voltus, a demand response network for utilities.</li>
+            <li>Octopus Flex, a retail energy product with flexible tariffs.</li>
+            <li>Helio, a grid optimization layer for data centers.</li>
+          </ul>
+
+          <h3>Why now</h3>
+          <ul>
+            <li>AI load growth is making grid capacity the bottleneck, not chips.</li>
+            <li>Utilities are opening flexibility markets to commercial buyers.</li>
+            <li>Tokenized stocks give the category a liquid public benchmark on Base.</li>
+          </ul>
+
+          <h3>Moonshot case</h3>
+          <p>If grid utilization becomes a board level metric, the buyer expands from data centers to utilities. The first 10x milestone is three paying sites at 60% gross margin. The second is a utility contract with a shared savings model.</p>
+
+          <h3>Kill criteria</h3>
+          <ul>
+            <li>No paid pilot in 90 days.</li>
+            <li>Gross margin below 35% at 10 sites.</li>
+            <li>A grid operator closes flexibility markets to third parties.</li>
+          </ul>
+
+          <div class="component-row">
+            <button class="btn btn-ghost btn-sm" data-toast="Evidence drawer opened">Read the evidence</button>
+            <button class="btn btn-ghost btn-sm" data-toast="Challenge form opened">Challenge the bot</button>
+            <button class="btn btn-ghost btn-sm" data-toast="Conviction added">Add conviction</button>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-tab="proof">
+          <h2>Proof report</h2>
+          <p class="muted">Founder score 91 / 100 / human review clear / 6 checks.</p>
+          <div class="mock">
+            <div class="mock-top"><span>Proof / Ada Okafor</span><span>Confidence high</span></div>
+            <div class="mock-rows">
+              <div class="mock-row"><b>Identity</b><span>Google and X</span><span>Clear</span></div>
+              <div class="mock-row"><b>Product ownership</b><span>Repo and deployer</span><span>Clear</span></div>
+              <div class="mock-row"><b>Build history</b><span>4 years</span><span>Strong</span></div>
+              <div class="mock-row"><b>Fraud screen</b><span>0 confirmed flags</span><span>Clear</span></div>
+              <div class="mock-row"><b>Prior raises</b><span>None</span><span>Clear</span></div>
+              <div class="mock-row"><b>Human review</b><span>PAIR team</span><span>Clear</span></div>
+            </div>
+          </div>
+          <h3>Evidence</h3>
+          <ul>
+            <li>GitHub / 214 commits, 3 contributors, 11 months of history.</li>
+            <li>Live product / helio.energy, 3 pilot sites, 11,400 API calls.</li>
+            <li>Deployer / 0x4f...9a, same wallet since the first commit.</li>
+            <li>X / @ada builds, 340 posts, 4 years old, 2,100 followers.</li>
+          </ul>
+          <p class="tiny mt3">The agent recommends. A human decides. Appeals are open. The 10 accusation rule, the 300 follower rule, and the 10 post rule are weighted signals, not hard bans.</p>
+        </div>
+
+        <div class="tab-panel" data-tab="milestones">
+          <h2>Milestones</h2>
+          <p class="muted">The raise is released in four tranches. The first tranche funds the build. The rest needs evidence and a vote.</p>
+          <div class="milestone-list">
+            <div class="milestone-row"><div class="m">Close</div><div><h4>30% / $48,000 released</h4><p>The minimum was met on 18 Nov. Build started. Founder tokens unlocked 0%.</p></div><span class="st">Released</span></div>
+            <div class="milestone-row"><div class="m">M1</div><div><h4>30% / $48,000</h4><p>Three sites live, 11,400 API calls, $4,200 revenue. Evidence in the room. Vote ends 30 Nov.</p></div><span class="st on">Voting</span></div>
+            <div class="milestone-row"><div class="m">M2</div><div><h4>20% / $32,000</h4><p>Ten sites and $18K monthly revenue. Gross margin above 50%.</p></div><span class="st">Locked</span></div>
+            <div class="milestone-row"><div class="m">M3</div><div><h4>20% / $32,000</h4><p>Twenty sites and $45K monthly revenue. The model is ready for a stock treasury.</p></div><span class="st">Locked</span></div>
+          </div>
+          <p class="tiny mt3">If a milestone fails, the remaining escrow is refunded to investors or converted on the terms disclosed at the raise. The founder's unearned tokens stay unissued.</p>
+        </div>
+
+        <div class="tab-panel" data-tab="room">
+          <h2>The room</h2>
+          <p class="muted">One room per project. Investors only. The founder posts evidence. Investors ask questions. The room is where trust compounds.</p>
+          <div class="mock">
+            <div class="mock-top"><span>Helio investor room</span><span>37 verified investors</span></div>
+            <p class="tiny panel mt3">"We post the site contracts, the model, and the revenue every Friday. If it is not in the room, it did not happen." / Ada Okafor</p>
+            <div class="mock-grid" style="margin-top:12px">
+              <div class="mock-stat"><div class="n">12</div><div class="l">Posts this week</div></div>
+              <div class="mock-stat"><div class="n">3</div><div class="l">Open questions</div></div>
+              <div class="mock-stat"><div class="n">1</div><div class="l">Vote open</div></div>
+            </div>
+          </div>
+          <button class="btn btn-blue mt3" data-go="room">Enter the room <span class="arr">&rarr;</span></button>
+          <p class="tiny mt3">Access is earned by investment. Position checked on the server. No material nonpublic information in the room.</p>
+        </div>
+      </div>
+
+      <aside class="raise-rail">
+        <div class="raise-card">
+          <div class="top"><span class="label">Sample raise</span><span class="pill"><span class="dot blue"></span>Testnet</span></div>
+          <div class="big">$160,000</div>
+          <div class="tiny">raised of $250,000 target</div>
+          <div class="progress" role="progressbar" aria-label="Raise progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"><i style="width:64%"></i></div>
+          <div class="stats" style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase"><span>64% funded</span><span>18 days left</span></div>
+          <div class="raise-stats">
+            <div><div class="n">$75,000</div><div class="l">Min raise</div></div>
+            <div><div class="n">$250,000</div><div class="l">Target</div></div>
+            <div><div class="n">37</div><div class="l">Investors</div></div>
+            <div><div class="n">NVDAc</div><div class="l">Paired with</div></div>
+          </div>
+          <button class="btn btn-blue btn-block" data-commit>Preview commitment <span class="arr">&rarr;</span></button>
+          <div class="mt2"><button class="link" data-toast="Founder continuity clause: the founder can build with what the raise brings once the minimum is met.">Founder continuity clause</button></div>
+          <div class="raise-note">Sample data. No funds move. No KYC on testnet. Nothing here is an offer to sell securities.</div>
+        </div>
+
+        <div class="raise-card mt3">
+          <div class="label">Cap table</div>
+          <div class="stack"><i style="width:30%;background:var(--blue-fill)"></i><i style="width:15%;background:var(--lime)"></i><i style="width:45%;background:var(--line-strong)"></i><i style="width:10%;background:var(--orange)"></i></div>
+          <div class="cap-labels"><span>Founder 30%</span><span>Investors 15%</span><span>Treasury 45%</span><span>Community 10%</span></div>
+        </div>
+
+        <div class="raise-card mt3" style="background:var(--panel);border-color:var(--panel-line);color:var(--panel-ink)">
+          <div class="label panel">The pair</div>
+          <div class="mono" style="font-size:15px;margin-top:6px;color:var(--panel-ink)">1 HELIO = 0.00042 NVDAc</div>
+          <svg style="height:96px;width:100%;margin-top:8px" viewBox="0 0 280 96" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="24" x2="280" y2="24" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="48" x2="280" y2="48" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="72" x2="280" y2="72" stroke="rgba(244,242,236,.09)"/>
+            <path d="M0,82 L22,76 L44,80 L66,66 L88,70 L110,58 L132,62 L154,48 L176,52 L198,38 L220,42 L242,28 L264,32 L280,18" fill="none" stroke="#c8f36a" stroke-width="1.6"/>
+            <circle cx="280" cy="18" r="2.5" fill="#c8f36a"/>
+            <text x="4" y="12" fill="#9aa0aa" font-size="7" font-family="SF Mono, monospace" letter-spacing="1">HELIO / NVDAc</text>
+          </svg>
+          <div class="tiny panel" style="margin-top:6px">USD $0.073 / Up 12.4% this month / LP locked 12 months</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+<section class="screen" data-screen="room">
+  <div class="sample-strip"><div class="wrap sample-in"><span>Sample room / Testnet data / No funds move</span><a data-go="home">Back to home</a></div></div>
+  <div class="wrap">
+    <div class="crumb"><button class="link" data-go="home">Sample rooms</button> <span class="muted">/</span> Helio / Investor room</div>
+    <div class="room-shell">
+      <aside class="room-list">
+        <div class="room-list-head">
+          <div class="label">Sample rooms</div>
+          <h2 class="mt2">Rooms</h2>
+          <input class="room-search" type="text" placeholder="Search rooms" aria-label="Search rooms">
+        </div>
+        <button class="room-item active" data-toast="Helio room">
+          <span class="mono">H</span>
+          <span><span class="name">Helio</span><span class="last">Milestone 1 vote is open</span></span>
+          <span class="unread"></span>
+        </button>
+        <button class="room-item" data-toast="Basquet room preview">
+          <span class="mono">B</span>
+          <span><span class="name">Basquet</span><span class="last">New basket proposal</span></span>
+        </button>
+        <button class="room-item" data-toast="StoxCredit room preview">
+          <span class="mono">S</span>
+          <span><span class="name">StoxCredit</span><span class="last">Collateral update</span></span>
+        </button>
+        <button class="room-item" data-toast="Indexio room preview">
+          <span class="mono">I</span>
+          <span><span class="name">Indexio</span><span class="last">Index review</span></span>
+        </button>
+        <div style="padding:12px" class="tiny">Sample room. Your position is checked on the server.</div>
+      </aside>
+
+      <div class="room-feed">
+        <div class="room-head">
+          <div>
+            <h2>Helio / Investor room</h2>
+            <div class="sub">Sample room / 37 sample investors / Paired with <span class="ticker">NVDAc</span></div>
+          </div>
+          <div class="component-row">
+            <span class="pill"><span class="dot blue"></span>Sample / testnet</span>
+            <button class="btn btn-ghost btn-sm" data-go="project">Project page</button>
+          </div>
+        </div>
+
+        <div class="room-feed-body">
+          <div class="pinned">
+            <div class="label">Milestone 1 / vote open</div>
+            <h3>Three pilot sites live</h3>
+            <p>11,400 API calls / $4,200 revenue / 62% gross margin. The site contracts and the model are in the data room.</p>
+            <div class="row">
+              <span class="chip">3 files</span><span class="chip">26 Nov</span><span class="chip">Data room</span>
+              <button class="btn btn-ghost btn-sm" data-toast="Sample evidence opened">View evidence</button>
+              <button class="btn btn-blue btn-sm" data-toast="Sample vote recorded">Vote</button>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">AO</span>
+            <div>
+              <div class="who"><b>Ada Okafor</b><span>Founder</span><span>26 Nov / 09:14</span></div>
+              <div class="txt">Milestone 1 update. Three pilot sites live. 11,400 API calls. $4,200 revenue. Gross margin 62%. The site contracts and the model are in the data room.</div>
+              <div class="evidence"><span class="chip">3 files</span><span class="chip">Revenue model</span><span class="chip">Site contracts</span></div>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">TK</span>
+            <div>
+              <div class="who"><b>Tunde K.</b><span>Sample investor / 1,200 USDC</span><span>26 Nov / 10:02</span></div>
+              <div class="txt">What is the gross margin at 10 sites, not 3? The pilot may not hold at scale.</div>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">AO</span>
+            <div>
+              <div class="who"><b>Ada Okafor</b><span>Founder</span><span>26 Nov / 10:18</span></div>
+              <div class="txt">58% at 10 sites. The drop is from the second region's grid fees, not hardware. The model is in the data room.</div>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">P</span>
+            <div>
+              <div class="who"><b>PAIR</b><span>System</span><span>26 Nov / 11:00</span></div>
+              <div class="txt">Milestone 1 vote closes on 30 Nov. 37 investors can vote. Quorum is 20% of the invested position.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <textarea placeholder="Share an update with 37 sample investors..." aria-label="Share an update"></textarea>
+          <div class="row">
+            <div class="component-row">
+              <button class="chip" data-toast="Evidence picker opened">Attach evidence</button>
+              <button class="chip" data-toast="Milestone pinned">Pin milestone</button>
+            </div>
+            <button class="btn btn-blue btn-sm" data-toast="Sample update posted">Post update</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="room-side">
+        <div class="side-card">
+          <div class="label">Your position</div>
+          <div class="big">1,200 USDC</div>
+          <div class="sub">0.8% of the raise / 16,438 HELIO</div>
+        </div>
+        <div class="side-card">
+          <div class="label">Next vote</div>
+          <div class="big">M1 / 30 Nov</div>
+          <div class="sub">Review the evidence, then vote</div>
+          <button class="btn btn-ghost btn-sm btn-block mt3" data-toast="Sample vote panel opened">Review and vote</button>
+        </div>
+        <div class="side-card" style="background:var(--panel);border-color:var(--panel-line)">
+          <div class="label panel">The pair</div>
+          <div class="mono" style="font-size:13px;color:var(--panel-ink);margin-top:4px">1 HELIO = 0.00042 NVDAc</div>
+          <svg style="height:74px;width:100%;margin-top:6px" viewBox="0 0 240 74" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="20" x2="240" y2="20" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="42" x2="240" y2="42" stroke="rgba(244,242,236,.09)"/>
+            <path d="M0,62 L20,56 L40,60 L60,48 L80,52 L100,42 L120,46 L140,34 L160,38 L180,28 L200,32 L220,20 L240,24" fill="none" stroke="#c8f36a" stroke-width="1.5"/>
+            <circle cx="240" cy="24" r="2.5" fill="#c8f36a"/>
+          </svg>
+          <div class="tiny panel" style="margin-top:4px">USD equivalent $0.073 / Up 12.4% this month</div>
+        </div>
+        <div class="side-card">
+          <div class="label">Room rules</div>
+          <div class="rule-list">
+            <span>Investors only. Position checked on the server.</span>
+            <span>No material nonpublic information.</span>
+            <span>Evidence or it did not happen.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+<section class="screen" data-screen="dashboard">
+  <div class="sample-strip"><div class="wrap sample-in"><span>Sample dashboard / Testnet data / No funds move</span><a data-go="home">Back to home</a></div></div>
+  <div class="wrap">
+    <div class="crumb"><button class="link" data-go="home">Sample dashboard</button> <span class="muted">/</span> Helio</div>
+    <div class="dash">
+      <aside class="dash-side">
+        <div class="label">Sample founder</div>
+        <div class="switch"><b>Helio</b><span>Sample project</span></div>
+        <button class="active" data-toast="Overview">Overview</button>
+        <button data-toast="My raise">My raise</button>
+        <button data-toast="Milestones">Milestones</button>
+        <button data-toast="Investors">Investors</button>
+        <button data-go="room">Room</button>
+        <button data-toast="Settings">Settings</button>
+        <div class="tiny mt4">Testnet mode. No KYC. Simulated USDC.</div>
+      </aside>
+
+      <div class="dash-main">
+        <div class="dash-head">
+          <div>
+            <h1>Good evening, Ada.</h1>
+            <p>Your raise is 64% funded. Milestone 1 vote is open.</p>
+          </div>
+          <div class="component-row" style="margin:0">
+            <span class="pill"><span class="dot"></span>Sample data</span>
+            <button class="btn btn-ghost btn-sm" data-go="project">View public page</button>
+            <button class="btn btn-blue btn-sm" data-toast="Sample update composer opened">Post an update</button>
+          </div>
+        </div>
+
+        <div class="dash-stats">
+          <div class="stat-card"><div class="n">$160,000</div><div class="l">Raised / 64% of target</div><div class="d">Up $12,000 this week</div></div>
+          <div class="stat-card"><div class="n">37</div><div class="l">Investors</div><div class="d">4 new this week</div></div>
+          <div class="stat-card"><div class="n">$48,000</div><div class="l">Tranche 1 released</div><div class="d">Close tranche / 30%</div></div>
+          <div class="stat-card"><div class="n">82 / 91</div><div class="l">Signal / Proof scores</div><div class="d">Confidence medium</div></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel-box">
+            <h3>Tranche timeline</h3>
+            <div class="tl-item"><span class="tl-dot done"></span><div><div class="t">Close / $48,000</div><div class="s">Released 18 Nov. Build started. Founder tokens unlocked 0%.</div></div><span class="a">Released</span></div>
+            <div class="tl-item"><span class="tl-dot now"></span><div><div class="t">Milestone 1 / $48,000</div><div class="s">Three sites live. Vote ends 30 Nov.</div></div><span class="a">Voting</span></div>
+            <div class="tl-item"><span class="tl-dot"></span><div><div class="t">Milestone 2 / $32,000</div><div class="s">Ten sites and $18K monthly revenue.</div></div><span class="a">Locked</span></div>
+            <div class="tl-item"><span class="tl-dot"></span><div><div class="t">Milestone 3 / $32,000</div><div class="s">Twenty sites and $45K monthly revenue.</div></div><span class="a">Locked</span></div>
+          </div>
+
+          <div class="panel-box">
+            <h3>Next actions</h3>
+            <div class="action"><span>Post milestone 1 evidence</span><button class="b" data-toast="Sample evidence composer opened">Start</button></div>
+            <div class="action"><span>Answer 3 investor questions</span><button class="b" data-go="room">Open</button></div>
+            <div class="action"><span>Review the pair chart</span><button class="b" data-toast="Sample pair chart opened">View</button></div>
+            <div class="action"><span>Update the room</span><button class="b" data-go="room">Open</button></div>
+          </div>
+        </div>
+
+        <div class="mock mt3">
+          <div class="mock-top"><span>Pair performance / Helio vs <span class="ticker">NVDAc</span></span><span>Up 12.4% this month</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px">
+            <div><div class="mono" style="font-size:18px;color:var(--panel-ink)">0.00042 NVDAc</div><div class="tiny panel">USD equivalent $0.073</div></div>
+            <div class="tiny panel">Liquidity $48K / LP lock 12 months</div>
+          </div>
+          <svg style="height:110px;width:100%;margin-top:8px" viewBox="0 0 420 110" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="26" x2="420" y2="26" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="56" x2="420" y2="56" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="86" x2="420" y2="86" stroke="rgba(244,242,236,.09)"/>
+            <path d="M0,94 L30,88 L60,92 L90,78 L120,82 L150,68 L180,72 L210,58 L240,62 L270,48 L300,52 L330,38 L360,42 L390,28 L420,32" fill="none" stroke="#c8f36a" stroke-width="1.7"/>
+            <circle cx="420" cy="32" r="3" fill="#c8f36a"/>
+            <text x="4" y="14" fill="#9aa0aa" font-size="8" font-family="SF Mono, monospace" letter-spacing="1">HELIO / NVDAc</text>
+          </svg>
+        </div>
+
+        <div class="dash-grid mt3">
+          <div class="panel-box">
+            <h3>Investor questions</h3>
+            <div class="question"><span class="avatar">TK</span><div><div class="w">Tunde K. / sample investor</div><div class="q">What is the gross margin at 10 sites, not 3?</div></div><button class="b" data-go="room">Reply</button></div>
+            <div class="question"><span class="avatar">MR</span><div><div class="w">Maya R. / sample investor</div><div class="q">Are the site contracts exclusive?</div></div><button class="b" data-go="room">Reply</button></div>
+            <div class="question"><span class="avatar">JB</span><div><div class="w">Josh B. / sample investor</div><div class="q">When does the next tranche release?</div></div><button class="b" data-go="room">Reply</button></div>
+          </div>
+
+          <div class="raise-card">
+            <div class="label">Cap table</div>
+            <div class="stack"><i style="width:30%;background:var(--blue-fill)"></i><i style="width:15%;background:var(--lime)"></i><i style="width:45%;background:var(--line-strong)"></i><i style="width:10%;background:var(--orange)"></i></div>
+            <div class="cap-labels"><span>Founder 30%</span><span>Investors 15%</span><span>Treasury 45%</span><span>Community 10%</span></div>
+            <div class="raise-note">Founder tokens unlock 10% per milestone. No founder tokens at close. Treasury tokens do not vote.</div>
+            <button class="btn btn-ghost btn-sm btn-block mt3" data-toast="Sample cap table opened">Open cap table</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="screen" data-screen="auth">
+  <div class="wrap">
+    <div class="crumb"><button class="link" data-go="home">Home</button> <span class="muted">/</span> Sign in</div>
+    <div class="auth">
+      <div class="auth-left">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:28px;height:28px;background:var(--panel-ink);color:var(--panel);display:grid;place-items:center;font-family:var(--serif);font-size:16px">P</span>
+          <span style="font-family:var(--serif);font-size:23px;color:var(--panel-ink)">PAIR</span>
+          <span style="width:8px;height:8px;background:var(--lime);display:inline-block"></span>
+        </div>
+        <div>
+          <div class="label panel">The room is the product</div>
+          <h1>Sign in to back builds. Stay for the evidence.</h1>
+          <p class="quote">One account for builds, rooms, and the pair. No KYC on testnet. Mainnet will require eligibility at the edge.</p>
+          <svg class="chart" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="32" x2="420" y2="32" stroke="rgba(246,243,234,.1)"/>
+            <line x1="0" y1="76" x2="420" y2="76" stroke="rgba(246,243,234,.1)"/>
+            <line x1="0" y1="120" x2="420" y2="120" stroke="rgba(246,243,234,.1)"/>
+            <path d="M0,128 L32,118 L64,122 L96,104 L128,110 L160,90 L192,96 L224,76 L256,82 L288,60 L320,66 L352,46 L384,52 L420,28 L420,150 L0,150 Z" fill="rgba(200,243,106,.12)"/>
+            <path d="M0,128 L32,118 L64,122 L96,104 L128,110 L160,90 L192,96 L224,76 L256,82 L288,60 L320,66 L352,46 L384,52 L420,28" fill="none" stroke="#c8f36a" stroke-width="1.8"/>
+            <circle cx="420" cy="28" r="3" fill="#c8f36a"/>
+          </svg>
+        </div>
+        <div class="tiny panel">Base Sepolia / Testnet / 2026</div>
+      </div>
+      <div class="auth-right">
+        <div class="auth-card">
+          <div class="label">Enter the room</div>
+          <h2>One account. Every build.</h2>
+          <p>Use Google or X. Link a wallet. Your position is checked on the server.</p>
+          <button class="auth-btn primary" data-go="home" data-toast="Signed in with the testnet demo"><span style="font-family:var(--mono);font-size:11px">G</span> Continue with Google</button>
+          <button class="auth-btn" data-go="home" data-toast="Signed in with the testnet demo"><span style="font-family:var(--mono);font-size:11px">X</span> Continue with X</button>
+          <div class="divider">or</div>
+          <button class="auth-btn" data-go="home" data-toast="Wallet connected on Base Sepolia"><span style="font-family:var(--mono);font-size:11px">0x</span> Connect wallet</button>
+          <div class="notice">Testnet demo. All raises, tokens, and balances are simulated. They have no monetary value and give you no ownership, revenue, or governance rights. Do not send real funds. Nothing here is an offer to sell securities.</div>
+          <p class="tiny mt3">By continuing you accept the testnet terms and the privacy policy. This is a demo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">PAIR</div>
+        <p class="foot-note">Fund the build. Price the stock. A stock paired launchpad for products that ship.</p>
+      </div>
+      <div class="foot-col">
+        <div class="label">Product</div>
+        <a data-go="home">Explore</a>
+        <a data-scroll="how">How it works</a>
+        <a data-scroll="pair">The pair</a>
+        <a data-scroll="gate">Proof</a>
+      </div>
+      <div class="foot-col">
+        <div class="label">Company</div>
+        <a data-toast="Docs opened">Docs</a>
+        <a data-toast="Terms opened">Terms</a>
+        <a data-toast="Privacy opened">Privacy</a>
+      </div>
+      <div class="foot-col">
+        <div class="label">Follow</div>
+        <a data-toast="X opened">X</a>
+        <a data-toast="GitHub opened">GitHub</a>
+        <a data-toast="Contact opened">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Testnet demo. Not an offer to sell securities. Tokenized stocks are restricted to eligible jurisdictions outside the US.</span>
+      <span>Base Sepolia / 2026 / Research by Obadaini Philip</span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="commitModal" role="dialog" aria-modal="true" aria-label="Preview a commitment">
+  <div class="modal-card">
+    <button class="modal-close" data-close aria-label="Close">×</button>
+    <div class="label">Preview a commitment</div>
+    <h2>Helio / <span class="ticker">NVDAc</span></h2>
+    <p class="tiny">Sample build. No funds move.</p>
+    <div class="amount-input">
+      <input id="commitAmount" type="number" value="250" min="1" step="1" aria-label="Amount in USDC">
+      <span class="unit">USDC</span>
+    </div>
+    <div class="modal-row"><span>You receive</span><b><span id="receiveAmount">3,424</span> HELIO</b></div>
+    <div class="modal-row"><span>Valuation</span><b>$250,000</b></div>
+    <div class="modal-row"><span>Lockup</span><b>12 months</b></div>
+    <div class="modal-row"><span>Network</span><b>Base Sepolia</b></div>
+    <div class="notice">Sample data. No funds move. The token has no financial rights on testnet. Nothing here is an offer to sell securities.</div>
+    <button class="btn btn-blue btn-block mt3" data-close data-toast="Sample commitment. No funds moved.">Preview commitment</button>
+    <button class="btn btn-ghost btn-block mt2" data-close>Cancel</button>
+  </div>
+</div>
+
+<div class="screens-panel" id="screensPanel">
+  <button data-go="home">01 / Home</button>
+  <button data-go="project">02 / Sample build</button>
+  <button data-go="room">03 / Sample room</button>
+  <button data-go="dashboard">04 / Sample dashboard</button>
+  <button data-go="auth">05 / Sign in</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const body = document.body;
+const screens = [...document.querySelectorAll('.screen')];
+
+function showScreen(name) {
+  screens.forEach(s => s.classList.toggle('active', s.dataset.screen === name));
+  document.querySelectorAll('[data-nav]').forEach(n => n.classList.toggle('active', n.dataset.nav === name));
+  body.dataset.screen = name;
+  window.scrollTo(0, 0);
+  closeScreens();
+}
+
+function showTab(name) {
+  document.querySelectorAll('[data-screen="project"] .tab').forEach(t => {
+    const on = t.dataset.tabGo === name;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-screen="project"] .tab-panel').forEach(p => p.classList.toggle('active', p.dataset.tab === name));
+}
+
+function openCommit() {
+  document.getElementById('commitModal').classList.add('open');
+  body.style.overflow = 'hidden';
+}
+
+function closeCommit() {
+  document.getElementById('commitModal').classList.remove('open');
+  body.style.overflow = '';
+}
+
+function toggleScreens() {
+  document.getElementById('screensPanel').classList.toggle('open');
+}
+
+function closeScreens() {
+  document.getElementById('screensPanel').classList.remove('open');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+document.addEventListener('click', (e) => {
+  const toastEl = e.target.closest('[data-toast]');
+  if (toastEl) showToast(toastEl.dataset.toast);
+
+  const closeEl = e.target.closest('[data-close]');
+  if (closeEl) closeCommit();
+
+  const commit = e.target.closest('[data-commit]');
+  if (commit) { e.preventDefault(); openCommit(); return; }
+
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    e.preventDefault();
+    showScreen(go.dataset.go);
+    if (go.dataset.tabGo) showTab(go.dataset.tabGo);
+    return;
+  }
+
+  const tab = e.target.closest('[data-tab-go]');
+  if (tab) { e.preventDefault(); showTab(tab.dataset.tabGo); return; }
+
+  const scroll = e.target.closest('[data-scroll]');
+  if (scroll) {
+    e.preventDefault();
+    showScreen('home');
+    setTimeout(() => {
+      const el = document.getElementById(scroll.dataset.scroll);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+    return;
+  }
+});
+
+const amount = document.getElementById('commitAmount');
+const receive = document.getElementById('receiveAmount');
+if (amount && receive) {
+  amount.addEventListener('input', () => {
+    const v = Number(amount.value) || 0;
+    receive.textContent = (v / 0.073).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeCommit(); closeScreens(); }
+});
+</script>
+</body>
+</html>

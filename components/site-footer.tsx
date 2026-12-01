@@ -1,0 +1,47 @@
+import Link from "next/link";
+
+export function SiteFooter() {
+  return (
+    <footer className="site-foot">
+      <div className="wrap">
+        <div className="foot-grid">
+          <div>
+            <div className="foot-brand">PAIR</div>
+            <p className="foot-note">
+              Fund the build. Price it in equity. A stock paired launchpad for products that already work.
+            </p>
+          </div>
+          <div className="foot-col">
+            <div className="label">Product</div>
+            <Link href="/">Explore</Link>
+            <Link href="/builds">Builds</Link>
+            <Link href="/room">Rooms</Link>
+            <Link href="/builds/helio">The demo</Link>
+            <Link href="/signin">Sign in</Link>
+          </div>
+          <div className="foot-col">
+            <div className="label">Research</div>
+            <a href="/research/PAIR_Research_Monograph.pdf">The monograph</a>
+            <Link href="/#how">How it works</Link>
+            <a href="https://sepolia.basescan.org" target="_blank" rel="noreferrer">
+              Base Sepolia
+            </a>
+          </div>
+          <div className="foot-col">
+            <div className="label">Legal</div>
+            <Link href="/legal#testnet">Testnet notice</Link>
+            <Link href="/legal#terms">Terms</Link>
+            <Link href="/legal#privacy">Privacy</Link>
+          </div>
+        </div>
+        <div className="foot-bottom">
+          <span>
+            Testnet demo. Not an offer to sell securities. Tokenized stocks are restricted to eligible jurisdictions
+            outside the US.
+          </span>
+          <span>Base Sepolia / 2026 / Research by Obadaini Philip</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

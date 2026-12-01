@@ -1,0 +1,201 @@
+<section class="screen" data-screen="auth">
+  <div class="wrap">
+    <div class="crumb"><button class="link" data-go="home">Home</button> <span class="muted">/</span> Sign in</div>
+    <div class="auth">
+      <div class="auth-left">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:28px;height:28px;background:var(--panel-ink);color:var(--panel);display:grid;place-items:center;font-family:var(--serif);font-size:16px">P</span>
+          <span style="font-family:var(--serif);font-size:23px;color:var(--panel-ink)">PAIR</span>
+          <span style="width:8px;height:8px;background:var(--lime);display:inline-block"></span>
+        </div>
+        <div>
+          <div class="label panel">The room is the product</div>
+          <h1>Sign in to back builds. Stay for the evidence.</h1>
+          <p class="quote">One account for builds, rooms, and the pair. No KYC on testnet. Mainnet will require eligibility at the edge.</p>
+          <svg class="chart" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="32" x2="420" y2="32" stroke="rgba(246,243,234,.1)"/>
+            <line x1="0" y1="76" x2="420" y2="76" stroke="rgba(246,243,234,.1)"/>
+            <line x1="0" y1="120" x2="420" y2="120" stroke="rgba(246,243,234,.1)"/>
+            <path d="M0,128 L32,118 L64,122 L96,104 L128,110 L160,90 L192,96 L224,76 L256,82 L288,60 L320,66 L352,46 L384,52 L420,28 L420,150 L0,150 Z" fill="rgba(200,243,106,.12)"/>
+            <path d="M0,128 L32,118 L64,122 L96,104 L128,110 L160,90 L192,96 L224,76 L256,82 L288,60 L320,66 L352,46 L384,52 L420,28" fill="none" stroke="#c8f36a" stroke-width="1.8"/>
+            <circle cx="420" cy="28" r="3" fill="#c8f36a"/>
+          </svg>
+        </div>
+        <div class="tiny panel">Base Sepolia / Testnet / 2026</div>
+      </div>
+      <div class="auth-right">
+        <div class="auth-card">
+          <div class="label">Enter the room</div>
+          <h2>One account. Every build.</h2>
+          <p>Use Google or X. Link a wallet. Your position is checked on the server.</p>
+          <button class="auth-btn primary" data-go="home" data-toast="Signed in with the testnet demo"><span style="font-family:var(--mono);font-size:11px">G</span> Continue with Google</button>
+          <button class="auth-btn" data-go="home" data-toast="Signed in with the testnet demo"><span style="font-family:var(--mono);font-size:11px">X</span> Continue with X</button>
+          <div class="divider">or</div>
+          <button class="auth-btn" data-go="home" data-toast="Wallet connected on Base Sepolia"><span style="font-family:var(--mono);font-size:11px">0x</span> Connect wallet</button>
+          <div class="notice">Testnet demo. All raises, tokens, and balances are simulated. They have no monetary value and give you no ownership, revenue, or governance rights. Do not send real funds. Nothing here is an offer to sell securities.</div>
+          <p class="tiny mt3">By continuing you accept the testnet terms and the privacy policy. This is a demo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">PAIR</div>
+        <p class="foot-note">Fund the build. Price the stock. A stock paired launchpad for products that ship.</p>
+      </div>
+      <div class="foot-col">
+        <div class="label">Product</div>
+        <a data-go="home">Explore</a>
+        <a data-scroll="how">How it works</a>
+        <a data-scroll="pair">The pair</a>
+        <a data-scroll="gate">Proof</a>
+      </div>
+      <div class="foot-col">
+        <div class="label">Company</div>
+        <a data-toast="Docs opened">Docs</a>
+        <a data-toast="Terms opened">Terms</a>
+        <a data-toast="Privacy opened">Privacy</a>
+      </div>
+      <div class="foot-col">
+        <div class="label">Follow</div>
+        <a data-toast="X opened">X</a>
+        <a data-toast="GitHub opened">GitHub</a>
+        <a data-toast="Contact opened">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Testnet demo. Not an offer to sell securities. Tokenized stocks are restricted to eligible jurisdictions outside the US.</span>
+      <span>Base Sepolia / 2026 / Research by Obadaini Philip</span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="commitModal" role="dialog" aria-modal="true" aria-label="Preview a commitment">
+  <div class="modal-card">
+    <button class="modal-close" data-close aria-label="Close">×</button>
+    <div class="label">Preview a commitment</div>
+    <h2>Helio / <span class="ticker">NVDAc</span></h2>
+    <p class="tiny">Sample build. No funds move.</p>
+    <div class="amount-input">
+      <input id="commitAmount" type="number" value="250" min="1" step="1" aria-label="Amount in USDC">
+      <span class="unit">USDC</span>
+    </div>
+    <div class="modal-row"><span>You receive</span><b><span id="receiveAmount">3,424</span> HELIO</b></div>
+    <div class="modal-row"><span>Valuation</span><b>$250,000</b></div>
+    <div class="modal-row"><span>Lockup</span><b>12 months</b></div>
+    <div class="modal-row"><span>Network</span><b>Base Sepolia</b></div>
+    <div class="notice">Sample data. No funds move. The token has no financial rights on testnet. Nothing here is an offer to sell securities.</div>
+    <button class="btn btn-blue btn-block mt3" data-close data-toast="Sample commitment. No funds moved.">Preview commitment</button>
+    <button class="btn btn-ghost btn-block mt2" data-close>Cancel</button>
+  </div>
+</div>
+
+<div class="screens-panel" id="screensPanel">
+  <button data-go="home">01 / Home</button>
+  <button data-go="project">02 / Sample build</button>
+  <button data-go="room">03 / Sample room</button>
+  <button data-go="dashboard">04 / Sample dashboard</button>
+  <button data-go="auth">05 / Sign in</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const body = document.body;
+const screens = [...document.querySelectorAll('.screen')];
+
+function showScreen(name) {
+  screens.forEach(s => s.classList.toggle('active', s.dataset.screen === name));
+  document.querySelectorAll('[data-nav]').forEach(n => n.classList.toggle('active', n.dataset.nav === name));
+  body.dataset.screen = name;
+  window.scrollTo(0, 0);
+  closeScreens();
+}
+
+function showTab(name) {
+  document.querySelectorAll('[data-screen="project"] .tab').forEach(t => {
+    const on = t.dataset.tabGo === name;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-screen="project"] .tab-panel').forEach(p => p.classList.toggle('active', p.dataset.tab === name));
+}
+
+function openCommit() {
+  document.getElementById('commitModal').classList.add('open');
+  body.style.overflow = 'hidden';
+}
+
+function closeCommit() {
+  document.getElementById('commitModal').classList.remove('open');
+  body.style.overflow = '';
+}
+
+function toggleScreens() {
+  document.getElementById('screensPanel').classList.toggle('open');
+}
+
+function closeScreens() {
+  document.getElementById('screensPanel').classList.remove('open');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+document.addEventListener('click', (e) => {
+  const toastEl = e.target.closest('[data-toast]');
+  if (toastEl) showToast(toastEl.dataset.toast);
+
+  const closeEl = e.target.closest('[data-close]');
+  if (closeEl) closeCommit();
+
+  const commit = e.target.closest('[data-commit]');
+  if (commit) { e.preventDefault(); openCommit(); return; }
+
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    e.preventDefault();
+    showScreen(go.dataset.go);
+    if (go.dataset.tabGo) showTab(go.dataset.tabGo);
+    return;
+  }
+
+  const tab = e.target.closest('[data-tab-go]');
+  if (tab) { e.preventDefault(); showTab(tab.dataset.tabGo); return; }
+
+  const scroll = e.target.closest('[data-scroll]');
+  if (scroll) {
+    e.preventDefault();
+    showScreen('home');
+    setTimeout(() => {
+      const el = document.getElementById(scroll.dataset.scroll);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+    return;
+  }
+});
+
+const amount = document.getElementById('commitAmount');
+const receive = document.getElementById('receiveAmount');
+if (amount && receive) {
+  amount.addEventListener('input', () => {
+    const v = Number(amount.value) || 0;
+    receive.textContent = (v / 0.073).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeCommit(); closeScreens(); }
+});
+</script>
+</body>
+</html>

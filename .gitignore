@@ -1,6 +1,12 @@
 node_modules/
 .env
 .env.local
+.env*.local
 .next/
 out/
 cache/
+.vercel/
+.DS_Store
+*.log
+research/qa/
+!.env.example

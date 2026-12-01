@@ -1,0 +1,135 @@
+<section class="screen" data-screen="room">
+  <div class="wrap">
+    <div class="tiny mt4"><button class="link" data-go="explore">Explore</button> <span class="muted">/</span> Helio / Investor room</div>
+    <div class="room-shell">
+      <aside class="room-list">
+        <div class="room-list-head">
+          <div class="label">Your rooms</div>
+          <h2 class="mt2">Rooms</h2>
+          <input class="room-search" type="text" placeholder="Search rooms" aria-label="Search rooms">
+        </div>
+        <button class="room-item active" data-toast="Helio room">
+          <span class="mono">H</span>
+          <span><span class="name">Helio</span><span class="last">Milestone 1 vote is open</span></span>
+          <span class="unread"></span>
+        </button>
+        <button class="room-item" data-toast="Basquet room preview">
+          <span class="mono">B</span>
+          <span><span class="name">Basquet</span><span class="last">New basket proposal</span></span>
+        </button>
+        <button class="room-item" data-toast="StoxCredit room preview">
+          <span class="mono">S</span>
+          <span><span class="name">StoxCredit</span><span class="last">Collateral update</span></span>
+        </button>
+        <button class="room-item" data-toast="Indexio room preview">
+          <span class="mono">I</span>
+          <span><span class="name">Indexio</span><span class="last">Index review</span></span>
+        </button>
+        <div style="padding:12px" class="tiny">Investors only. Your position is checked on the server.</div>
+      </aside>
+
+      <div class="room-feed">
+        <div class="room-head">
+          <div>
+            <h2>Helio / Investor room</h2>
+            <div class="sub">37 verified investors / Paired with <span class="ticker">NVDAc</span></div>
+          </div>
+          <div class="component-row">
+            <span class="pill"><span class="dot blue"></span>Investors only</span>
+            <button class="btn btn-ghost btn-sm" data-go="project">Project page</button>
+          </div>
+        </div>
+
+        <div class="room-feed-body">
+          <div class="pinned">
+            <div class="label">Milestone 1 / vote open</div>
+            <h3>Three pilot sites live</h3>
+            <p>11,400 API calls / $4,200 revenue / 62% gross margin. The site contracts and the model are in the data room.</p>
+            <div class="row">
+              <span class="chip">3 files</span><span class="chip">26 Nov</span><span class="chip">Data room</span>
+              <button class="btn btn-ghost btn-sm" data-toast="Evidence opened">View evidence</button>
+              <button class="btn btn-blue btn-sm" data-toast="Vote recorded on testnet">Vote</button>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">AO</span>
+            <div>
+              <div class="who"><b>Ada Okafor</b><span>Founder</span><span>26 Nov / 09:14</span></div>
+              <div class="txt">Milestone 1 update. Three pilot sites live. 11,400 API calls. $4,200 revenue. Gross margin 62%. The site contracts and the model are in the data room.</div>
+              <div class="evidence"><span class="chip">3 files</span><span class="chip">Revenue model</span><span class="chip">Site contracts</span></div>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">TK</span>
+            <div>
+              <div class="who"><b>Tunde K.</b><span>Verified investor / 1,200 USDC</span><span>26 Nov / 10:02</span></div>
+              <div class="txt">What is the gross margin at 10 sites, not 3? The pilot may not hold at scale.</div>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">AO</span>
+            <div>
+              <div class="who"><b>Ada Okafor</b><span>Founder</span><span>26 Nov / 10:18</span></div>
+              <div class="txt">58% at 10 sites. The drop is from the second region's grid fees, not hardware. The model is in the data room.</div>
+            </div>
+          </div>
+
+          <div class="post">
+            <span class="avatar">P</span>
+            <div>
+              <div class="who"><b>PAIR</b><span>System</span><span>26 Nov / 11:00</span></div>
+              <div class="txt">Milestone 1 vote closes on 30 Nov. 37 investors can vote. Quorum is 20% of the invested position.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <textarea placeholder="Share an update with 37 investors..." aria-label="Share an update"></textarea>
+          <div class="row">
+            <div class="component-row">
+              <button class="chip" data-toast="Evidence picker opened">Attach evidence</button>
+              <button class="chip" data-toast="Milestone pinned">Pin milestone</button>
+            </div>
+            <button class="btn btn-blue btn-sm" data-toast="Update posted to the testnet room">Post update</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="room-side">
+        <div class="side-card">
+          <div class="label">Your position</div>
+          <div class="big">1,200 USDC</div>
+          <div class="sub">0.8% of the raise / 16,438 HELIO</div>
+        </div>
+        <div class="side-card">
+          <div class="label">Next vote</div>
+          <div class="big">M1 / 30 Nov</div>
+          <div class="sub">Review the evidence, then vote</div>
+          <button class="btn btn-ghost btn-sm btn-block mt3" data-toast="Vote panel opened">Review and vote</button>
+        </div>
+        <div class="side-card" style="background:var(--panel);border-color:var(--panel-line)">
+          <div class="label panel">The pair</div>
+          <div class="mono" style="font-size:13px;color:var(--panel-ink);margin-top:4px">1 HELIO = 0.00042 NVDAc</div>
+          <svg style="height:74px;width:100%;margin-top:6px" viewBox="0 0 240 74" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="20" x2="240" y2="20" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="42" x2="240" y2="42" stroke="rgba(244,242,236,.09)"/>
+            <path d="M0,62 L20,56 L40,60 L60,48 L80,52 L100,42 L120,46 L140,34 L160,38 L180,28 L200,32 L220,20 L240,24" fill="none" stroke="#c8f36a" stroke-width="1.5"/>
+            <circle cx="240" cy="24" r="2.5" fill="#c8f36a"/>
+          </svg>
+          <div class="tiny panel" style="margin-top:4px">USD equivalent $0.073 / Up 12.4% this month</div>
+        </div>
+        <div class="side-card">
+          <div class="label">Room rules</div>
+          <div class="rule-list">
+            <span>Investors only. Position checked on the server.</span>
+            <span>No material nonpublic information.</span>
+            <span>Evidence or it did not happen.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

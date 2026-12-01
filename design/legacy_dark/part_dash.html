@@ -1,0 +1,89 @@
+<section class="screen" data-screen="dashboard">
+  <div class="wrap">
+    <div class="tiny mt4"><button class="link" data-go="explore">Founder</button> <span class="muted">/</span> Helio / Dashboard</div>
+    <div class="dash">
+      <aside class="dash-side">
+        <div class="label">Founder</div>
+        <div class="switch"><b>Helio</b><span>AI grid optimization</span></div>
+        <button class="active" data-toast="Overview">Overview</button>
+        <button data-toast="My raise">My raise</button>
+        <button data-toast="Milestones">Milestones</button>
+        <button data-toast="Investors">Investors</button>
+        <button data-go="room">Room</button>
+        <button data-toast="Settings">Settings</button>
+        <div class="tiny mt4">Testnet mode. No KYC. Simulated USDC.</div>
+      </aside>
+
+      <div class="dash-main">
+        <div class="dash-head">
+          <div>
+            <h1>Good evening, Ada.</h1>
+            <p>Your raise is 64% funded. Milestone 1 vote is open.</p>
+          </div>
+          <div class="component-row" style="margin:0">
+            <button class="btn btn-ghost btn-sm" data-go="project">View public page</button>
+            <button class="btn btn-blue btn-sm" data-toast="Update composer opened">Post an update</button>
+          </div>
+        </div>
+
+        <div class="dash-stats">
+          <div class="stat-card"><div class="n">$160,000</div><div class="l">Raised / 64% of target</div><div class="d">Up $12,000 this week</div></div>
+          <div class="stat-card"><div class="n">37</div><div class="l">Investors</div><div class="d">4 new this week</div></div>
+          <div class="stat-card"><div class="n">$48,000</div><div class="l">Tranche 1 released</div><div class="d">Close tranche / 30%</div></div>
+          <div class="stat-card"><div class="n">82 / 91</div><div class="l">Signal / Proof scores</div><div class="d">Confidence medium</div></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel-box">
+            <h3>Tranche timeline</h3>
+            <div class="tl-item"><span class="tl-dot done"></span><div><div class="t">Close / $48,000</div><div class="s">Released 18 Nov. Build started. Founder tokens unlocked 0%.</div></div><span class="a">Released</span></div>
+            <div class="tl-item"><span class="tl-dot now"></span><div><div class="t">Milestone 1 / $48,000</div><div class="s">Three sites live. Vote ends 30 Nov.</div></div><span class="a">Voting</span></div>
+            <div class="tl-item"><span class="tl-dot"></span><div><div class="t">Milestone 2 / $32,000</div><div class="s">Ten sites and $18K monthly revenue.</div></div><span class="a">Locked</span></div>
+            <div class="tl-item"><span class="tl-dot"></span><div><div class="t">Milestone 3 / $32,000</div><div class="s">Twenty sites and $45K monthly revenue.</div></div><span class="a">Locked</span></div>
+          </div>
+
+          <div class="panel-box">
+            <h3>Next actions</h3>
+            <div class="action"><span>Post milestone 1 evidence</span><button class="b" data-toast="Evidence composer opened">Start</button></div>
+            <div class="action"><span>Answer 3 investor questions</span><button class="b" data-go="room">Open</button></div>
+            <div class="action"><span>Review the pair chart</span><button class="b" data-toast="Pair chart opened">View</button></div>
+            <div class="action"><span>Update the room</span><button class="b" data-go="room">Open</button></div>
+          </div>
+        </div>
+
+        <div class="mock mt3">
+          <div class="mock-top"><span>Pair performance / Helio vs <span class="ticker">NVDAc</span></span><span>Up 12.4% this month</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px">
+            <div><div class="mono" style="font-size:18px;color:var(--panel-ink)">0.00042 NVDAc</div><div class="tiny panel">USD equivalent $0.073</div></div>
+            <div class="tiny panel">Liquidity $48K / LP lock 12 months</div>
+          </div>
+          <svg style="height:110px;width:100%;margin-top:8px" viewBox="0 0 420 110" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="26" x2="420" y2="26" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="56" x2="420" y2="56" stroke="rgba(244,242,236,.09)"/>
+            <line x1="0" y1="86" x2="420" y2="86" stroke="rgba(244,242,236,.09)"/>
+            <path d="M0,94 L30,88 L60,92 L90,78 L120,82 L150,68 L180,72 L210,58 L240,62 L270,48 L300,52 L330,38 L360,42 L390,28 L420,32" fill="none" stroke="#c8f36a" stroke-width="1.7"/>
+            <circle cx="420" cy="32" r="3" fill="#c8f36a"/>
+            <text x="4" y="14" fill="#9aa0aa" font-size="8" font-family="SF Mono, monospace" letter-spacing="1">HELIO / NVDAc</text>
+          </svg>
+        </div>
+
+        <div class="dash-grid mt3">
+          <div class="panel-box">
+            <h3>Investor questions</h3>
+            <div class="question"><span class="avatar">TK</span><div><div class="w">Tunde K. / verified investor</div><div class="q">What is the gross margin at 10 sites, not 3?</div></div><button class="b" data-go="room">Reply</button></div>
+            <div class="question"><span class="avatar">MR</span><div><div class="w">Maya R. / verified investor</div><div class="q">Are the site contracts exclusive?</div></div><button class="b" data-go="room">Reply</button></div>
+            <div class="question"><span class="avatar">JB</span><div><div class="w">Josh B. / verified investor</div><div class="q">When does the next tranche release?</div></div><button class="b" data-go="room">Reply</button></div>
+          </div>
+
+          <div class="raise-card">
+            <div class="label">Cap table</div>
+            <div class="stack"><i style="width:30%;background:var(--blue-fill)"></i><i style="width:15%;background:var(--lime)"></i><i style="width:45%;background:var(--line-strong)"></i><i style="width:10%;background:var(--orange)"></i></div>
+            <div class="cap-labels"><span>Founder 30%</span><span>Investors 15%</span><span>Treasury 45%</span><span>Community 10%</span></div>
+            <div class="raise-note">Founder tokens unlock 10% per milestone. No founder tokens at close. Treasury tokens do not vote.</div>
+            <button class="btn btn-ghost btn-sm btn-block mt3" data-toast="Cap table opened">Open cap table</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,169 @@
+<header class="nav">
+  <div class="wrap nav-in">
+    <button class="brand" data-go="home" aria-label="PAIR home">
+      <span class="brand-mark">P</span>
+      <span><span class="brand-word">PAIR</span> <span class="brand-sub">stock paired</span></span>
+    </button>
+    <nav class="nav-links" aria-label="Primary">
+      <button class="nav-link active" data-nav="home" data-go="home">Explore</button>
+      <button class="nav-link" data-scroll="how">How it works</button>
+      <button class="nav-link" data-scroll="pair">The pair</button>
+      <button class="nav-link" data-scroll="gate">Proof</button>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" aria-label="Prototype screens" onclick="toggleScreens()">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"></rect><rect x="14" y="4" width="6" height="6"></rect><rect x="4" y="14" width="6" height="6"></rect><rect x="14" y="14" width="6" height="6"></rect></svg>
+      </button>
+      <button class="btn btn-ghost btn-sm" data-go="auth">Sign in</button>
+      <button class="btn btn-blue btn-sm" data-go="auth">Start a raise</button>
+    </div>
+  </div>
+</header>
+
+<section class="screen active" data-screen="home">
+  <div class="market-strip">
+    <div class="wrap market-in">
+      <div class="market-group">
+        <span>Base Sepolia testnet</span>
+        <span class="sep"></span>
+        <span>First slot open</span>
+      </div>
+      <div class="market-group">
+        <span><b><span class="ticker">NVDAc</span></b> 182.40 <span class="up">Up 1.2%</span></span>
+        <span class="sep"></span>
+        <span><b><span class="ticker">AAPLc</span></b> 241.10 <span class="up">Up 0.4%</span></span>
+        <span class="sep"></span>
+        <span>Block 63,892,226</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="land-hero">
+      <div>
+        <div class="kicker">Stock paired launchpad / Base</div>
+        <h1>Back the build.<br><span>Not the deck.</span></h1>
+        <p class="sub">PAIR is a launchpad for products that ship. Fund the build in USDC, pair the token with a tokenized stock, and release capital on proof.</p>
+        <div class="land-actions">
+          <button class="btn btn-primary" data-go="auth">Start the first raise <span class="arr">&rarr;</span></button>
+          <button class="btn btn-ghost" data-scroll="how">See how it works</button>
+        </div>
+        <div class="land-note">No KYC on testnet / Built products only / Base Sepolia</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-top"><span class="label">The first slot</span><span class="pill" style="color:var(--ink);border-color:var(--line-strong)"><span class="dot"></span>Open</span></div>
+        <div>
+          <div class="slot-number">001</div>
+          <h3>No builds yet.</h3>
+          <p>The first raise starts here. The first founder gets the room, the pair, and the audience.</p>
+        </div>
+        <div>
+          <div class="slot-rule"></div>
+          <div class="slot-rows">
+            <div><span>Builds live</span><b>0</b></div>
+            <div><span>Raised</span><b>$0</b></div>
+            <div><span>Network</span><b>Base Sepolia</b></div>
+          </div>
+          <button class="btn btn-primary btn-block" data-go="auth">Claim slot 001 <span class="arr">&rarr;</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-line">
+      <div class="cell"><div class="n">0</div><div class="l">Builds live</div></div>
+      <div class="cell"><div class="n">$0</div><div class="l">Raised</div></div>
+      <div class="cell"><div class="n">001</div><div class="l">First slot</div></div>
+      <div class="cell"><div class="n">Base</div><div class="l">Sepolia testnet</div></div>
+    </div>
+
+    <section id="pair" class="pair-band">
+      <div>
+        <div class="label">The pair</div>
+        <h2>Every build trades against a stock.</h2>
+        <p>The token is priced in NVDAc, AAPLc, or another tokenized stock on Base. The pair is a market, not a promise. The stock belongs to the LPs. The token is not a claim on the company.</p>
+        <div class="pills">
+          <span class="pill"><span class="ticker">NVDAc</span></span>
+          <span class="pill"><span class="ticker">AAPLc</span></span>
+          <span class="pill"><span class="ticker">METAc</span></span>
+          <span class="pill"><span class="ticker">GOOGLc</span></span>
+        </div>
+        <button class="btn btn-ghost" style="color:var(--panel-ink);border-color:var(--panel-line)" data-toast="Pair memo opened">Read the pair memo</button>
+      </div>
+      <div class="pair-chart">
+        <div class="top"><span>Sample pair / 30 days</span><span>Not live</span></div>
+        <div class="big">0.00042 <span class="ticker">NVDAc</span></div>
+        <div class="usd">USD equivalent $0.073</div>
+        <svg viewBox="0 0 420 140" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="v2Fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c8f36a" stop-opacity=".2"/>
+              <stop offset="100%" stop-color="#c8f36a" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="34" x2="420" y2="34" stroke="rgba(246,243,234,.1)"/>
+          <line x1="0" y1="76" x2="420" y2="76" stroke="rgba(246,243,234,.1)"/>
+          <line x1="0" y1="118" x2="420" y2="118" stroke="rgba(246,243,234,.1)"/>
+          <path d="M0,122 L32,112 L64,116 L96,98 L128,104 L160,86 L192,92 L224,72 L256,78 L288,56 L320,62 L352,44 L384,50 L420,26 L420,140 L0,140 Z" fill="url(#v2Fill)"/>
+          <path d="M0,122 L32,112 L64,116 L96,98 L128,104 L160,86 L192,92 L224,72 L256,78 L288,56 L320,62 L352,44 L384,50 L420,26" fill="none" stroke="#c8f36a" stroke-width="1.8"/>
+          <circle cx="420" cy="26" r="3" fill="#c8f36a"/>
+        </svg>
+        <div class="stats">
+          <div><div class="n">Up 12.4%</div><div class="l">This month</div></div>
+          <div><div class="n">$48K</div><div class="l">Liquidity</div></div>
+          <div><div class="n">12m</div><div class="l">LP lock</div></div>
+        </div>
+        <div class="tiny panel" style="margin-top:10px">Sample data. Not a live raise.</div>
+      </div>
+    </section>
+
+    <section id="how" class="how">
+      <div class="section-head">
+        <div><div class="label mb2">How it works</div><h2>Three steps. No deck.</h2></div>
+        <div class="side">01 / 02 / 03</div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">01</div><h3>Prove the build.</h3><p>Connect the product, the repo, and the wallet. If it does not ship, it does not raise.</p></div>
+        <div class="step"><div class="n">02</div><h3>Price the stock.</h3><p>Raise in USDC. Pair the token with a tokenized stock on Base. The market prices the pair.</p></div>
+        <div class="step"><div class="n">03</div><h3>Release on proof.</h3><p>First tranche at close. Later tranches need evidence and a vote. The founder earns tokens per milestone.</p></div>
+      </div>
+    </section>
+
+    <section id="first" class="first">
+      <div>
+        <div class="label blue">The first slot</div>
+        <h2>The first build is yours.</h2>
+        <p>No builds. No raises. No fake traction. The first founder gets the room, the pair, and the audience from day one.</p>
+        <div class="land-actions">
+          <button class="btn btn-primary" data-go="auth">Start a raise <span class="arr">&rarr;</span></button>
+          <button class="btn btn-ghost" data-go="project">See a sample build</button>
+        </div>
+      </div>
+      <div class="preview">
+        <div class="top"><span class="label">Sample build / not live</span><span class="pill">Preview</span></div>
+        <h3>Helio</h3>
+        <p>AI grid optimization for data centers. Paired with NVDAc.</p>
+        <div class="row"><span>Raise</span><b>$160K of $250K sample</b></div>
+        <div class="row"><span>Investors</span><b>37 sample</b></div>
+        <div class="row"><span>Pair</span><b>NVDAc</b></div>
+        <button class="btn btn-ghost btn-block" data-go="project">Open the sample <span class="arr">&rarr;</span></button>
+      </div>
+    </section>
+
+    <section id="gate" class="gate">
+      <div>
+        <div class="label">The gate</div>
+        <h2>Credibility, not KYC.</h2>
+        <p>Proof scans X, the repo, and the deployer. Signal reads the market. A human panel reviews the edge cases. No passport. No platform KYC.</p>
+      </div>
+      <div>
+        <div class="gate-row"><span class="k">X account</span><span class="v">3 months or older</span><span class="s">Required</span></div>
+        <div class="gate-row"><span class="k">Followers</span><span class="v">300 or more</span><span class="s">Required</span></div>
+        <div class="gate-row"><span class="k">Build posts</span><span class="v">10 or more about the project</span><span class="s">Required</span></div>
+        <div class="gate-row"><span class="k">Fraud screen</span><span class="v">Fewer than 10 accusations</span><span class="s">Required</span></div>
+        <div class="gate-row"><span class="k">Ethos API</span><span class="v">Credibility score</span><span class="s">Boost</span></div>
+        <div class="gate-row"><span class="k">Human review</span><span class="v">Appeals are open</span><span class="s">Always</span></div>
+      </div>
+    </section>
+  </div>
+</section>

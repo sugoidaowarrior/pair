@@ -1,0 +1,208 @@
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="nav-left">
+      <button class="brand" data-go="explore">
+        <span class="brand-word">PAIR</span>
+        <span class="brand-rule"></span>
+        <span class="brand-sub">stock paired</span>
+      </button>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-link active" data-nav="explore" data-go="explore">Explore</button>
+      <button class="nav-link" data-nav="builds" data-go="builds">Builds</button>
+      <button class="nav-link" data-nav="room" data-go="room">Rooms</button>
+      <button class="nav-link" data-scroll="how">How it works</button>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" aria-label="Prototype screens" title="Prototype screens" onclick="toggleScreens()">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"></rect><rect x="14" y="4" width="6" height="6"></rect><rect x="4" y="14" width="6" height="6"></rect><rect x="14" y="14" width="6" height="6"></rect></svg>
+      </button>
+      <button class="btn btn-ghost" data-go="auth">Start a raise</button>
+    </div>
+  </div>
+</header>
+
+<section class="screen active" data-screen="explore">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="eyebrow">Base Stocks / Testnet</div>
+        <h1>Ship the build.<br>Then raise.</h1>
+        <p class="lead">PAIR is a stock paired launchpad for products that already work. Founders raise against evidence, not a deck. Every investor gets a room with the founder.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-go="auth">Start a raise</button>
+          <button class="link-btn" data-go="project">View the demo &rarr;</button>
+        </div>
+        <div class="hero-note">No KYC on testnet / Base Sepolia</div>
+      </div>
+      <aside class="loop-card">
+        <div class="loop-head"><span class="label">The loop</span><span class="tiny">Four steps</span></div>
+        <div class="loop-step"><span class="n">01</span><div><b>Build</b><p>A working product. Not a deck.</p></div></div>
+        <div class="loop-step"><span class="n">02</span><div><b>Prove</b><p>Review agents check the founder and the build.</p></div></div>
+        <div class="loop-step"><span class="n">03</span><div><b>Raise</b><p>A fixed supply token, paired with a stock.</p></div></div>
+        <div class="loop-step"><span class="n">04</span><div><b>Vote</b><p>Capital unlocks on evidence, milestone by milestone.</p></div></div>
+        <div class="loop-foot">The raise is the receipt. The room is the product.</div>
+      </aside>
+    </div>
+
+    <div class="stat-strip">
+      <div><b>0</b><span>Live builds</span></div>
+      <div><b>$0</b><span>Test USDC committed</span></div>
+      <div><b>0</b><span>Milestone votes</span></div>
+      <button class="stat-cell" data-go="project"><b>1</b><span>Demo build</span><small>View demo &rarr;</small></button>
+    </div>
+
+    <section class="floor" id="floor">
+      <div class="floor-left">
+        <div class="eyebrow">The floor</div>
+        <h2>No live builds yet.<br><em>The floor opens with the first.</em></h2>
+        <p class="lead">A build is a product that works, a founder who shows the work, and a room for every investor. When the first one ships, it gets the floor.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-go="auth">Start a raise</button>
+          <button class="link-btn" data-go="project">View the demo &rarr;</button>
+        </div>
+      </div>
+      <div class="empty-card">
+        <div class="empty-top"><span class="label">Build 001</span><span class="label">The first slot</span></div>
+        <div class="empty-mark">P</div>
+        <div class="empty-line"></div>
+        <p>The first live build gets the floor, the first room, and the first pair.</p>
+        <button class="btn btn-ghost btn-block" data-go="auth">Claim the slot</button>
+      </div>
+    </section>
+
+    <section class="needs">
+      <div class="section-head">
+        <div><div class="eyebrow">The standard</div><h2>What a build needs.</h2></div>
+        <div class="side">No deck / No KYC / No promise</div>
+      </div>
+      <div class="need-grid">
+        <div class="need"><span class="n">01</span><h3>A working product</h3><p>A live build, a demo, or a product with users. The raise is for the next step, not the first line of code.</p></div>
+        <div class="need"><span class="n">02</span><h3>Evidence</h3><p>Revenue, usage, contracts, or a console. The room sees the work, not a story about the work.</p></div>
+        <div class="need"><span class="n">03</span><h3>A founder</h3><p>An X account, a track record, and a public build log. Agents check the history before the raise opens.</p></div>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="section-head">
+        <div><div class="eyebrow">How it works</div><h2>Four steps. One loop.</h2></div>
+        <div class="side">Founder / Investor / Room</div>
+      </div>
+      <div class="how-grid">
+        <div class="step"><span class="step-n">01</span><h3>Build</h3><p>Ship the product. Publish the evidence. The build is the pitch.</p></div>
+        <div class="step"><span class="step-n">02</span><h3>Prove</h3><p>Agents check identity, build history, and fraud signals before the raise opens.</p></div>
+        <div class="step"><span class="step-n">03</span><h3>Raise</h3><p>A fixed supply token, paired with a tokenized stock on Base. Every ticket gets a seat.</p></div>
+        <div class="step"><span class="step-n">04</span><h3>Vote</h3><p>Capital unlocks in tranches. The room votes on the evidence, milestone by milestone.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="band">
+    <div class="wrap band-inner">
+      <div>
+        <div class="eyebrow light">The standard</div>
+        <h2>A raise should look like a receipt, not a pitch.</h2>
+      </div>
+      <div>
+        <p class="band-copy">Every dollar is tied to a milestone. Every founder token unlocks on a vote. Every investor, however small, sits in the same room as the founder.</p>
+        <button class="btn btn-light" data-go="project">View the demo</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="pair-section">
+      <div class="pair-left">
+        <div class="eyebrow">The pair</div>
+        <h2>Priced in equity,<br>not hype.</h2>
+      </div>
+      <div class="pair-right">
+        <p class="lead">Each build launches a fixed supply token paired against a tokenized stock on Base. The pair gives the market a real unit to quote, not a number with no floor.</p>
+        <div class="pair-table">
+          <div><span>Stock pair</span><b>NVDAc / Base</b></div>
+          <div><span>Token supply</span><b>Fixed</b></div>
+          <div><span>Founder unlock</span><b>Performance gated</b></div>
+          <div><span>Investor room</span><b>Every wallet</b></div>
+        </div>
+        <p class="fine">The stock in the pool belongs to the liquidity providers. The token is not a claim on the stock.</p>
+      </div>
+    </section>
+
+    <section class="audience">
+      <div class="audience-card">
+        <div class="eyebrow">For founders</div>
+        <h3>Raise for the next step.</h3>
+        <ul class="check-list">
+          <li>A working product, not a deck</li>
+          <li>Max 30% founder supply</li>
+          <li>Unlock on milestones</li>
+          <li>A room for every investor</li>
+        </ul>
+        <button class="link-btn" data-go="auth">Start a raise &rarr;</button>
+      </div>
+      <div class="audience-card">
+        <div class="eyebrow">For investors</div>
+        <h3>Back the build, not the story.</h3>
+        <ul class="check-list">
+          <li>Working products only</li>
+          <li>Evidence in the room</li>
+          <li>Testnet first, no KYC</li>
+          <li>Every ticket gets a seat</li>
+        </ul>
+        <button class="link-btn" data-go="builds">See the floor &rarr;</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="screen" data-screen="builds">
+  <div class="wrap">
+    <div class="builds-head">
+      <div><div class="eyebrow">Live builds</div><h1>Builds.</h1></div>
+      <p class="lead">The first live build sets the standard.</p>
+    </div>
+    <div class="builds-filters">
+      <div class="filters">
+        <button class="filter active" aria-pressed="true">All</button>
+        <button class="filter" aria-pressed="false">AI</button>
+        <button class="filter" aria-pressed="false">Consumer</button>
+        <button class="filter" aria-pressed="false">Fintech</button>
+        <button class="filter" aria-pressed="false">Index</button>
+      </div>
+      <span class="label">0 live builds / 1 demo</span>
+    </div>
+    <div class="builds-empty">
+      <div class="empty-side"><div class="empty-big" aria-hidden="true">0</div><div class="empty-label">Live builds</div></div>
+      <div class="empty-copy">
+        <h2>No live builds yet.</h2>
+        <p class="lead">The floor opens with the first working product. If you have shipped something, the first slot is yours.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-go="auth">Start a raise</button>
+          <button class="link-btn" data-go="project">View the demo &rarr;</button>
+        </div>
+      </div>
+    </div>
+    <div class="demo-row">
+      <div class="demo-head"><span class="pill"><span class="dot blue"></span>Demo build / not live</span><span class="tiny">Sample data / no funds move</span></div>
+      <div class="demo-card">
+        <div class="demo-main">
+          <span class="avatar">H</span>
+          <div><h3>Helio</h3><p>AI grid optimization for data centers / paired with NVDAc</p></div>
+        </div>
+        <div class="demo-side"><b>64%</b><span>Sample raise</span></div>
+        <button class="link-btn" data-go="project">View the demo &rarr;</button>
+      </div>
+    </div>
+    <section class="needs">
+      <div class="section-head">
+        <div><div class="eyebrow">The standard</div><h2>What the first build needs.</h2></div>
+        <div class="side">Product / Evidence / Founder</div>
+      </div>
+      <div class="need-grid">
+        <div class="need"><span class="n">01</span><h3>A working product</h3><p>A live build, a demo, or a product with users. The raise is for the next step.</p></div>
+        <div class="need"><span class="n">02</span><h3>Evidence</h3><p>Revenue, usage, contracts, or a console. The room sees the work.</p></div>
+        <div class="need"><span class="n">03</span><h3>A founder</h3><p>An X account, a track record, and a public build log. Agents check the history.</p></div>
+      </div>
+    </section>
+  </div>
+</section>
