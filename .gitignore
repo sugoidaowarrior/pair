@@ -9,4 +9,6 @@ cache/
 .DS_Store
 *.log
 research/qa/
+__pycache__/
+*.pyc
 !.env.example
