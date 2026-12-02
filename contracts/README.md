@@ -49,6 +49,20 @@ forge script script/Deploy.s.sol:Deploy --rpc-url base_sepolia --broadcast
 4. Copy the `PAIR_FACTORY` address into the app as `NEXT_PUBLIC_PAIR_FACTORY`.
 5. Restart the app. The founder intake creates a real raise, the builds page lists it, and the raise page handles commitments, finalization, claims, votes, and the pool link.
 
+## Deployed on Base Sepolia
+
+```text
+Factory              0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2
+Stock                0x7b93F154EFAd6A1C4633c453daC2983e8d86adfb
+Pool factory         0x7505f1c31d6da9642B10Db51199f605e17d379F6
+Raise implementation 0x99618C80B8cA2b57349724c586cE8dd8015cacC1
+First raise          0x274A85d36243D45F3C26C6e9500C3c1a9E11b0bF
+First project token  0x107a7d0FE05e9e4b101b5Bc927A53fE830C2cf9c
+Treasury             0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91
+```
+
+The machine readable record is in `deployments/base-sepolia.json`. The deployer key is not in the repo.
+
 ## Notes
 
 The stock token is a test token on Base Sepolia. The real B20 stock is on Base mainnet. No real funds move on testnet, and the contracts have not had an external audit.

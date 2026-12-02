@@ -1,0 +1,12 @@
+{
+  "chainId": 84532,
+  "network": "Base Sepolia",
+  "deployer": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
+  "treasury": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
+  "factory": "0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2",
+  "stock": "0x7b93F154EFAd6A1C4633c453daC2983e8d86adfb",
+  "poolFactory": "0x7505f1c31d6da9642B10Db51199f605e17d379F6",
+  "raiseImplementation": "0x99618C80B8cA2b57349724c586cE8dd8015cacC1",
+  "firstRaise": "0x274A85d36243D45F3C26C6e9500C3c1a9E11b0bF",
+  "firstProjectToken": "0x107a7d0FE05e9e4b101b5Bc927A53fE830C2cf9c"
+}
