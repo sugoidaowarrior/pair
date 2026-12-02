@@ -54,9 +54,9 @@ export default function LegalPage() {
           Read the <a href="/research/PAIR_Research_Monograph.pdf">research monograph</a>. Research by Obadaini Philip.
         </p>
         <p>
-          <Link className="link-btn" href="/">
+          <a className="link-btn" href="/">
             Back to explore <span aria-hidden="true">→</span>
-          </Link>
+          </a>
         </p>
       </main>
       <SiteFooter />

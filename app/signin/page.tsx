@@ -39,9 +39,9 @@ export default async function SignInPage({
   return (
     <main className="wrap">
       <div className="crumb">
-        <Link href="/" className="link-btn">
+        <a href="/" className="link-btn">
           Explore
-        </Link>
+        </a>
         <span>/</span>
         <span>Sign in</span>
       </div>
@@ -50,7 +50,7 @@ export default async function SignInPage({
         <div className="auth-art">
           <Image
             src="/art/foundations.jpg"
-            alt="Fallen classical columns and a carved capital in a warm sepia landscape"
+            alt="Fallen classical columns and an Ionic capital in a terracotta halftone landscape"
             fill
             priority
             sizes="(max-width: 860px) 100vw, 50vw"
@@ -90,9 +90,9 @@ export default async function SignInPage({
               By continuing you accept the <Link href="/legal#terms">testnet terms</Link> and{" "}
               <Link href="/legal#privacy">privacy policy</Link>. This is a demo.
             </p>
-            <Link href="/" className="link-btn" style={{ marginTop: "14px" }}>
+            <a href="/" className="link-btn" style={{ marginTop: "14px" }}>
               Back to explore
-            </Link>
+            </a>
           </div>
         </div>
       </div>

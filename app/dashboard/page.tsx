@@ -14,9 +14,9 @@ export default async function DashboardPage() {
   return (
     <main className="wrap">
       <div className="crumb">
-        <Link href="/" className="link-btn">
+        <a href="/" className="link-btn">
           Founder
-        </Link>
+        </a>
         <span>/</span>
         <Link href="/builds/helio" className="link-btn">
           Helio

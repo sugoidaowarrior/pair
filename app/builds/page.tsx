@@ -35,7 +35,6 @@ export default function BuildsPage() {
             <span className="tiny">Sample data / no funds move</span>
           </div>
           <Link href="/builds/helio" className="demo-card">
-            <span className="demo-tag">Demo build / testnet data / no funds move</span>
             <div className="demo-main">
               <span className="avatar">H</span>
               <div>
@@ -63,17 +62,17 @@ export default function BuildsPage() {
           </div>
           <div className="need-grid">
             <div className="need">
-              <span className="n">01</span>
+              <span className="n">I</span>
               <h3>A working product</h3>
               <p>A live build, a demo, or a product with users. The raise is for the next step.</p>
             </div>
             <div className="need">
-              <span className="n">02</span>
+              <span className="n">II</span>
               <h3>Evidence</h3>
               <p>Revenue, usage, contracts, or a console. The room sees the work.</p>
             </div>
             <div className="need">
-              <span className="n">03</span>
+              <span className="n">III</span>
               <h3>A founder</h3>
               <p>An X account, a track record, and a public build log. Agents check the history.</p>
             </div>

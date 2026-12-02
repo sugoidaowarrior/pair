@@ -4,6 +4,7 @@ import { displayName } from "@/lib/display";
 import { Avatar } from "./avatar";
 import { Brand } from "./brand";
 import { NavLinks } from "./nav-links";
+import { NavSignInLink } from "./nav-sign-in";
 import { RoleSwitch } from "./role-switch";
 import { WalletLink } from "./wallet-link";
 
@@ -44,9 +45,7 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
             </>
           ) : (
             <>
-              <Link href="/signin" className="nav-link">
-                Sign in
-              </Link>
+              <NavSignInLink />
               <Link href="/signin?role=founder&next=/dashboard" className="btn btn-ghost">
                 Start a raise
               </Link>

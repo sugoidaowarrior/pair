@@ -128,7 +128,7 @@ export function InvestorDesk({ sub }: { sub: string }) {
   return (
     <>
       <div className="dash-stats">
-        <div className="stat-card">
+        <div className="stat-card stat-wallet">
           <div className="n">{wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : "..."}</div>
           <div className="l">Your wallet</div>
           <div className="d">Browser held / Base Sepolia</div>

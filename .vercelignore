@@ -2,8 +2,8 @@
 .env*.local
 .tools
 .vercel
-contracts
-research
-design
-spikes
-PAIR_Research_Monograph.pdf
+/contracts
+/research
+/design
+/spikes
+/PAIR_Research_Monograph.pdf

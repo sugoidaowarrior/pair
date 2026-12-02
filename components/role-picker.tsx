@@ -7,19 +7,19 @@ import type { WorkspaceRole } from "@/lib/auth";
 const ROLES: Array<{ id: WorkspaceRole; index: string; title: string; copy: string }> = [
   {
     id: "founder",
-    index: "01",
+    index: "I",
     title: "Founder",
     copy: "I am building. Submit a product, publish evidence, and run a raise."
   },
   {
     id: "investor",
-    index: "02",
+    index: "II",
     title: "Investor",
     copy: "I back builds. Explore live products, join rooms, and commit."
   },
   {
     id: "both",
-    index: "03",
+    index: "III",
     title: "Both",
     copy: "I build and back. Switch between the founder and investor desks."
   }
@@ -63,7 +63,9 @@ export function RolePicker({
         </span>
         Continue with Google
       </a>
-      <p className="fine role-fine">Your role is saved in your session. Both can switch desks at any time.</p>
+      <p className="fine role-fine">
+        Your role is saved in your session. If you choose Both, you can switch at any time.
+      </p>
     </>
   );
 }

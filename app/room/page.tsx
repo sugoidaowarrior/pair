@@ -12,9 +12,9 @@ export default async function RoomPage() {
   return (
     <main className="wrap">
       <div className="crumb">
-        <Link href="/" className="link-btn">
+        <a href="/" className="link-btn">
           Explore
-        </Link>
+        </a>
         <span>/</span>
         <Link href="/builds/helio" className="link-btn">
           Helio

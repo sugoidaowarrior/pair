@@ -13,7 +13,7 @@ export function SiteFooter() {
           </div>
           <div className="foot-col">
             <div className="label">Product</div>
-            <Link href="/">Explore</Link>
+            <a href="/">Explore</a>
             <Link href="/builds">Builds</Link>
             <Link href="/room">Rooms</Link>
             <Link href="/builds/helio">The demo</Link>
@@ -22,7 +22,7 @@ export function SiteFooter() {
           <div className="foot-col">
             <div className="label">Research</div>
             <a href="/research/PAIR_Research_Monograph.pdf">The monograph</a>
-            <Link href="/#how">How it works</Link>
+            <a href="/#how">How it works</a>
             <a href="https://sepolia.basescan.org" target="_blank" rel="noreferrer">
               Base Sepolia
             </a>

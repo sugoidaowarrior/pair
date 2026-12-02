@@ -17,11 +17,24 @@ export function NavLinks() {
     <nav className="nav-links" aria-label="Primary">
       {links.map((link) => {
         const active = link.match(pathname);
+        const className = `nav-link${active ? " active" : ""}`;
+        if (link.href === "/" || link.href.startsWith("/#")) {
+          return (
+            <a
+              key={link.label}
+              href={link.href}
+              className={className}
+              aria-current={active ? "page" : undefined}
+            >
+              {link.label}
+            </a>
+          );
+        }
         return (
           <Link
             key={link.label}
             href={link.href}
-            className={`nav-link${active ? " active" : ""}`}
+            className={className}
             aria-current={active ? "page" : undefined}
           >
             {link.label}
