@@ -31,7 +31,9 @@ export default async function SignInPage({
       ? safeRole(params.role)
       : nextParam?.startsWith("/dashboard") || nextParam?.startsWith("/raise")
         ? "founder"
-        : "both";
+        : nextParam?.startsWith("/investor")
+          ? "investor"
+          : "both";
   const error = params.error ? errors[params.error] ?? "Sign in did not complete. Try again." : null;
 
   return (

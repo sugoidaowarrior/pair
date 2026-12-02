@@ -21,7 +21,7 @@ const ROLES: Array<{ id: WorkspaceRole; index: string; title: string; copy: stri
     id: "both",
     index: "03",
     title: "Both",
-    copy: "I build and back. See the founder and investor sides."
+    copy: "I build and back. Switch between the founder and investor desks."
   }
 ];
 
@@ -63,7 +63,7 @@ export function RolePicker({
         </span>
         Continue with Google
       </a>
-      <p className="fine role-fine">Your role is saved in your session. You can change it when you sign in again.</p>
+      <p className="fine role-fine">Your role is saved in your session. Both can switch desks at any time.</p>
     </>
   );
 }

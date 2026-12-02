@@ -4,6 +4,7 @@ import { displayName } from "@/lib/display";
 import { Avatar } from "./avatar";
 import { Brand } from "./brand";
 import { NavLinks } from "./nav-links";
+import { RoleSwitch } from "./role-switch";
 import { WalletLink } from "./wallet-link";
 
 export function SiteHeader({ session }: { session: SessionUser | null }) {
@@ -30,9 +31,14 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
                   Sign out
                 </button>
               </form>
-              {session.role !== "investor" && (
-                <Link href="/dashboard" className="btn btn-ghost btn-sm nav-dashboard">
-                  Dashboard
+              {session.role === "both" ? (
+                <RoleSwitch />
+              ) : (
+                <Link
+                  href={session.role === "investor" ? "/investor" : "/dashboard"}
+                  className="btn btn-ghost btn-sm nav-dashboard"
+                >
+                  {session.role === "investor" ? "Investor desk" : "Dashboard"}
                 </Link>
               )}
             </>

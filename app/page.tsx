@@ -253,8 +253,8 @@ export default function HomePage() {
                 <li>Testnet first, no KYC</li>
                 <li>Every ticket gets a seat</li>
               </ul>
-              <Link className="link-btn" href="/builds">
-                See the floor <span aria-hidden="true">→</span>
+              <Link className="link-btn" href="/signin?role=investor&next=/investor">
+                Open the investor desk <span aria-hidden="true">→</span>
               </Link>
             </div>
           </section>

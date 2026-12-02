@@ -9,6 +9,7 @@ export const metadata = {
 
 export default async function DashboardPage() {
   const user = await requireRole("/dashboard", ["founder", "both"]);
+  const firstName = displayName(user.name).split(" ")[0] || "founder";
 
   return (
     <main className="wrap">
@@ -45,9 +46,9 @@ export default async function DashboardPage() {
         <div className="dash-main">
           <div className="dash-head">
             <div>
-              <div className="eyebrow">Founder demo / Signed in as {displayName(user.name)}</div>
-              <h1>Good evening, Ada.</h1>
-              <p>Your raise is 64% funded. Milestone 1 vote is open.</p>
+              <div className="eyebrow">Founder desk / Demo build / Signed in as {displayName(user.name)}</div>
+              <h1>Welcome back, {firstName}.</h1>
+              <p>Your demo raise is 64% funded. Milestone 1 vote is open.</p>
             </div>
             <div className="dash-actions">
               <Link className="btn btn-ghost" href="/builds/helio">
@@ -57,8 +58,8 @@ export default async function DashboardPage() {
                 Submit an idea
               </Link>
               {user.role === "both" && (
-                <Link className="btn btn-ghost" href="/builds">
-                  Investor view
+                <Link className="btn btn-ghost" href="/investor">
+                  Investor desk
                 </Link>
               )}
               <Link className="btn btn-ghost" href="/room">

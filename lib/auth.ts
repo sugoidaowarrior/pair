@@ -35,7 +35,7 @@ export function roleLabel(role: WorkspaceRole): string {
 }
 
 export function landingForRole(role: WorkspaceRole): string {
-  return role === "investor" ? "/builds" : "/dashboard";
+  return role === "investor" ? "/investor" : "/dashboard";
 }
 
 export function isSecureCookie(): boolean {
