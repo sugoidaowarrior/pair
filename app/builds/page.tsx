@@ -26,29 +26,6 @@ export default function BuildsPage() {
 
         <LiveBuilds />
 
-        <div className="builds-empty">
-          <div className="empty-side">
-            <div className="empty-big" aria-hidden="true">
-              0
-            </div>
-            <div className="empty-label">Live builds</div>
-          </div>
-          <div className="empty-copy">
-            <h2>No live builds yet.</h2>
-            <p className="lead">
-              The floor opens with the first working product. If you have shipped something, the first slot is yours.
-            </p>
-            <div className="hero-actions">
-              <Link className="btn btn-primary" href="/signin?role=founder&next=/dashboard">
-                Start a raise
-              </Link>
-              <Link className="link-btn" href="/builds/helio">
-                View the demo <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-
         <div className="demo-row">
           <div className="demo-head">
             <span className="pill">
