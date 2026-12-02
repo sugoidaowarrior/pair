@@ -37,7 +37,7 @@ function getConfig(provider: OAuthProvider): OAuthConfig | null {
     authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenUrl: "https://oauth2.googleapis.com/token",
     userInfoUrl: "https://openidconnect.googleapis.com/v1/userinfo",
-    scope: "openid email profile",
+    scope: "openid email",
     callbackPath: "/api/auth/google/callback",
     extraAuthParams: { access_type: "online", prompt: "select_account" }
   };
@@ -161,10 +161,13 @@ async function fetchProfile(config: OAuthConfig, accessToken: string): Promise<O
   const payload = (await response.json()) as Record<string, unknown>;
   const id = payload.sub;
   if (typeof id !== "string" || !id) throw new Error("Google profile has no subject");
+  const email = typeof payload.email === "string" ? payload.email : null;
+  const fallbackName = email ? email.split("@")[0].replace(/[._-]+/g, " ") : "Google member";
   return {
     sub: `google:${id}`,
-    name: typeof payload.name === "string" ? payload.name : "Google member",
-    email: typeof payload.email === "string" ? payload.email : null,
+    name:
+      typeof payload.name === "string" && payload.name.trim() ? payload.name : fallbackName,
+    email,
     picture: typeof payload.picture === "string" ? payload.picture : null,
     provider: "google"
   };
