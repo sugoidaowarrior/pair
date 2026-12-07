@@ -100,6 +100,8 @@ export async function readPost(postUrl: string): Promise<{ post: ParsedPost | nu
       return { post: null, error: "The X post could not be opened." };
     }
     const html = await response.text();
+    // X status pages list recommended accounts before the target, so read the post creator
+    // from the page metadata instead of the first screenName in the bundle.
     const creator = metaContent(html, "twitter:creator");
     const articleAuthor = metaContent(html, "article:author");
     const author =
