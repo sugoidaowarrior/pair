@@ -71,7 +71,7 @@ async function readFxTimeline(handle: string): Promise<string[]> {
     const response = await fetch(`https://api.fxtwitter.com/2/profile/${encodeURIComponent(handle)}/statuses?count=20`, {
       cache: "no-store",
       headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(4_000)
+      signal: AbortSignal.timeout(5_000)
     });
     if (!response.ok) return [];
     const data = (await response.json()) as { results?: Array<{ type?: string; text?: string }> };
