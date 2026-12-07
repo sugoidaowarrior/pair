@@ -367,7 +367,7 @@ export function AgentsConsole() {
             <AgentCheckList checks={signal?.checks ?? []} />
             <div className="agent-card-foot">
               <span>{signal ? `Last scan ${clock(signal.observedAt)}` : "Offline"}</span>
-              <Link href="/room">
+              <Link href={raise ? `/room?token=${raise.projectToken}` : "/room"}>
                 Open the room <span aria-hidden="true">→</span>
               </Link>
             </div>

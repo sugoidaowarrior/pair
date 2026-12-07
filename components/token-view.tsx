@@ -174,7 +174,7 @@ export function TokenView({ address }: { address: Address }) {
                 View the raise
               </Link>
             )}
-            <Link className="btn btn-ghost" href="/room">
+            <Link className="btn btn-ghost" href={`/room?token=${address}`}>
               Enter the room
             </Link>
             <Link className="btn btn-ghost" href="/builds">

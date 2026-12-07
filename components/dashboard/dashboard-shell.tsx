@@ -53,6 +53,8 @@ const roleNames: Record<Role, string> = {
   both: "Both"
 };
 
+const DEMO_ROOM = "/room?token=0x107a7d0FE05e9e4b101b5Bc927A53fE830C2cf9c";
+
 function stagger(index: number): CSSProperties {
   return { ["--i" as string]: Math.min(index, 4) } as CSSProperties;
 }
@@ -191,7 +193,7 @@ function AccountMenu({ user }: { user: ShellUser }) {
           <Link href="/wallet" role="menuitem" onClick={() => setOpen(false)}>
             Wallet
           </Link>
-          <Link href="/room" role="menuitem" onClick={() => setOpen(false)}>
+          <Link href={DEMO_ROOM} role="menuitem" onClick={() => setOpen(false)}>
             Rooms
           </Link>
           <form action="/api/auth/signout" method="post">
@@ -486,7 +488,7 @@ function FounderView({
               </li>
             ))}
           </ul>
-          <Link className="da-inline-link" href="/room">
+          <Link className="da-inline-link" href={DEMO_ROOM}>
             Open the room <span aria-hidden="true">→</span>
           </Link>
         </section>
@@ -527,7 +529,7 @@ function FounderView({
               </em>
             </li>
           </ul>
-          <Link className="da-inline-link" href="/room">
+          <Link className="da-inline-link" href={DEMO_ROOM}>
             Open the vote room <span aria-hidden="true">→</span>
           </Link>
         </section>
@@ -638,7 +640,7 @@ function InvestorView({ showToast }: { showToast: (message: string) => void }) {
             <h3>
               Positions <span className="da-delta is-muted">4 rooms</span>
             </h3>
-            <Link className="da-inline-link" href="/room">
+            <Link className="da-inline-link" href={DEMO_ROOM}>
               Open rooms <span aria-hidden="true">→</span>
             </Link>
           </div>

@@ -3180,3 +3180,11 @@ html:has(.dash-app)::-webkit-scrollbar-thumb:hover {
   color: var(--ink);
   border-bottom: 1px solid var(--line-2);
 }
+
+.pair-empty {
+  margin-top: 6px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 10.5px;
+  line-height: 1.5;
+}

@@ -1,32 +1,40 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { RoomClient } from "@/components/room-client";
 import { requireSession } from "@/lib/auth";
+import { readRoomProject } from "@/lib/room-project";
 
 export const metadata = {
-  title: "Helio room / PAIR"
+  title: "Room / PAIR"
 };
 
-export default async function RoomPage() {
-  const user = await requireSession("/room");
+export default async function RoomPage({
+  searchParams
+}: {
+  searchParams: Promise<{ token?: string }>;
+}) {
+  const { token } = await searchParams;
+  const cleanToken = token?.trim();
+  const nextPath = cleanToken ? `/room?token=${encodeURIComponent(cleanToken)}` : "/room";
+  const user = await requireSession(nextPath);
+  const project = await readRoomProject(cleanToken);
+
+  if (!project) notFound();
 
   return (
     <main className="wrap">
       <div className="crumb">
-        <a href="/" className="link-btn">
-          Explore
-        </a>
-        <span>/</span>
-        <Link href="/builds/helio" className="link-btn">
-          Helio
+        <Link href="/builds" className="link-btn">
+          Builds
         </Link>
         <span>/</span>
-        <span>Demo room</span>
+        <Link href={`/token/${project.token}`} className="link-btn">
+          {project.name}
+        </Link>
+        <span>/</span>
+        <span>Room</span>
       </div>
-      <RoomClient
-        user={user}
-        roomSlug="PAIRHelioInvestor274A85d3"
-        roomName="Helio investor room"
-      />
+      <RoomClient user={user} project={project} />
     </main>
   );
 }

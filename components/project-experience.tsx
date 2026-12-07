@@ -15,7 +15,15 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: "room", label: "Room" }
 ];
 
-export function ProjectExperience({ signedIn, xHandle }: { signedIn: boolean; xHandle?: string | null }) {
+export function ProjectExperience({
+  signedIn,
+  xHandle,
+  token
+}: {
+  signedIn: boolean;
+  xHandle?: string | null;
+  token: string;
+}) {
   const [tab, setTab] = useState<TabKey>("overview");
   const [commitOpen, setCommitOpen] = useState(false);
   const [amount, setAmount] = useState("250");
@@ -415,7 +423,7 @@ export function ProjectExperience({ signedIn, xHandle }: { signedIn: boolean; xH
                   </button>
                 </div>
               </div>
-              <Link className="btn btn-ghost btn-block" href="/room">
+              <Link className="btn btn-ghost btn-block" href={`/room?token=${token}`}>
                 Enter the room
               </Link>
             </div>
@@ -493,7 +501,7 @@ export function ProjectExperience({ signedIn, xHandle }: { signedIn: boolean; xH
               <b>37 investors</b>
               <span>Every wallet gets a seat</span>
             </div>
-            <Link className="btn btn-ghost btn-block mt3" href="/room">
+            <Link className="btn btn-ghost btn-block mt3" href={`/room?token=${token}`}>
               Enter the room
             </Link>
           </div>

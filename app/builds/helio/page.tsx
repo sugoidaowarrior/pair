@@ -106,7 +106,11 @@ export default async function HelioPage() {
           </div>
         </section>
 
-        <ProjectExperience signedIn={Boolean(session)} xHandle={session?.xHandle ?? null} />
+        <ProjectExperience
+          signedIn={Boolean(session)}
+          xHandle={session?.xHandle ?? null}
+          token="0x107a7d0FE05e9e4b101b5Bc927A53fE830C2cf9c"
+        />
       </main>
       <SiteFooter />
     </>

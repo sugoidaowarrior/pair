@@ -317,7 +317,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
               <Link className="btn btn-primary" href={`/raise/${result.raise}`}>
                 Open the raise
               </Link>
-              <Link className="btn btn-ghost" href="/room">
+              <Link className="btn btn-ghost" href={`/room?token=${result.token}`}>
                 Enter the room
               </Link>
             </div>

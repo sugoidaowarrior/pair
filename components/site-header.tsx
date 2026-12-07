@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { roleLabel, type SessionUser } from "@/lib/auth";
-import { displayName } from "@/lib/display";
-import { Avatar } from "./avatar";
+import type { SessionUser } from "@/lib/auth";
 import { Brand } from "./brand";
+import { MobileNav } from "./mobile-nav";
 import { NavLinks } from "./nav-links";
 import { NavSignInLink } from "./nav-sign-in";
-import { RoleSwitch } from "./role-switch";
-import { WalletLink } from "./wallet-link";
+import { UserMenu } from "./user-menu";
 
 export function SiteHeader({ session }: { session: SessionUser | null }) {
   return (
@@ -17,32 +15,9 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
         </div>
         <NavLinks />
         <div className="nav-right">
+          <MobileNav />
           {session ? (
-            <>
-              <WalletLink />
-              <div className="nav-user">
-                <Avatar name={session.name} src={session.picture} />
-                <div className="nav-user-name">
-                  {displayName(session.name)}
-                  <span className="nav-user-meta">{roleLabel(session.role)}</span>
-                </div>
-              </div>
-              <form action="/api/auth/signout" method="post">
-                <button className="signout-btn" type="submit">
-                  Sign out
-                </button>
-              </form>
-              {session.role === "both" ? (
-                <RoleSwitch />
-              ) : (
-                <Link
-                  href={session.role === "investor" ? "/investor" : "/dashboard"}
-                  className="btn btn-ghost btn-sm nav-dashboard"
-                >
-                  {session.role === "investor" ? "Investor desk" : "Dashboard"}
-                </Link>
-              )}
-            </>
+            <UserMenu session={session} />
           ) : (
             <>
               <NavSignInLink />
