@@ -3160,3 +3160,12 @@ html:has(.dash-app)::-webkit-scrollbar-thumb:hover {
   font-size: 9px;
   line-height: 1.4;
 }
+
+.pill.is-blocked {
+  color: var(--terra);
+  border-color: color-mix(in srgb, var(--terra) 30%, var(--line));
+}
+
+.matrix .dot {
+  background: var(--terra);
+}

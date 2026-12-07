@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Toast, useToast } from "./toast";
+import { useAgentLive } from "@/lib/use-agent-live";
 
 type TabKey = "overview" | "signal" | "proof" | "milestones" | "room";
 
@@ -19,6 +20,15 @@ export function ProjectExperience({ signedIn }: { signedIn: boolean }) {
   const [commitOpen, setCommitOpen] = useState(false);
   const [amount, setAmount] = useState("250");
   const { message, show } = useToast();
+  const { snapshot: agents } = useAgentLive();
+  const proof = agents?.proof;
+  const signal = agents?.signal;
+  const x = proof?.x;
+  const ethos = proof?.ethos;
+  const buildCheck = proof?.checks.find((check) => check.id === "build");
+  const negative = ethos?.negative ?? null;
+  const proofStatus = proof?.status ?? "Reading";
+  const scores = signal?.scores ?? { attention: 0, evidence: 0, crowding: 0, whiteSpace: 0 };
 
   const numeric = Number(amount);
   const receive =
@@ -187,10 +197,9 @@ export function ProjectExperience({ signedIn }: { signedIn: boolean }) {
           >
             <section className="block">
               <div className="eyebrow">Signal report</div>
-              <h2>Attention without evidence is noise.</h2>
+              <h2>{signal?.status === "Hot" ? "The trend is loud." : "Attention without evidence is noise."}</h2>
               <p>
-                Attention is high. Evidence is medium. Crowding is high. White space is thin. The report is a hint, not
-                a verdict.
+                {signal?.thesis ?? "The first live reading is on its way."} The report is a hint, not a verdict.
               </p>
             </section>
             <div className="signal-grid">
@@ -208,28 +217,38 @@ export function ProjectExperience({ signedIn }: { signedIn: boolean }) {
                 <span className="axis" style={{ left: "10px", bottom: "8px" }}>
                   Low evidence
                 </span>
-                <span className="dot" />
+                <span
+                  className="dot"
+                  style={{
+                    left: `${8 + scores.attention * 0.82}%`,
+                    top: `${8 + (100 - scores.evidence) * 0.82}%`,
+                    background: "var(--terra)"
+                  }}
+                />
               </div>
               <div className="score-grid">
                 <div className="score">
-                  <div className="n">82</div>
+                  <div className="n">{scores.attention}</div>
                   <div className="l">Attention</div>
                 </div>
                 <div className="score">
-                  <div className="n">64</div>
+                  <div className="n">{scores.evidence}</div>
                   <div className="l">Evidence</div>
                 </div>
                 <div className="score">
-                  <div className="n">71</div>
+                  <div className="n">{scores.crowding}</div>
                   <div className="l">Crowding</div>
                 </div>
                 <div className="score">
-                  <div className="n">38</div>
+                  <div className="n">{scores.whiteSpace}</div>
                   <div className="l">White space</div>
                 </div>
               </div>
             </div>
-            <p className="fine">14 sources / updated 26 Nov 2026 / confidence medium.</p>
+            <p className="fine">
+              {signal?.sources.length ?? 0} sources / confidence {signal?.confidence ?? 0}% /{" "}
+              {signal?.status ?? "Reading"}
+            </p>
           </div>
 
           <div
@@ -241,31 +260,69 @@ export function ProjectExperience({ signedIn }: { signedIn: boolean }) {
           >
             <section className="block">
               <div className="eyebrow">Proof report</div>
-              <h2>The founder checks out.</h2>
-              <p>The founder, the build, and the fraud checks are clear. The report is a hint, not a verdict.</p>
+              <h2>
+                {proof?.blocked
+                  ? "A hard gate is open."
+                  : proof?.status === "Verified"
+                    ? "The founder checks out."
+                    : "The proof is still forming."}
+              </h2>
+              <p>
+                Live reading from the proof agent.{" "}
+                {proof?.blocked
+                  ? "The founder cannot raise until the flagged gate clears."
+                  : "The report is a hint, not a verdict."}
+              </p>
             </section>
             <div className="agent-card">
               <div className="agent-top">
                 <b>Identity</b>
-                <span className="pill">Clear / 91</span>
+                <span className={`pill${proof?.blocked ? " is-blocked" : ""}`}>
+                  {proofStatus} / {proof?.score ?? 0}
+                </span>
               </div>
-              <p>X account since 2019. 4,800 followers. No fraud accusations. Ethos credibility 78.</p>
+              <p>
+                {x
+                  ? `@${x.handle}. ${
+                      x.followers !== null ? `${x.followers.toLocaleString("en-US")} followers` : "Audience pending"
+                    }. ${
+                      x.projectPosts !== null ? `${x.projectPosts} project posts in the sample` : "Project posts pending"
+                    }.`
+                  : "No founder X handle is bound."}{" "}
+                Ethos {ethos?.score ?? "no score"} / {ethos?.level ?? "unrated"}.
+              </p>
             </div>
             <div className="agent-card">
               <div className="agent-top">
                 <b>Build</b>
-                <span className="pill">Clear / 87</span>
+                <span className="pill">{buildCheck?.tone === "pass" ? "Clear" : "Pending"}</span>
               </div>
-              <p>GitHub since 2021. 14 public repos. The Helio console is live on Base Sepolia.</p>
+              <p>
+                {buildCheck?.result ?? "The build check is opening."}. The Helio console is live on Base Sepolia.
+              </p>
             </div>
             <div className="agent-card">
               <div className="agent-top">
                 <b>Fraud</b>
-                <span className="pill">Clear</span>
+                <span className={`pill${negative !== null && negative > 10 ? " is-blocked" : ""}`}>
+                  {negative !== null && negative > 10 ? "Flag" : "Clear"}
+                </span>
               </div>
-              <p>No scam calls in the last 24 months. No prior raise. No sanctioned addresses.</p>
+              <p>
+                {negative !== null ? `${negative} negative reviews on Ethos.` : "No Ethos record."}{" "}
+                {!x
+                  ? "Bind the founder X to run the gates."
+                  : proof?.blocked
+                    ? "A hard gate is open."
+                    : "No hard gate is open."}
+              </p>
             </div>
-            <p className="fine">Agents recommend. A human panel decides. Appeals are open for 7 days.</p>
+            <p className="fine">
+              Agents recommend. A human panel decides. Appeals are open.{" "}
+              <Link href={x ? `/agents?x=${encodeURIComponent(x.handle)}` : "/agents"} className="link-btn">
+                Open the live agent console
+              </Link>
+            </p>
           </div>
 
           <div
