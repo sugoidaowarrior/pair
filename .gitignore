@@ -11,6 +11,7 @@ cache/
 research/qa/
 __pycache__/
 *.pyc
+*.tsbuildinfo
 !.env.example
 
 # Local toolchain

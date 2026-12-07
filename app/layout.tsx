@@ -3,9 +3,14 @@ import type { ReactNode } from "react";
 import { IBM_Plex_Mono, Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
 import "./theme.css";
+import "./dashboard.css";
+import "./token.css";
+import "./agents.css";
 import { getSession } from "@/lib/auth";
+import { HeaderGate } from "@/components/header-gate";
 import { SiteHeader } from "@/components/site-header";
 import { WalletBootstrap } from "@/components/wallet-bootstrap";
+import { AgentHeartbeat } from "@/components/agent-heartbeat";
 
 const instrument = Instrument_Serif({
   subsets: ["latin"],
@@ -60,10 +65,19 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const session = await getSession();
 
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${instrument.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${instrument.variable}`} suppressHydrationWarning>
       <body>
-        <SiteHeader session={session} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var t=localStorage.getItem("pair-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t}}catch(e){}'
+          }}
+        />
+        <HeaderGate>
+          <SiteHeader session={session} />
+        </HeaderGate>
         <WalletBootstrap sub={session?.sub ?? null} />
+        <AgentHeartbeat />
         {children}
       </body>
     </html>

@@ -277,6 +277,9 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
             <span className="dot blue" />
             {raiseStateLabel(data.state)}
           </span>
+          <Link className="link-btn" href={`/token/${data.projectToken}`}>
+            Token <span aria-hidden="true">→</span>
+          </Link>
           <a className="link-btn" href={explorerAddress(address)} target="_blank" rel="noreferrer">
             Basescan <span aria-hidden="true">→</span>
           </a>

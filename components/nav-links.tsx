@@ -7,6 +7,7 @@ const links = [
   { href: "/", label: "Explore", match: (path: string) => path === "/" },
   { href: "/builds", label: "Builds", match: (path: string) => path.startsWith("/builds") },
   { href: "/room", label: "Rooms", match: (path: string) => path.startsWith("/room") },
+  { href: "/agents", label: "Agents", match: (path: string) => path.startsWith("/agents") },
   { href: "/#how", label: "How it works", match: () => false }
 ];
 

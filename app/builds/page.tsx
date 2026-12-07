@@ -16,7 +16,12 @@ export default function BuildsPage() {
             <div className="eyebrow">Live builds</div>
             <h1>Builds.</h1>
           </div>
-          <p className="lead">The first live build sets the standard.</p>
+          <div className="builds-head-side">
+            <p className="lead">The first live build sets the standard.</p>
+            <Link className="btn btn-primary builds-cta" href="/token/new">
+              Launch a token
+            </Link>
+          </div>
         </div>
 
         <div className="builds-filters">

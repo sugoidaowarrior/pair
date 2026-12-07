@@ -22,7 +22,11 @@ export default async function RoomPage() {
         <span>/</span>
         <span>Demo room</span>
       </div>
-      <RoomClient user={user} />
+      <RoomClient
+        user={user}
+        roomSlug="PAIRHelioInvestor274A85d3"
+        roomName="Helio investor room"
+      />
     </main>
   );
 }

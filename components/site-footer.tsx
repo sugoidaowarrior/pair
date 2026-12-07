@@ -16,6 +16,7 @@ export function SiteFooter() {
             <a href="/">Explore</a>
             <Link href="/builds">Builds</Link>
             <Link href="/room">Rooms</Link>
+            <Link href="/agents">Agents</Link>
             <Link href="/builds/helio">The demo</Link>
             <Link href="/signin">Sign in</Link>
           </div>

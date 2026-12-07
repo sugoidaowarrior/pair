@@ -29,6 +29,7 @@ export const factoryAbi = parseAbi([
   "function raiseCount() view returns (uint256)",
   "function raises(uint256) view returns (address)",
   "function projectTokens(uint256) view returns (address)",
+  "function raiseForToken(address) view returns (address)",
   "function stockToken() view returns (address)",
   "function treasury() view returns (address)",
   "event RaiseCreated(address indexed raise, address indexed projectToken, address indexed stockToken, address founder, string name, string symbol)"
@@ -73,6 +74,7 @@ export const tokenAbi = parseAbi([
   "function name() view returns (string)",
   "function symbol() view returns (string)",
   "function decimals() view returns (uint8)",
+  "function totalSupply() view returns (uint256)",
   "function balanceOf(address) view returns (uint256)",
   "function approve(address spender, uint256 amount) returns (bool)",
   "function allowance(address owner, address spender) view returns (uint256)"
