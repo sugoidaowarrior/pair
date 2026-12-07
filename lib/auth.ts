@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
+import { X_BINDING_COOKIE, readXBinding } from "./x-binding";
 
 export const SESSION_COOKIE = "pair_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
@@ -14,6 +15,8 @@ export type SessionUser = {
   picture: string | null;
   provider: "google";
   role: WorkspaceRole;
+  xHandle?: string | null;
+  xVerifiedAt?: number | null;
 };
 
 export const ROLE_LABELS: Record<WorkspaceRole, string> = {
@@ -72,7 +75,9 @@ export async function createSessionToken(user: SessionUser): Promise<string> {
     email: user.email,
     picture: user.picture,
     provider: user.provider,
-    role: user.role
+    role: user.role,
+    xHandle: user.xHandle ?? null,
+    xVerifiedAt: user.xVerifiedAt ?? null
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.sub)
@@ -96,13 +101,25 @@ export async function getSession(): Promise<SessionUser | null> {
     });
     if (typeof payload.sub !== "string") return null;
     if (payload.provider !== "google") return null;
+    const rawHandle = typeof payload.xHandle === "string" ? payload.xHandle.replace(/^@+/, "") : "";
+    let xHandle = /^[A-Za-z0-9_]{1,15}$/.test(rawHandle) ? rawHandle : null;
+    let xVerifiedAt = typeof payload.xVerifiedAt === "number" ? payload.xVerifiedAt : null;
+    if (!xHandle) {
+      const binding = await readXBinding(store.get(X_BINDING_COOKIE)?.value);
+      if (binding && binding.sub === payload.sub) {
+        xHandle = binding.handle;
+        xVerifiedAt = binding.verifiedAt;
+      }
+    }
     return {
       sub: payload.sub,
       name: typeof payload.name === "string" ? payload.name : "PAIR member",
       email: typeof payload.email === "string" ? payload.email : null,
       picture: typeof payload.picture === "string" ? payload.picture : null,
       provider: "google",
-      role: safeRole(typeof payload.role === "string" ? payload.role : null)
+      role: safeRole(typeof payload.role === "string" ? payload.role : null),
+      xHandle,
+      xVerifiedAt
     };
   } catch {
     return null;

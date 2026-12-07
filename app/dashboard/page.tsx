@@ -14,7 +14,8 @@ export default async function DashboardPage() {
         sub: user.sub,
         name: user.name,
         picture: user.picture,
-        role: user.role
+        role: user.role,
+        xHandle: user.xHandle ?? null
       }}
       initialView="founder"
     />

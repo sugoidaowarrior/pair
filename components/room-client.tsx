@@ -58,7 +58,7 @@ export function RoomClient({
   const [voted, setVoted] = useState(false);
   const [ready, setReady] = useState(false);
   const { message, show } = useToast();
-  const { snapshot: agents } = useAgentLive();
+  const { snapshot: agents } = useAgentLive(user.xHandle || undefined);
   const agentHref = agents?.handle ? `/agents?x=${encodeURIComponent(agents.handle)}` : "/agents";
   const storageKey = `pair_room_posts_${user.sub}`;
 

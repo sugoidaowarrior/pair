@@ -113,26 +113,39 @@ The build has no database and no native dependencies.
 9. The investor room with a native peer video call, a live transcript, and a live agent card.
 10. The token studio at `/token/new` and the token page at `/token/[address]`.
 11. The proof and signal agents, the live agent console, and the scheduled heartbeat.
+12. The founder X ownership check with a posted code and a signed binding cookie.
 
 The testnet contracts are tested with 16 Foundry tests. The deployment needs Base Sepolia ETH. The testnet token and stock have no value. No real funds move.
+
+## Founder X verification
+
+1. Sign in with Google as a founder.
+2. Open `/token/new` and enter the X handle.
+3. Click Verify X. The app returns a short code.
+4. Post the exact line on X, paste the post link, and click Verify post.
+5. The app reads the public post, checks the author and the code, and stores a signed binding cookie for 30 days.
+
+No X password is used. No X OAuth is required. No paid X API is required. The dashboard, the room, and the project page use the verified handle. Signing out clears the binding. A different Google account cannot reuse it.
 
 ## Live agents
 
 Two read only agents observe the deployed raise on Base Sepolia. They never sign, never move funds, and never write to the chain. They are based on the proof of build section in the PAIR monograph.
 
-- **Proof agent.** Runs the founder X against the four hard gates from the paper: account age below 90 days, audience below 300 followers, fewer than 10 recent project posts, and more than 10 negative fraud flags. It also scores build, identity, and the Ethos credibility booster. It reads the Ethos API at `api.ethos.network`, the public X profile, Base Sepolia, the live build, and the evidence page.
-- **Signal agent.** Scores attention, evidence, crowding, and white space. It reads the X profile, Ethos, GitHub, Hacker News, the build, the evidence, and the live raise. It returns four scores, a confidence, a source count, and one thesis. It is a moon shot hint, not a verdict.
+1. **Proof agent.** Runs the founder X against the four hard gates from the paper: account age below 90 days, audience below 300 followers, fewer than 10 recent project posts, and more than 10 negative fraud flags. It also scores build, identity, and the Ethos credibility booster. It reads the Ethos API at `api.ethos.network`, the public X profile, Base Sepolia, the live build, and the evidence page.
+2. **Signal agent.** Scores attention, evidence, crowding, and white space. It reads the X profile, Ethos, GitHub, Hacker News, the build, the evidence, and the live raise. It returns four scores, a confidence, a source count, and one thesis. It is a moon shot hint, not a verdict.
 
 The Ethos API is free with no key, and the agents identify themselves with the Ethos client header. The public X page supplies the account age, followers, and recent posts. If the public page only exposes a short timeline, the project post gate stays Conditional and asks for a deeper scan. The agent never marks a thin sample as Verified. A known hard gate failure sets the proof status to Blocked and the reason stays visible.
 
 Endpoints:
 
-- `GET /api/agents/state` returns the latest snapshot.
-- `GET /api/agents/state?x=handle` runs the founder check for that handle.
-- `GET /api/agents/stream` streams a snapshot now and then every five seconds. It also accepts `x`.
-- `GET` or `POST /api/agents/tick` runs a fresh scan. It also accepts `x`.
+1. `GET /api/agents/state` returns the latest snapshot.
+2. `GET /api/agents/state?x=handle` runs the founder check for that handle.
+3. `GET /api/agents/stream` streams a snapshot now and then every five seconds. It also accepts `x`.
+4. `GET` or `POST /api/agents/tick` runs a fresh scan. It also accepts `x`.
+5. `POST /api/x/challenge` issues the founder X code.
+6. `POST /api/x/verify` checks the public post and stores the binding.
 
-The [agent console](https://pair-gilt.vercel.app/agents) streams live, the founder desk shows the live proof score, and the room shows both scores. The console has a founder X field, and `/agents?x=handle` opens the same check. The dashboard and room use the bound `AGENT_X_HANDLE`. While any app page is open the browser sends a heartbeat every sixty seconds. A GitHub Actions heartbeat calls the tick endpoint every five minutes when nobody is on the site.
+The [agent console](https://pair-gilt.vercel.app/agents) streams live, the founder desk shows the live proof score, and the room shows both scores. The console has a founder X field, and `/agents?x=handle` opens the same check. The dashboard, room, and project page use the verified handle. The env `AGENT_X_HANDLE` is a fallback for the demo. While any app page is open the browser sends a heartbeat every sixty seconds. A GitHub Actions heartbeat calls the tick endpoint every five minutes when nobody is on the site.
 
 Optional server overrides live in `.env.example`: `AGENT_SITE`, `AGENT_RAISE`, `AGENT_RPC`, `AGENT_X_HANDLE`, `AGENT_PROJECT_NAME`, `AGENT_PROJECT_KEYWORDS`, and `AGENT_ETHOS_CLIENT`.
 

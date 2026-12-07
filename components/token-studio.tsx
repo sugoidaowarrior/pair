@@ -21,6 +21,7 @@ import {
   isPairConfigured
 } from "@/lib/contracts";
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
+import { XVerify } from "./x-verify";
 
 type Draft = {
   name: string;
@@ -72,9 +73,14 @@ function shortAddress(address: string) {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
+function cleanHandle(value: string) {
+  return value.trim().replace(/^@+/, "");
+}
+
 export function TokenStudio({ user }: { user: SessionUser }) {
   const storageKey = `pair_token_draft_${user.sub}`;
-  const [form, setForm] = useState<Draft>(EMPTY);
+  const [form, setForm] = useState<Draft>(() => ({ ...EMPTY, founderX: user.xHandle ?? "" }));
+  const [verifiedHandle, setVerifiedHandle] = useState<string | null>(user.xHandle ?? null);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
   const [walletError, setWalletError] = useState<string | null>(null);
@@ -83,6 +89,10 @@ export function TokenStudio({ user }: { user: SessionUser }) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const normalizedFounder = cleanHandle(form.founderX);
+  const isXVerified =
+    Boolean(verifiedHandle) &&
+    normalizedFounder.toLowerCase() === cleanHandle(verifiedHandle ?? "").toLowerCase();
 
   const rpcUrl = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC;
   const publicClient = useMemo(
@@ -95,9 +105,14 @@ export function TokenStudio({ user }: { user: SessionUser }) {
       const raw = window.localStorage.getItem(storageKey);
       if (!raw) return;
       const parsed = JSON.parse(raw) as Partial<Draft>;
+      const savedFounderX =
+        typeof parsed.founderX === "string" && parsed.founderX.trim()
+          ? parsed.founderX
+          : user.xHandle ?? "";
       setForm({
         ...EMPTY,
         ...parsed,
+        founderX: savedFounderX,
         milestones:
           Array.isArray(parsed.milestones) && parsed.milestones.length === 3
             ? (parsed.milestones as [string, string, string])
@@ -162,6 +177,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
     if (!/^[A-Za-z0-9_]{1,15}$/.test(form.founderX.trim().replace(/^@+/, ""))) {
       return "Use the X handle, without spaces.";
     }
+    if (!isXVerified) return "Verify the founder X before you launch.";
     if (!form.evidence.trim()) return "Add the evidence the room can inspect.";
     if (!form.softCap.trim() || !form.hardCap.trim()) {
       return "Add the minimum raise and the target raise.";
@@ -427,6 +443,16 @@ export function TokenStudio({ user }: { user: SessionUser }) {
                   spellCheck={false}
                 />
               </label>
+              <div className="ts-wide">
+                <XVerify
+                  handle={form.founderX}
+                  verified={isXVerified}
+                  onVerified={(handle) => {
+                    setField("founderX", handle);
+                    setVerifiedHandle(handle);
+                  }}
+                />
+              </div>
               <label className="ts-field">
                 <span>Live build link</span>
                 <input

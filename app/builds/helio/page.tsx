@@ -33,8 +33,8 @@ export default async function HelioPage() {
               AI grid optimization for data centers. A working console, three pilot sites, and a stock paired raise.
             </p>
             <div className="project-tags">
-              <span className="pill">Signal 82</span>
-              <span className="pill">Proof 91</span>
+              <span className="pill">Proof live</span>
+              <span className="pill">Signal live</span>
               <span className="pill">Built since 2024</span>
             </div>
             <div className="founder-row">
@@ -106,7 +106,7 @@ export default async function HelioPage() {
           </div>
         </section>
 
-        <ProjectExperience signedIn={Boolean(session)} />
+        <ProjectExperience signedIn={Boolean(session)} xHandle={session?.xHandle ?? null} />
       </main>
       <SiteFooter />
     </>

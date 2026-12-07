@@ -44,6 +44,7 @@ type ShellUser = {
   name: string;
   picture: string | null;
   role: Role;
+  xHandle?: string | null;
 };
 
 const roleNames: Record<Role, string> = {
@@ -268,13 +269,15 @@ function SegmentedSwitch({
 
 function FounderView({
   showToast,
-  onOpenVote
+  onOpenVote,
+  xHandle
 }: {
   showToast: (message: string) => void;
   onOpenVote: () => void;
+  xHandle?: string | null;
 }) {
   const [range, setRange] = useState<RangeKey>("all");
-  const { snapshot: agentSnapshot } = useAgentLive();
+  const { snapshot: agentSnapshot } = useAgentLive(xHandle || undefined);
   const capitalValues = sliceSeries(founderView.capital.values, range);
   const capitalLabels = sliceSeries(founderView.capital.labels, range);
   const proofStatus = agentSnapshot?.proof.status ?? founderView.proof.status;
@@ -915,7 +918,7 @@ export function DashboardShell({
         </header>
 
         {view === "founder" ? (
-          <FounderView showToast={showToast} onOpenVote={openVote} />
+          <FounderView showToast={showToast} onOpenVote={openVote} xHandle={user.xHandle} />
         ) : (
           <InvestorView showToast={showToast} />
         )}

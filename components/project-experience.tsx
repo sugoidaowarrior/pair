@@ -15,12 +15,12 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: "room", label: "Room" }
 ];
 
-export function ProjectExperience({ signedIn }: { signedIn: boolean }) {
+export function ProjectExperience({ signedIn, xHandle }: { signedIn: boolean; xHandle?: string | null }) {
   const [tab, setTab] = useState<TabKey>("overview");
   const [commitOpen, setCommitOpen] = useState(false);
   const [amount, setAmount] = useState("250");
   const { message, show } = useToast();
-  const { snapshot: agents } = useAgentLive();
+  const { snapshot: agents } = useAgentLive(xHandle || undefined);
   const proof = agents?.proof;
   const signal = agents?.signal;
   const x = proof?.x;
