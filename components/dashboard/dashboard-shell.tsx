@@ -414,9 +414,13 @@ function FounderView({
             </span>
           </h3>
           <ProgressRing value={proofScore} caption="Proof score" />
-          {proofStatus === "Blocked" && (
+          {proofStatus === "Blocked" ? (
             <p className="da-agent-alert">Hard gate failed. Open the agent console for the flagged check.</p>
-          )}
+          ) : !agentSnapshot?.handle ? (
+            <p className="da-agent-alert is-soft">
+              Founder X not bound. <Link href="/token/new">Verify it in the token studio</Link>.
+            </p>
+          ) : null}
           <ul className="da-checks">
             {proofChecks.map((check) => (
               <li key={check.label}>

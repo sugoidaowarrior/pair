@@ -3169,3 +3169,14 @@ html:has(.dash-app)::-webkit-scrollbar-thumb:hover {
 .matrix .dot {
   background: var(--terra);
 }
+
+.da-agent-alert.is-soft {
+  border-color: var(--line);
+  background: var(--paper-2);
+  color: var(--muted);
+}
+
+.da-agent-alert a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-2);
+}
