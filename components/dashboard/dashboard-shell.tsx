@@ -374,7 +374,15 @@ function FounderView({
               <span className={`da-delta${stat.deltaMuted ? " is-muted" : ""}`}>{stat.delta}</span>
             </h3>
             <CountUp
-              value={stat.value}
+              value={
+                stat.label === "Days left"
+                  ? (liveRaise?.daysLeft ?? stat.value)
+                  : stat.label === "Target"
+                    ? target
+                    : stat.label === "Proof score"
+                      ? proofScore
+                      : stat.value
+              }
               prefix={stat.prefix}
               suffix={stat.suffix}
               decimals={stat.decimals}
