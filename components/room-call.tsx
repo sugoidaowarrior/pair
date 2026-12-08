@@ -8,7 +8,8 @@ import { displayName } from "@/lib/display";
 type Remote = {
   id: string;
   name: string;
-  stream: MediaStream;
+  camera: MediaStream | null;
+  screen: MediaStream | null;
 };
 
 type RosterEntry = {
@@ -25,6 +26,7 @@ type MediaResult = {
 };
 
 type PeerCtor = new (options?: { debug?: number; config?: RTCConfiguration }) => PeerInstance;
+type CallKind = "camera" | "screen";
 
 const ICE: RTCConfiguration = {
   iceServers: [
@@ -35,6 +37,15 @@ const ICE: RTCConfiguration = {
 
 function initial(name: string) {
   return name.trim().charAt(0).toUpperCase() || "P";
+}
+
+function hasVideo(stream: MediaStream | null) {
+  return Boolean(
+    stream &&
+      stream
+        .getVideoTracks()
+        .some((track) => track.readyState === "live" && track.enabled !== false)
+  );
 }
 
 function placeholderStream(): MediaStream {
@@ -121,14 +132,15 @@ function VideoTile({
   stream,
   name,
   self = false,
-  hasVideo = true
+  kind = "camera"
 }: {
   stream: MediaStream | null;
   name: string;
   self?: boolean;
-  hasVideo?: boolean;
+  kind?: CallKind;
 }) {
   const ref = useRef<HTMLVideoElement | null>(null);
+  const live = hasVideo(stream);
 
   useEffect(() => {
     const video = ref.current;
@@ -140,12 +152,12 @@ function VideoTile({
   }, [stream]);
 
   return (
-    <div className={`room-tile${self ? " is-self" : ""}${hasVideo ? "" : " is-audio"}`}>
-      <video ref={ref} autoPlay playsInline muted={self} aria-label={name} />
-      {!hasVideo && (
+    <div className={`room-tile is-${kind}${self ? " is-self" : ""}${live ? "" : " is-audio"}`}>
+      <video ref={ref} autoPlay playsInline muted={self || kind === "screen"} aria-label={name} />
+      {!live && (
         <div className="room-tile-slate" aria-hidden="true">
           <span>{initial(name)}</span>
-          <b>Camera off</b>
+          <b>{kind === "screen" ? "Screen off" : "Camera off"}</b>
         </div>
       )}
       <span className="room-tile-name">
@@ -159,10 +171,12 @@ function VideoTile({
 export function RoomCall({
   roomSlug,
   roomName,
+  roomHref,
   user
 }: {
   roomSlug: string;
   roomName: string;
+  roomHref: string;
   user: SessionUser;
 }) {
   const [joined, setJoined] = useState(false);
@@ -175,28 +189,34 @@ export function RoomCall({
   const [peopleOpen, setPeopleOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
+  const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
   const [remotes, setRemotes] = useState<Record<string, Remote>>({});
   const [roster, setRoster] = useState<RosterEntry[]>([]);
   const [hasAudio, setHasAudio] = useState(true);
   const [hasCamera, setHasCamera] = useState(true);
   const [mediaNote, setMediaNote] = useState<string | null>(null);
-  const [roomLink, setRoomLink] = useState("/room");
+  const [roomLink, setRoomLink] = useState(roomHref);
 
   const peerRef = useRef<PeerInstance | null>(null);
   const dataRef = useRef<DataConnection | null>(null);
-  const callsRef = useRef<Map<string, MediaConnection>>(new Map());
+  const connectionsRef = useRef<Map<string, DataConnection>>(new Map());
+  const cameraCallsRef = useRef<Map<string, MediaConnection>>(new Map());
+  const inScreenCallsRef = useRef<Map<string, MediaConnection>>(new Map());
+  const outScreenCallsRef = useRef<Map<string, MediaConnection>>(new Map());
   const guestsRef = useRef<RosterEntry[]>([]);
+  const peersRef = useRef<Map<string, RosterEntry>>(new Map());
+  const isHostRef = useRef(false);
   const localRef = useRef<MediaStream | null>(null);
-  const cameraRef = useRef<MediaStreamTrack | null>(null);
   const screenRef = useRef<MediaStream | null>(null);
+  const screenBroadcastRef = useRef<(() => void) | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const name = displayName(user.name);
   const hostId = `pairroom${roomSlug.replace(/[^a-zA-Z0-9]/g, "").toLowerCase()}host`;
   const backupUrl = `https://jitsi.riot.im/${roomSlug}`;
 
   useEffect(() => {
-    setRoomLink(`${window.location.origin}/room`);
-  }, []);
+    setRoomLink(`${window.location.origin}${roomHref.startsWith("/") ? roomHref : `/${roomHref}`}`);
+  }, [roomHref]);
 
   useEffect(() => {
     if (!joined) return;
@@ -206,16 +226,30 @@ export function RoomCall({
     setError(null);
     setNotice(null);
 
-    function cleanup() {
-      if (guestTimer) window.clearTimeout(guestTimer);
-      callsRef.current.forEach((call) => {
+    function closeMap(map: Map<string, MediaConnection>) {
+      map.forEach((call) => {
         try {
           call.close();
         } catch {
           // A closed call is already gone.
         }
       });
-      callsRef.current.clear();
+      map.clear();
+    }
+
+    function cleanup() {
+      if (guestTimer) window.clearTimeout(guestTimer);
+      closeMap(cameraCallsRef.current);
+      closeMap(inScreenCallsRef.current);
+      closeMap(outScreenCallsRef.current);
+      connectionsRef.current.forEach((connection) => {
+        try {
+          connection.close();
+        } catch {
+          // A closed connection is already gone.
+        }
+      });
+      connectionsRef.current.clear();
       dataRef.current?.close();
       dataRef.current = null;
       peerRef.current?.destroy();
@@ -224,9 +258,11 @@ export function RoomCall({
       screenRef.current = null;
       localRef.current?.getTracks().forEach((track) => track.stop());
       localRef.current = null;
-      cameraRef.current = null;
       guestsRef.current = [];
+      peersRef.current.clear();
+      isHostRef.current = false;
       setLocalStream(null);
+      setScreenStream(null);
       setRemotes({});
       setRoster([]);
       setSharing(false);
@@ -243,50 +279,147 @@ export function RoomCall({
       setJoined(false);
     }
 
-    function addRemote(id: string, stream: MediaStream, remoteName: string) {
+    function addRemoteStream(id: string, remoteName: string, kind: CallKind, stream: MediaStream) {
       if (cancelled) return;
       const safeName = remoteName.trim() || "Guest";
-      setRemotes((current) => ({
-        ...current,
-        [id]: { id, name: safeName, stream }
-      }));
+      setRemotes((current) => {
+        const previous = current[id] ?? { id, name: safeName, camera: null, screen: null };
+        return {
+          ...current,
+          [id]: {
+            ...previous,
+            name: safeName,
+            [kind]: stream
+          }
+        };
+      });
       setRoster((current) =>
-        current.some((entry) => entry.id === id)
-          ? current
-          : [...current, { id, name: safeName }]
+        current.some((entry) => entry.id === id) ? current : [...current, { id, name: safeName }]
       );
     }
 
-    function removeRemote(id: string) {
-      callsRef.current.delete(id);
+    function removeRemoteStream(id: string, kind: CallKind) {
+      setRemotes((current) => {
+        const previous = current[id];
+        if (!previous) return current;
+        const next = { ...previous, [kind]: null };
+        if (!next.camera && !next.screen) {
+          const copy = { ...current };
+          delete copy[id];
+          return copy;
+        }
+        return { ...current, [id]: next };
+      });
+    }
+
+    function removePeer(id: string) {
+      cameraCallsRef.current.get(id)?.close();
+      inScreenCallsRef.current.get(id)?.close();
+      outScreenCallsRef.current.get(id)?.close();
+      cameraCallsRef.current.delete(id);
+      inScreenCallsRef.current.delete(id);
+      outScreenCallsRef.current.delete(id);
+      peersRef.current.delete(id);
       setRemotes((current) => {
         if (!current[id]) return current;
-        const next = { ...current };
-        delete next[id];
-        return next;
+        const copy = { ...current };
+        delete copy[id];
+        return copy;
       });
       setRoster((current) => current.filter((entry) => entry.self || entry.id !== id));
     }
 
-    function attachCall(call: MediaConnection, remoteName: string) {
-      callsRef.current.set(call.peer, call);
-      call.on("stream", (stream) => addRemote(call.peer, stream, remoteName));
-      call.on("close", () => removeRemote(call.peer));
-      call.on("error", () => removeRemote(call.peer));
+    function attachCameraCall(call: MediaConnection, remoteName: string) {
+      const existing = cameraCallsRef.current.get(call.peer);
+      if (existing && existing !== call) existing.close();
+      cameraCallsRef.current.set(call.peer, call);
+      call.on("stream", (stream) => addRemoteStream(call.peer, remoteName, "camera", stream));
+      call.on("close", () => {
+        if (cameraCallsRef.current.get(call.peer) === call) cameraCallsRef.current.delete(call.peer);
+        removeRemoteStream(call.peer, "camera");
+      });
+      call.on("error", () => {
+        if (cameraCallsRef.current.get(call.peer) === call) cameraCallsRef.current.delete(call.peer);
+        removeRemoteStream(call.peer, "camera");
+      });
+    }
+
+    function attachIncomingScreen(call: MediaConnection, remoteName: string) {
+      const existing = inScreenCallsRef.current.get(call.peer);
+      if (existing && existing !== call) existing.close();
+      inScreenCallsRef.current.set(call.peer, call);
+      call.on("stream", (stream) => addRemoteStream(call.peer, remoteName, "screen", stream));
+      call.on("close", () => {
+        if (inScreenCallsRef.current.get(call.peer) === call) inScreenCallsRef.current.delete(call.peer);
+        removeRemoteStream(call.peer, "screen");
+      });
+      call.on("error", () => {
+        if (inScreenCallsRef.current.get(call.peer) === call) inScreenCallsRef.current.delete(call.peer);
+        removeRemoteStream(call.peer, "screen");
+      });
+    }
+
+    function attachOutgoingScreen(call: MediaConnection) {
+      const existing = outScreenCallsRef.current.get(call.peer);
+      if (existing && existing !== call) existing.close();
+      outScreenCallsRef.current.set(call.peer, call);
+      call.on("close", () => {
+        if (outScreenCallsRef.current.get(call.peer) === call) outScreenCallsRef.current.delete(call.peer);
+      });
+      call.on("error", () => {
+        if (outScreenCallsRef.current.get(call.peer) === call) outScreenCallsRef.current.delete(call.peer);
+      });
     }
 
     function answerCall(call: MediaConnection) {
+      const metadata = call.metadata as { name?: string; kind?: string } | undefined;
+      const remoteName = metadata?.name ?? "Guest";
+      const kind: CallKind = metadata?.kind === "screen" ? "screen" : "camera";
+
+      if (kind === "screen") {
+        attachIncomingScreen(call, remoteName);
+        // A screen call is one way. Answer empty so the caller receives
+        // only the screen we deliberately send in the other direction.
+        call.answer(new MediaStream());
+        return;
+      }
+
       const stream = localRef.current;
       if (!stream) {
         call.close();
         return;
       }
-      const metadata = call.metadata as { name?: string } | undefined;
-      const remoteName = metadata?.name ?? "Guest";
-      callsRef.current.set(call.peer, call);
-      call.on("stream", (remote) => addRemote(call.peer, remote, remoteName));
-      call.on("close", () => removeRemote(call.peer));
+      attachCameraCall(call, remoteName);
       call.answer(stream);
+    }
+
+    function sendScreenTo(peer: PeerInstance, peerId: string) {
+      const stream = screenRef.current;
+      if (!stream || cancelled) return;
+      const existing = outScreenCallsRef.current.get(peerId);
+      if (existing) {
+        try {
+          existing.close();
+        } catch {
+          // A closed call is already gone.
+        }
+      }
+      try {
+        const call = peer.call(peerId, stream, { metadata: { name, kind: "screen" } });
+        attachOutgoingScreen(call);
+      } catch {
+        setNotice("The screen stream could not reach one person in the room.");
+      }
+    }
+
+    function broadcastScreen() {
+      const peer = peerRef.current;
+      if (!peer || !screenRef.current) return;
+      if (isHostRef.current) {
+        guestsRef.current.forEach((guest) => sendScreenTo(peer, guest.id));
+        return;
+      }
+      peersRef.current.forEach((entry) => sendScreenTo(peer, entry.id));
     }
 
     function setupCommon(peer: PeerInstance) {
@@ -307,12 +440,25 @@ export function RoomCall({
       });
     }
 
+    function sendRoster(host: PeerInstance) {
+      const payload = [{ id: host.id, name }, ...guestsRef.current];
+      connectionsRef.current.forEach((connection) => {
+        try {
+          connection.send({ type: "roster", peers: payload });
+        } catch {
+          // A connection that just closed will drop from the map.
+        }
+      });
+    }
+
     function setupHost(host: PeerInstance) {
+      isHostRef.current = true;
       setupCommon(host);
       const self: RosterEntry = { id: "self", name: "You", self: true };
       setRoster([self]);
       setConnecting(false);
       host.on("connection", (connection) => {
+        connectionsRef.current.set(connection.peer, connection);
         connection.on("data", (raw) => {
           const data = raw as { type?: string; name?: string };
           if (data?.type !== "hello") return;
@@ -320,19 +466,19 @@ export function RoomCall({
             id: connection.peer,
             name: String(data.name || "Guest")
           };
-          connection.send({
-            type: "roster",
-            peers: [{ id: host.id, name }, ...guestsRef.current]
-          });
           if (!guestsRef.current.some((entry) => entry.id === guest.id)) {
             guestsRef.current = [...guestsRef.current, guest];
-            setRoster([self, ...guestsRef.current]);
           }
+          setRoster([self, ...guestsRef.current]);
+          sendRoster(host);
+          if (screenRef.current) sendScreenTo(host, guest.id);
         });
         connection.on("close", () => {
+          connectionsRef.current.delete(connection.peer);
           guestsRef.current = guestsRef.current.filter((entry) => entry.id !== connection.peer);
           setRoster([self, ...guestsRef.current]);
-          removeRemote(connection.peer);
+          removePeer(connection.peer);
+          sendRoster(host);
         });
       });
     }
@@ -340,6 +486,7 @@ export function RoomCall({
     async function setupGuest(PeerClass: PeerCtor) {
       const guest = new PeerClass({ debug: 0, config: ICE });
       peerRef.current = guest;
+      isHostRef.current = false;
       guest.on("open", () => {
         if (cancelled) return;
         setupCommon(guest);
@@ -357,15 +504,28 @@ export function RoomCall({
           if (data?.type !== "roster" || !Array.isArray(data.peers)) return;
           if (guestTimer) window.clearTimeout(guestTimer);
           const self: RosterEntry = { id: "self", name: "You", self: true };
-          setRoster([self, ...data.peers.map((entry) => ({ id: entry.id, name: entry.name }))]);
+          const entries = data.peers.filter((entry) => entry.id && entry.id !== guest.id);
+          peersRef.current = new Map(entries.map((entry) => [entry.id, entry]));
+          setRoster([self, ...entries]);
           setConnecting(false);
           const current = localRef.current;
-          if (!current) return;
-          data.peers.forEach((entry) => {
-            if (!entry.id || entry.id === guest.id) return;
-            const call = guest.call(entry.id, current, { metadata: { name } });
-            attachCall(call, entry.name);
-          });
+          if (current) {
+            entries.forEach((entry) => {
+              if (cameraCallsRef.current.has(entry.id)) return;
+              const isHost = entry.id === hostId;
+              const initiates = isHost || guest.id.localeCompare(entry.id) < 0;
+              if (!initiates) return;
+              try {
+                const call = guest.call(entry.id, current, { metadata: { name, kind: "camera" } });
+                attachCameraCall(call, entry.name);
+              } catch {
+                // A peer that leaves during the roster update is skipped.
+              }
+            });
+          }
+          if (screenRef.current) {
+            entries.forEach((entry) => sendScreenTo(guest, entry.id));
+          }
         });
         connection.on("close", () => {
           if (!cancelled) setNotice("The room host left. The remaining call may still be live.");
@@ -391,7 +551,6 @@ export function RoomCall({
           return;
         }
         localRef.current = media.stream;
-        cameraRef.current = media.stream.getVideoTracks()[0] ?? null;
         setLocalStream(media.stream);
         setHasAudio(media.hasAudio);
         setHasCamera(media.hasCamera);
@@ -425,10 +584,15 @@ export function RoomCall({
       }
     }
 
+    // The screen can start after the room is live. Keep the broadcast
+    // hook on the component so the share button can call it.
+    screenBroadcastRef.current = broadcastScreen;
+
     void openRoom();
 
     return () => {
       cancelled = true;
+      screenBroadcastRef.current = null;
       cleanup();
     };
   }, [hostId, joined, name]);
@@ -447,6 +611,8 @@ export function RoomCall({
     setRemotes({});
     setRoster([]);
     setLocalStream(null);
+    setScreenStream(null);
+    setSharing(false);
     setPeopleOpen(false);
   }
 
@@ -460,7 +626,7 @@ export function RoomCall({
   }
 
   function toggleVideo() {
-    if (!hasCamera || sharing) return;
+    if (!hasCamera) return;
     const next = !videoMuted;
     localRef.current?.getVideoTracks().forEach((track) => {
       track.enabled = !next;
@@ -468,47 +634,54 @@ export function RoomCall({
     setVideoMuted(next);
   }
 
-  function replaceVideoTrack(track: MediaStreamTrack | null) {
-    const stream = localRef.current;
-    if (!stream) return;
-    const current = stream.getVideoTracks()[0];
-    if (current) stream.removeTrack(current);
-    if (track) stream.addTrack(track);
-    setLocalStream(new MediaStream(stream.getTracks()));
-    callsRef.current.forEach((call) => {
-      const sender = call.peerConnection
-        ?.getSenders()
-        .find((candidate) => candidate.track?.kind === "video");
-      if (sender) void sender.replaceTrack(track);
+  function stopScreenShare(message: string | null = null) {
+    screenRef.current?.getTracks().forEach((track) => track.stop());
+    screenRef.current = null;
+    setScreenStream(null);
+    setSharing(false);
+    outScreenCallsRef.current.forEach((call) => {
+      try {
+        call.close();
+      } catch {
+        // A closed call is already gone.
+      }
     });
+    outScreenCallsRef.current.clear();
+    if (message) setNotice(message);
   }
 
   async function toggleShare() {
     if (sharing) {
-      screenRef.current?.getTracks().forEach((track) => track.stop());
-      screenRef.current = null;
-      setSharing(false);
-      replaceVideoTrack(cameraRef.current);
+      stopScreenShare();
       return;
     }
     if (!navigator.mediaDevices?.getDisplayMedia) {
-      setNotice("Screen sharing is not available in this browser.");
+      setNotice("Screen sharing is not available in this browser. Use a current Chrome, Edge, or Safari.");
       return;
     }
     try {
-      const screen = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      const screen = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: 30, max: 60 } },
+        audio: false
+      });
       const track = screen.getVideoTracks()[0];
-      if (!track) return;
+      if (!track) {
+        screen.getTracks().forEach((item) => item.stop());
+        setNotice("No screen was selected.");
+        return;
+      }
       screenRef.current = screen;
+      setScreenStream(screen);
       setSharing(true);
-      replaceVideoTrack(track);
-      track.onended = () => {
-        screenRef.current = null;
-        setSharing(false);
-        replaceVideoTrack(cameraRef.current);
-      };
-    } catch {
-      setNotice("Screen sharing was cancelled.");
+      setNotice(null);
+      track.onended = () => stopScreenShare("Screen sharing stopped.");
+      screenBroadcastRef.current?.();
+    } catch (reason) {
+      const message =
+        reason instanceof DOMException && reason.name === "NotAllowedError"
+          ? "Screen sharing was cancelled."
+          : "Screen sharing could not start. Check the browser screen permission.";
+      setNotice(message);
     }
   }
 
@@ -545,7 +718,28 @@ export function RoomCall({
 
   const people = roster.length > 0 ? roster : [{ id: "self", name: "You", self: true }];
   const participantCount = Math.max(1, people.length);
-  const localHasVideo = (hasCamera && !videoMuted) || sharing;
+  const remoteList = Object.values(remotes);
+  const remoteScreen = remoteList.find((remote) => hasVideo(remote.screen));
+  const activeScreen = hasVideo(screenStream) ? screenStream : remoteScreen?.screen ?? null;
+  const screenOwner = hasVideo(screenStream)
+    ? "Your screen"
+    : remoteScreen
+      ? `Screen from ${remoteScreen.name}`
+      : "Screen";
+  const cameraTiles = [
+    <VideoTile
+      key="self"
+      stream={localStream}
+      name="You"
+      self
+      kind="camera"
+    />,
+    ...remoteList
+      .filter((remote) => remote.camera)
+      .map((remote) => (
+        <VideoTile key={`${remote.id}-camera`} stream={remote.camera} name={remote.name} kind="camera" />
+      ))
+  ];
 
   return (
     <section id="room-call" className={`room-call${joined ? " is-live" : ""}`} aria-labelledby="room-call-title">
@@ -618,18 +812,43 @@ export function RoomCall({
             </div>
           </div>
 
-          <div className="room-call-frame" ref={frameRef}>
-            <div className="room-stage" data-count={1 + Object.keys(remotes).length}>
-              <VideoTile stream={localStream} name="You" self hasVideo={localHasVideo} />
-              {Object.values(remotes).map((remote) => (
-                <VideoTile
-                  key={remote.id}
-                  stream={remote.stream}
-                  name={remote.name}
-                  hasVideo={remote.stream.getVideoTracks().length > 0}
-                />
-              ))}
+          {sharing && (
+            <div className="room-share-banner" role="status">
+              <span>
+                <i aria-hidden="true" />
+                You are sharing your screen
+              </span>
+              <button type="button" onClick={() => stopScreenShare()}>
+                Stop sharing
+              </button>
             </div>
+          )}
+
+          <div className="room-call-frame" ref={frameRef}>
+            {activeScreen ? (
+              <div className="room-stage is-screen">
+                <div className="room-screen-main">
+                  <VideoTile
+                    stream={activeScreen}
+                    name={screenOwner}
+                    kind="screen"
+                    self={Boolean(hasVideo(screenStream))}
+                  />
+                  <span className="room-screen-kind">Live screen</span>
+                </div>
+                <aside className="room-camera-rail" aria-label="Cameras">
+                  <div className="room-camera-rail-head">
+                    <span>Camera</span>
+                    <b>{cameraTiles.length}</b>
+                  </div>
+                  <div className="room-camera-rail-list">{cameraTiles}</div>
+                </aside>
+              </div>
+            ) : (
+              <div className="room-stage" data-count={Math.max(1, cameraTiles.length)}>
+                {cameraTiles}
+              </div>
+            )}
             {connecting && (
               <div className="room-call-loading" role="status">
                 <span className="room-call-loader" aria-hidden="true" />
@@ -671,13 +890,18 @@ export function RoomCall({
               className="room-control"
               aria-pressed={videoMuted}
               onClick={toggleVideo}
-              disabled={!hasCamera || sharing}
-              title={!hasCamera ? "No camera available" : sharing ? "Stop sharing first" : undefined}
+              disabled={!hasCamera}
+              title={!hasCamera ? "No camera available" : undefined}
             >
               <CameraIcon muted={videoMuted} />
               <span>{hasCamera ? (videoMuted ? "Start video" : "Stop video") : "No camera"}</span>
             </button>
-            <button type="button" className="room-control" aria-pressed={sharing} onClick={() => void toggleShare()}>
+            <button
+              type="button"
+              className={`room-control${sharing ? " is-on" : ""}`}
+              aria-pressed={sharing}
+              onClick={() => void toggleShare()}
+            >
               <ScreenIcon />
               <span>{sharing ? "Stop sharing" : "Share screen"}</span>
             </button>

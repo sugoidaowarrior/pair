@@ -17,12 +17,13 @@ export function SiteFooter() {
             <Link href="/builds">Builds</Link>
             <Link href="/room">Rooms</Link>
             <Link href="/agents">Agents</Link>
-            <Link href="/builds/helio">The demo</Link>
+            <Link href="/builds/nearhr">NearHr</Link>
             <Link href="/signin">Sign in</Link>
           </div>
           <div className="foot-col">
             <div className="label">Research</div>
             <a href="/research/PAIR_Research_Monograph.pdf">The monograph</a>
+            <Link href="/agents/research">Proof research</Link>
             <a href="/#how">How it works</a>
             <a href="https://sepolia.basescan.org" target="_blank" rel="noreferrer">
               Base Sepolia

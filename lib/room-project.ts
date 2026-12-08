@@ -15,6 +15,7 @@ import {
   tokenAbi
 } from "@/lib/contracts";
 import type { RoomProject } from "@/lib/room-types";
+import { LIVE_PROJECT, liveProjectName } from "@/lib/live-project";
 
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 
@@ -37,7 +38,7 @@ async function readProject(token: Address, raise: Address | null): Promise<RoomP
       return {
         token,
         raise: null,
-        name,
+        name: liveProjectName(name),
         symbol,
         founder: ZERO,
         state: 0,
@@ -67,7 +68,7 @@ async function readProject(token: Address, raise: Address | null): Promise<RoomP
     return {
       token,
       raise,
-      name,
+      name: liveProjectName(name),
       symbol,
       founder,
       state: Number(state),
@@ -91,9 +92,10 @@ export async function readRoomProject(rawToken?: string | null): Promise<RoomPro
   const factory = PAIR_FACTORY as Address;
 
   try {
-    if (rawToken) {
-      if (!isAddress(rawToken)) return null;
-      const token = rawToken as Address;
+    const tokenInput = rawToken || LIVE_PROJECT.token;
+    if (tokenInput) {
+      if (!isAddress(tokenInput)) return null;
+      const token = tokenInput as Address;
       let raise: Address | null = null;
       try {
         const mapped = await read.readContract({

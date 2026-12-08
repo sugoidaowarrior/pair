@@ -230,7 +230,7 @@ export function AgentsConsole() {
       <div className="agents-raise-strip">
         <div className="agents-raise-title">
           <span className="label">Live raise</span>
-          <b>{raise ? `${snapshot?.project ?? "Helio"} / ${raise.stateLabel}` : "Reading the raise"}</b>
+          <b>{raise ? `${snapshot?.project ?? "NearHr"} / ${raise.stateLabel}` : "Reading the raise"}</b>
         </div>
         <div className="agents-raise-progress">
           <div>
@@ -434,6 +434,12 @@ export function AgentsConsole() {
             The proof score is a reading, not an audit. The signal pulse is not investment advice. No KYC. Testnet
             only.
           </p>
+          <Link
+            className="agents-research-link"
+            href={shownHandle ? `/agents/research?x=${encodeURIComponent(shownHandle)}` : "/agents/research"}
+          >
+            Open the proof research <span aria-hidden="true">→</span>
+          </Link>
         </aside>
       </section>
     </>

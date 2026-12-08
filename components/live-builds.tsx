@@ -12,9 +12,11 @@ import {
   raiseStateLabel,
   tokenAbi
 } from "@/lib/contracts";
+import { LIVE_PROJECT, liveProjectName } from "@/lib/live-project";
 
 type LiveBuild = {
   address: Address;
+  projectToken: Address;
   name: string;
   symbol: string;
   total: bigint;
@@ -86,9 +88,14 @@ export function LiveBuilds() {
             publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "name" }),
             publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "symbol" })
           ]);
-          list.push({ address: raiseAddress, name, symbol, total, cap, deadline, state });
+          list.push({ address: raiseAddress, projectToken, name, symbol, total, cap, deadline, state });
         }
-        if (!cancelled) setItems(list);
+        const onlyLive = list.filter(
+          (item) =>
+            item.address.toLowerCase() === LIVE_PROJECT.raise.toLowerCase() ||
+            item.projectToken.toLowerCase() === LIVE_PROJECT.token.toLowerCase()
+        );
+        if (!cancelled) setItems(onlyLive);
       } catch {
         if (!cancelled) setItems([]);
       } finally {
@@ -97,8 +104,10 @@ export function LiveBuilds() {
     }
 
     void load();
+    const timer = window.setInterval(() => void load(), 15000);
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
     };
   }, [publicClient]);
 
@@ -121,8 +130,8 @@ export function LiveBuilds() {
             <Link className="btn btn-primary" href="/signin?role=founder&next=/dashboard">
               Start a raise
             </Link>
-            <Link className="link-btn" href="/builds/helio">
-              View the demo <span aria-hidden="true">→</span>
+            <Link className="link-btn" href="/builds/nearhr">
+              View NearHr <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
@@ -141,7 +150,15 @@ export function LiveBuilds() {
       </div>
       <div className="live-build-grid">
         {items.map((item) => (
-          <Link key={item.address} href={`/raise/${item.address}`} className="live-build-card">
+          <Link
+            key={item.address}
+            href={
+              item.projectToken.toLowerCase() === LIVE_PROJECT.token.toLowerCase()
+                ? LIVE_PROJECT.buildHref
+                : `/raise/${item.address}`
+            }
+            className="live-build-card"
+          >
             <div className="live-build-top">
               <span className="pill">
                 <span className="dot blue" />
@@ -149,14 +166,14 @@ export function LiveBuilds() {
               </span>
               <span className="tiny">{new Date(Number(item.deadline) * 1000).toLocaleDateString()}</span>
             </div>
-            <h3>{item.name}</h3>
+            <h3>{liveProjectName(item.name)}</h3>
             <p>{item.symbol} / paired with NVDAc test stock</p>
             <div className="live-build-meta">
               <b>{formatEther(item.total)} ETH</b>
               <span>of {formatEther(item.cap)} ETH</span>
             </div>
             <span className="link-btn">
-              Open the raise <span aria-hidden="true">→</span>
+              Open the build <span aria-hidden="true">→</span>
             </span>
           </Link>
         ))}

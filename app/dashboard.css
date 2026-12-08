@@ -3188,3 +3188,238 @@ html:has(.dash-app)::-webkit-scrollbar-thumb:hover {
   font-size: 10.5px;
   line-height: 1.5;
 }
+
+/* Screen share stage: the shared screen sits beside a live camera rail. */
+
+.room-call-live {
+  position: relative;
+}
+
+.room-call-controls {
+  position: relative;
+  z-index: 4;
+}
+
+.room-share-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 1px solid #e2683c4d;
+  border-radius: 10px;
+  background: #b4451b1f;
+  color: #fff3dfd9;
+  font-family: var(--sans);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.room-share-banner > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.room-share-banner i {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--terra);
+  box-shadow: 0 0 0 3px #b4451b2e;
+  animation: roomSharePulse 2.4s ease-in-out infinite;
+}
+
+.room-share-banner button {
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid #e2683c66;
+  border-radius: 99px;
+  background: #b4451b;
+  color: #fff3df;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.room-share-banner button:hover {
+  background: #e2683c;
+}
+
+@keyframes roomSharePulse {
+  50% {
+    opacity: .45;
+  }
+}
+
+.room-stage.is-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 168px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 7px;
+  padding: 7px;
+}
+
+.room-screen-main {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #fff3df26;
+  border-radius: 10px;
+  background: #050201;
+}
+
+.room-screen-main > .room-tile {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.room-screen-main .room-tile video {
+  object-fit: contain;
+}
+
+.room-screen-main .room-tile.is-screen video {
+  transform: none;
+}
+
+.room-screen-kind {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  padding: 4px 7px;
+  border: 1px solid #fff3df24;
+  border-radius: 99px;
+  background: #1b0d07c7;
+  color: var(--sand);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.room-camera-rail {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.room-camera-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  color: #fff3df73;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.room-camera-rail-head b {
+  color: var(--sand);
+  font-weight: 500;
+}
+
+.room-camera-rail-list {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #fff3df33 transparent;
+}
+
+.room-camera-rail .room-tile {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+}
+
+.room-camera-rail .room-tile-name {
+  bottom: 5px;
+  left: 5px;
+  padding: 3px 6px;
+  font-size: 8px;
+}
+
+.room-camera-rail .room-tile-slate span {
+  width: 28px;
+  height: 32px;
+  font-size: 14px;
+}
+
+.room-camera-rail .room-tile-slate b {
+  font-size: 7px;
+}
+
+@media (max-width: 900px) {
+  .room-stage.is-screen {
+    grid-template-columns: minmax(0, 1fr) 142px;
+  }
+}
+
+@media (max-width: 640px) {
+  .room-call-frame:has(.room-stage.is-screen) {
+    height: min(66vh, 520px);
+    min-height: 340px;
+    aspect-ratio: auto;
+  }
+
+  .room-stage.is-screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) 82px;
+  }
+
+  .room-camera-rail {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .room-camera-rail-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0 2px 0 0;
+  }
+
+  .room-camera-rail-list {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .room-camera-rail .room-tile {
+    width: 118px;
+    flex: none;
+  }
+
+  .room-share-banner {
+    align-items: flex-start;
+  }
+}
+
+.room-side .side-card .link-btn {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}

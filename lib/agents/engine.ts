@@ -25,16 +25,16 @@ import type {
 } from "./types";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
-const DEFAULT_RAISE = "0x274A85d36243D45F3C26C6e9500C3c1a9E11b0bF";
+const DEFAULT_RAISE = "0x269ab61dCC2B58a70944B56563F9EfcA401f4019";
 const DEFAULT_SITE = "https://pair-gilt.vercel.app";
 
 const RAISE_ADDRESS = (process.env.AGENT_RAISE?.trim() || DEFAULT_RAISE) as Address;
 const SITE_BASE = (process.env.AGENT_SITE?.trim() || DEFAULT_SITE).replace(/\/+$/, "");
-const BUILD_URL = `${SITE_BASE}/builds/helio`;
+const BUILD_URL = `${SITE_BASE}/builds/nearhr`;
 const EVIDENCE_URL = `${SITE_BASE}/research/PAIR_Research_Monograph.pdf`;
-const DEFAULT_HANDLE = normalizeHandle(process.env.AGENT_X_HANDLE);
-const PROJECT_NAME = process.env.AGENT_PROJECT_NAME?.trim() || "Helio";
-const PROJECT_KEYWORDS = (process.env.AGENT_PROJECT_KEYWORDS?.trim() || "helio,battery,grid,energy,data center")
+const DEFAULT_HANDLE = normalizeHandle(process.env.AGENT_X_HANDLE || "SugoiDaowarrior");
+const PROJECT_NAME = process.env.AGENT_PROJECT_NAME?.trim() || "NearHr";
+const PROJECT_KEYWORDS = (process.env.AGENT_PROJECT_KEYWORDS?.trim() || "nearhr,payroll,usdc,hr,remote team")
   .split(",")
   .map((keyword) => keyword.trim())
   .filter(Boolean);

@@ -1211,3 +1211,41 @@
     align-items: flex-start;
   }
 }
+
+/* The X actions are terracotta, never a white button. */
+
+.x-verify-button {
+  border-color: transparent;
+  background: var(--terra);
+  color: var(--cream);
+}
+
+.x-verify-button:hover {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.x-verify-button.is-solid {
+  border-color: transparent;
+  background: var(--terra);
+  color: var(--cream);
+}
+
+.x-verify-button.is-solid:hover {
+  background: var(--ink);
+}
+
+.x-verify-code {
+  background: var(--paper-2);
+}
+
+.x-verify-code button {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.x-verify-code button:hover {
+  background: var(--terra);
+}

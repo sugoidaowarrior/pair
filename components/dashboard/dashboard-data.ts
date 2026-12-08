@@ -42,99 +42,70 @@ function seeded(seed: number) {
   };
 }
 
-function walk(seed: number, count: number, drift: number, volatility: number) {
-  const random = seeded(seed);
-  let value = 100;
-  const values: number[] = [];
-  for (let index = 0; index < count; index += 1) {
-    value *= 1 + drift + (random() - 0.5) * volatility;
-    values.push(Number(value.toFixed(2)));
-  }
-  return values;
+function flat(count: number, value = 0) {
+  return Array.from({ length: count }, () => value);
 }
 
 function labels(count: number) {
   return Array.from({ length: count }, (_, index) => `D${index + 1}`);
 }
 
-function capitalSeries() {
-  const random = seeded(7);
-  const raw = Array.from(
-    { length: 21 },
-    (_, index) => 0.55 + Math.pow(index / 20, 1.35) * 2.4 + random() * 0.35
-  );
-  const total = raw.reduce((sum, value) => sum + value, 0);
-  let running = 0;
-  const values = raw.map((value) => {
-    running += (value / total) * 612400;
-    return Math.round(running / 100) * 100;
-  });
-  values[20] = 612400;
-  return values;
-}
-
-function rebased(seed: number, count: number, drift: number, volatility: number) {
-  const values = walk(seed, count, drift, volatility);
-  values[0] = 100;
-  return values;
-}
-
-const capital = capitalSeries();
-const portfolioRaw = walk(5, 30, 0.006, 0.03);
-const portfolioScale = 48210 / portfolioRaw[29];
-const portfolio = portfolioRaw.map((value) => Math.round(value * portfolioScale));
+const capital = flat(21);
+const pairNhr = flat(30, 100);
+const pairStock = flat(30, 100);
+const portfolio = flat(30);
 
 export const founderView = {
-  name: "Helio",
-  day: 21,
-  of: 30,
-  committed: 612400,
-  target: 1000000,
-  progress: 61.24,
+  name: "NearHr",
+  day: 1,
+  of: 14,
+  committed: 0,
+  target: 800,
+  progress: 0,
   stats: [
     {
       label: "Investors",
-      value: 148,
+      value: 0,
       prefix: "",
       suffix: "",
       decimals: 0,
-      delta: "+12 today",
-      deltaMuted: false,
-      spark: walk(21, 16, 0.03, 0.1),
-      sparkColor: "var(--terra)"
-    },
-    {
-      label: "Token floor",
-      value: 0.184,
-      prefix: "$",
-      suffix: "",
-      decimals: 3,
-      delta: "+8.2%",
-      deltaMuted: false,
-      spark: walk(22, 16, 0.02, 0.09),
-      sparkColor: "var(--terra)"
-    },
-    {
-      label: "Released",
-      value: 183720,
-      prefix: "$",
-      suffix: "",
-      decimals: 0,
-      delta: "Tranche I",
+      delta: "Open",
       deltaMuted: true,
-      spark: [0, 0, 0, 40, 40, 100, 100, 100, 100].map((value) => value + 1),
-      sparkColor: "var(--s3)"
+      spark: flat(16, 1),
+      sparkColor: "var(--muted)"
     },
     {
-      label: "Room messages",
-      value: 426,
+      label: "Days left",
+      value: 14,
       prefix: "",
       suffix: "",
       decimals: 0,
-      delta: "+31",
+      delta: "Live",
       deltaMuted: false,
-      spark: walk(24, 16, 0.025, 0.14),
+      spark: flat(16, 1),
+      sparkColor: "var(--terra)"
+    },
+    {
+      label: "Target",
+      value: 800,
+      prefix: "",
+      suffix: " ETH",
+      decimals: 0,
+      delta: "Base Sepolia",
+      deltaMuted: true,
+      spark: flat(16, 1),
       sparkColor: "var(--s3)"
+    },
+    {
+      label: "Proof score",
+      value: 0,
+      prefix: "",
+      suffix: "",
+      decimals: 0,
+      delta: "Live",
+      deltaMuted: false,
+      spark: flat(16, 1),
+      sparkColor: "var(--terra)"
     }
   ],
   capital: {
@@ -142,133 +113,83 @@ export const founderView = {
     labels: labels(capital.length)
   },
   proof: {
-    score: 87,
-    status: "Conditional",
+    score: 0,
+    status: "Reviewing",
     checks: [
-      { id: "founder", label: "Founder identity", result: "Passed", tone: "pass" },
-      { id: "build", label: "Build history", result: "14 commits / wk", tone: "pass" },
-      { id: "fraud", label: "Fraud signals", result: "0 flags", tone: "pass" },
-      { id: "revenue", label: "Revenue evidence", result: "Pending", tone: "pending" }
+      { id: "x-account", label: "Founder X", result: "Reading", tone: "pending" },
+      { id: "x-age", label: "Account age", result: "Reading", tone: "pending" },
+      { id: "x-audience", label: "Audience", result: "Reading", tone: "pending" },
+      { id: "x-project", label: "Project posts", result: "Reading", tone: "pending" },
+      { id: "x-fraud", label: "Fraud flags", result: "Reading", tone: "pending" },
+      { id: "ethos", label: "Ethos", result: "Reading", tone: "pending" },
+      { id: "identity", label: "Identity", result: "Reading", tone: "pending" },
+      { id: "build", label: "Live build", result: "Reading", tone: "pending" },
+      { id: "evidence", label: "Evidence page", result: "Reading", tone: "pending" },
+      { id: "wallet", label: "Founder wallet", result: "Reading", tone: "pending" }
     ]
   },
   tranches: [
-    { roman: "I", pct: 30, fill: 1, state: "Released" },
-    { roman: "II", pct: 30, fill: 0.71, state: "Voting 71%" },
+    { roman: "I", pct: 30, fill: 0, state: "At close" },
+    { roman: "II", pct: 30, fill: 0, state: "Locked" },
     { roman: "III", pct: 20, fill: 0, state: "Locked" },
     { roman: "IV", pct: 20, fill: 0, state: "Locked" }
   ] satisfies Tranche[],
   pair: {
     series: [
       {
-        name: "HELIO",
-        values: rebased(3, 30, 0.012, 0.07),
+        name: "NearHr",
+        values: pairNhr,
         color: "var(--terra)",
         area: true
       },
       {
         name: "NVDAc",
-        values: rebased(11, 30, 0.003, 0.025),
+        values: pairStock,
         color: "var(--ink)"
       }
     ] satisfies LinePoint[],
     labels: labels(30)
   },
-  mix: [
-    { name: "Over $10k", value: 38, color: "var(--terra)" },
-    { name: "$5k to $10k", value: 27, color: "var(--s3)" },
-    { name: "$1k to $5k", value: 24, color: "var(--s4)" },
-    { name: "Under $1k", value: 11, color: "var(--ink)" }
-  ],
+  mix: [{ name: "NearHr", value: 100, color: "var(--terra)" }],
   feed: [
-    { text: "0x91…ae committed 5,000 USDC", time: "2m" },
-    { text: "0x4c…12 joined the room", time: "9m" },
-    { text: "0x3b…f0 voted Approve on Tranche II", time: "21m" },
-    { text: "Proof agent rechecked build history", time: "1h" },
-    { text: "0xa7…9d committed 1,200 USDC", time: "2h" }
+    { text: "NearHr token is live on Base Sepolia", time: "now" },
+    { text: "Proof agent read the founder X and Ethos profile", time: "1m" },
+    { text: "Signal agent opened the trend field", time: "3m" },
+    { text: "The NearHr room is open to backers", time: "6m" },
+    { text: "The raise is waiting for the first commitment", time: "9m" }
   ],
   vote: {
-    name: "Tranche II vote",
-    detail: "Prototype shipped",
-    pct: 71,
-    voters: 118,
-    of: 148,
+    name: "Tranche I vote",
+    detail: "After the raise closes",
+    pct: 0,
+    voters: 0,
+    of: 0,
     quorum: 50,
-    closes: "Closes 2d 4h"
+    closes: "After close"
   }
 };
 
 export const investorView = {
-  activeRooms: 4,
+  activeRooms: 1,
   portfolio: {
-    value: 48210,
-    delta: "+7.1%",
+    value: 0,
+    delta: "No position",
     chart: portfolio,
     labels: labels(portfolio.length)
   },
-  allocation: [
-    { name: "HELIO / NVDAc", value: 15480, color: "var(--terra)" },
-    { name: "KILN / AAPLc", value: 13860, color: "var(--s3)" },
-    { name: "LUMEN / MSFTc", value: 9750, color: "var(--s4)" },
-    { name: "ORBIT / TSLAc", value: 9120, color: "var(--ink)" }
-  ],
+  allocation: [{ name: "NearHr / NVDAc", value: 1, color: "var(--terra)" }],
   positions: [
     {
-      pair: "HELIO / NVDAc",
-      invested: "$12,000",
-      value: "$15,480",
-      pl: "+29.0%",
-      up: true,
-      status: "Tranche II voting",
-      spark: walk(31, 14, 0.02, 0.06)
-    },
-    {
-      pair: "ORBIT / TSLAc",
-      invested: "$8,000",
-      value: "$9,120",
-      pl: "+14.0%",
-      up: true,
+      pair: "NearHr / NVDAc",
+      invested: "$0",
+      value: "$0",
+      pl: "Open",
+      up: false,
       status: "Raising",
-      spark: walk(32, 14, 0.015, 0.06)
-    },
-    {
-      pair: "KILN / AAPLc",
-      invested: "$15,000",
-      value: "$13,860",
-      pl: "Down 7.6%",
-      up: false,
-      status: "Tranche I released",
-      spark: walk(33, 14, -0.01, 0.06)
-    },
-    {
-      pair: "LUMEN / MSFTc",
-      invested: "$10,000",
-      value: "$9,750",
-      pl: "Down 2.5%",
-      up: false,
-      status: "Tranche III locked",
-      spark: walk(34, 14, -0.008, 0.06)
+      spark: flat(14, 1)
     }
   ] satisfies Position[],
-  votes: [
-    {
-      name: "HELIO / Tranche II",
-      detail: "Prototype shipped",
-      pct: 71,
-      voters: 118,
-      of: 148,
-      quorum: 50,
-      closes: "Closes 2d 4h"
-    },
-    {
-      name: "KILN / Tranche II",
-      detail: "1,000 paying users",
-      pct: 44,
-      voters: 62,
-      of: 104,
-      quorum: 50,
-      closes: "Closes 5d 8h"
-    }
-  ] satisfies Vote[]
+  votes: [] as Vote[]
 };
 
 export function money(value: number): string {

@@ -14,6 +14,7 @@ import { displayName } from "@/lib/display";
 import { ensureWallet } from "@/lib/wallet";
 import type { AgentCheck } from "@/lib/agents/types";
 import { useAgentLive } from "@/lib/use-agent-live";
+import { LIVE_PROJECT } from "@/lib/live-project";
 import {
   allRanges,
   decimal,
@@ -53,7 +54,7 @@ const roleNames: Record<Role, string> = {
   both: "Both"
 };
 
-const DEMO_ROOM = "/room?token=0x107a7d0FE05e9e4b101b5Bc927A53fE830C2cf9c";
+const DEMO_ROOM = LIVE_PROJECT.roomHref;
 
 function stagger(index: number): CSSProperties {
   return { ["--i" as string]: Math.min(index, 4) } as CSSProperties;
@@ -289,13 +290,17 @@ function FounderView({
     tone: check.tone === "pass" ? "pass" : check.tone === "flag" ? "flag" : "pending"
   }));
   const signal = agentSnapshot?.signal ?? null;
+  const liveRaise = agentSnapshot?.raise;
+  const committed = liveRaise ? Number(liveRaise.committed) : founderView.committed;
+  const target = liveRaise ? Number(liveRaise.target) : founderView.target;
+  const progress = liveRaise ? liveRaise.progress : founderView.progress;
   const agentHref = agentSnapshot?.handle ? `/agents?x=${encodeURIComponent(agentSnapshot.handle)}` : "/agents";
 
   async function shareRaise() {
-    const url = `${window.location.origin}/builds/helio`;
+    const url = `${window.location.origin}${LIVE_PROJECT.buildHref}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Helio on PAIR", text: "Ship the build. Then raise.", url });
+        await navigator.share({ title: "NearHr on PAIR", text: "Ship the build. Then raise.", url });
         return;
       }
     } catch {
@@ -329,10 +334,10 @@ function FounderView({
           />
           <div className="da-hero-content">
             <div className="da-hero-copy">
-              <div className="da-hero-label">Committed / Test USDC</div>
+              <div className="da-hero-label">Committed / ETH</div>
               <div className="da-hero-value">
-                <CountUp value={founderView.committed} prefix="$" />
-                <small>{" "}of $1,000,000 target</small>
+                <CountUp value={committed} />
+                <small> {" "}of {target} ETH target</small>
               </div>
               <div className="da-progress-row">
                 <div
@@ -340,14 +345,14 @@ function FounderView({
                   role="progressbar"
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  aria-valuenow={founderView.progress}
-                  aria-valuetext={`${founderView.progress} percent of target`}
+                  aria-valuenow={progress}
+                  aria-valuetext={`${progress} percent of target`}
                   aria-label="Raise progress"
                 >
-                  <i style={{ width: `${founderView.progress}%` }} />
+                  <i style={{ width: `${progress}%` }} />
                 </div>
                 <span className="da-progress-pct">
-                  <CountUp value={founderView.progress} decimals={1} suffix="%" />
+                  <CountUp value={progress} decimals={1} suffix="%" />
                 </span>
               </div>
             </div>
@@ -445,10 +450,10 @@ function FounderView({
 
         <section className="da-card da-s7" id="da-pair" style={stagger(8)}>
           <div className="da-card-head">
-            <h3>HELIO vs NVDAc, rebased 100</h3>
+            <h3>NearHr vs NVDAc, rebased 100</h3>
             <div className="da-legend-inline">
               <span>
-                <i style={{ background: "var(--terra)" }} /> HELIO
+                <i style={{ background: "var(--terra)" }} /> NHR
               </span>
               <span>
                 <i style={{ background: "var(--ink)" }} /> NVDAc
@@ -460,7 +465,7 @@ function FounderView({
             labels={founderView.pair.labels}
             format={decimal}
             axisFormat={(value) => Math.round(value).toString()}
-            title="HELIO against NVDAc"
+            title="NearHr against NVDAc"
             height={250}
           />
         </section>
@@ -629,7 +634,7 @@ function InvestorView({ showToast }: { showToast: (message: string) => void }) {
           <h3>Allocation</h3>
           <Donut
             items={investorView.allocation}
-            centerValue="4"
+            centerValue={String(investorView.positions.length)}
             centerLabel="Positions"
             caption="Testnet"
           />
@@ -638,7 +643,7 @@ function InvestorView({ showToast }: { showToast: (message: string) => void }) {
         <section className="da-card da-s8" id="da-invest-positions" style={stagger(3)}>
           <div className="da-card-head">
             <h3>
-              Positions <span className="da-delta is-muted">4 rooms</span>
+              Positions <span className="da-delta is-muted">{investorView.positions.length} room</span>
             </h3>
             <Link className="da-inline-link" href={DEMO_ROOM}>
               Open rooms <span aria-hidden="true">→</span>
@@ -687,18 +692,25 @@ function InvestorView({ showToast }: { showToast: (message: string) => void }) {
 
         <section className="da-card da-s12" id="da-invest-votes" style={stagger(4)}>
           <h3>
-            Pending votes <span className="da-delta">2 open</span>
+            Pending votes{" "}
+            <span className="da-delta">
+              {investorView.votes.length > 0 ? `${investorView.votes.length} open` : "No vote open"}
+            </span>
           </h3>
-          <div className="da-votes-grid">
-            {investorView.votes.map((vote) => (
-              <VoteCard
-                key={vote.name}
-                vote={vote}
-                choice={votes[vote.name] ?? null}
-                onVote={(choice) => castVote(vote.name, choice)}
-              />
-            ))}
-          </div>
+          {investorView.votes.length > 0 ? (
+            <div className="da-votes-grid">
+              {investorView.votes.map((vote) => (
+                <VoteCard
+                  key={vote.name}
+                  vote={vote}
+                  choice={votes[vote.name] ?? null}
+                  onVote={(choice) => castVote(vote.name, choice)}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="fine">The first tranche vote opens after the raise closes.</p>
+          )}
         </section>
       </div>
     </div>
@@ -900,9 +912,9 @@ export function DashboardShell({
               <span>
                 {view === "founder"
                   ? `${founderView.name.toUpperCase()} / Day ${founderView.day} of ${founderView.of}`
-                  : `Wallet / ${investorView.activeRooms} active rooms`}
+                  : `Wallet / ${investorView.activeRooms} active room`}
               </span>
-              <span className="da-sample">Demo data</span>
+              <span className="da-sample">Testnet live</span>
             </div>
             <h1 className="da-title serif" id="da-page-title" key={view}>
               {view === "founder" ? (
@@ -930,7 +942,7 @@ export function DashboardShell({
         )}
 
         <p className="da-note">
-          Sample data for design purposes. Testnet only, not an offer to sell securities.
+          Live testnet view. Chain and agent readings refresh while the page is open. Not an offer to sell securities.
         </p>
       </main>
 

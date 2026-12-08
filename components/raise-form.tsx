@@ -324,7 +324,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
               <input
                 value={form.name}
                 onChange={(event) => setField("name", event.target.value)}
-                placeholder="Helio"
+                placeholder="NearHr"
                 autoComplete="off"
               />
             </label>
@@ -333,7 +333,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
               <input
                 value={form.symbol}
                 onChange={(event) => setField("symbol", event.target.value.toUpperCase())}
-                placeholder="HELIO"
+                placeholder="NHR"
                 autoComplete="off"
                 maxLength={8}
               />
@@ -343,7 +343,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
               <input
                 value={form.oneLine}
                 onChange={(event) => setField("oneLine", event.target.value)}
-                placeholder="AI grid optimization for data centers"
+                placeholder="Payroll for distributed teams"
                 autoComplete="off"
               />
             </label>

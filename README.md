@@ -12,7 +12,7 @@ The web interface, Google sign in, the three sign in roles, the protected invest
 
 ## What is in this repo
 
-1. `app/` is the Next.js app: landing, builds, the Helio demo, sign in, the role selection, the investor room, the founder dashboard, the founder intake, and the legal page.
+1. `app/` is the Next.js app: landing, builds, the NearHr project, sign in, the role selection, the investor room, the founder dashboard, the founder intake, and the legal page.
 2. `components/` and `lib/` hold the interface, the signed session, the role model, and the Google OAuth route.
 3. `design/` holds the light UI prototype and the screens.
 4. `research/` and `PAIR_Research_Monograph.pdf` hold the research monograph.
@@ -40,7 +40,7 @@ Then:
 npm run dev
 ```
 
-The landing is at `http://localhost:3000`. The builds page, the Helio demo, and the legal page are public. The investor room and the founder dashboard need a session.
+The landing is at `http://localhost:3000`. The builds page, the NearHr project, and the legal page are public. The investor room and the founder dashboard need a session.
 
 ## Google sign in
 
@@ -102,7 +102,7 @@ The build has no database and no native dependencies.
 
 ## What works now
 
-1. The landing, the builds empty state, the Helio demo, and the legal page.
+1. The landing, the builds empty state, the NearHr project, and the legal page.
 2. Google OAuth with state and PKCE, a signed session with the founder, investor, and both roles, and protected routes.
 3. The investor room with a working composer and local demo posts.
 4. The founder dashboard with a demo raise, tranche timeline, cap table, and questions.

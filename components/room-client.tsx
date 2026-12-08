@@ -158,7 +158,12 @@ export function RoomClient({ user, project }: { user: SessionUser; project: Room
         </div>
 
         <div className="room-feed-body">
-          <RoomCall roomSlug={roomSlug} roomName={roomName} user={user} />
+          <RoomCall
+            roomSlug={roomSlug}
+            roomName={roomName}
+            roomHref={`/room?token=${project.token}`}
+            user={user}
+          />
           <div className="pinned">
             <div className="label">Raise / {project.stateLabel}</div>
             <h3>
@@ -261,6 +266,40 @@ export function RoomClient({ user, project }: { user: SessionUser; project: Room
             {project.pool ? "The stock pair is live." : "The stock pair opens when the raise finalizes."}
           </div>
         </div>
+        {agents?.proof.ethos && agents.proof.ethos.score !== null && (
+          <div className="side-card">
+            <div className="label">Founder proof</div>
+            <div className="room-agent-metrics">
+              <span>
+                Ethos
+                <b>{agents.proof.ethos.score}</b>
+              </span>
+              <span>
+                Level
+                <b>{agents.proof.ethos.level ?? "unrated"}</b>
+              </span>
+            </div>
+            <div className="sub">
+              Independent credibility from Ethos. The proof agent reads it on every scan, and the link opens the
+              founder profile for investors.
+            </div>
+            <a
+              className="link-btn mt2"
+              href={agents.proof.ethos.profileUrl ?? "https://app.ethos.network"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open the Ethos score <span aria-hidden="true">↗</span>
+            </a>
+            <Link
+              className="link-btn"
+              href={agents.handle ? `/agents/research?x=${encodeURIComponent(agents.handle)}` : "/agents/research"}
+            >
+              See the full proof method <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        )}
+
         <div className="side-card">
           <div className="label">Agents / live</div>
           <div className="room-agent-metrics">

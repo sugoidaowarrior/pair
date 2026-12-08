@@ -16,6 +16,7 @@ import {
   isPairConfigured,
   tokenAbi
 } from "@/lib/contracts";
+import { liveProjectName } from "@/lib/live-project";
 
 type TokenData = {
   name: string;
@@ -68,7 +69,7 @@ export function TokenView({ address }: { address: Address }) {
             // Tokens created outside the factory simply have no raise.
           }
         }
-        if (!cancelled) setData({ name, symbol, decimals, totalSupply, raise });
+        if (!cancelled) setData({ name: liveProjectName(name), symbol, decimals, totalSupply, raise });
       } catch (reason) {
         if (!cancelled) {
           setError(reason instanceof Error ? reason.message : "The token could not be read.");

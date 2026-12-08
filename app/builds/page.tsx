@@ -17,7 +17,7 @@ export default function BuildsPage() {
             <h1>Builds.</h1>
           </div>
           <div className="builds-head-side">
-            <p className="lead">The first live build sets the standard.</p>
+            <p className="lead">NearHr is live. One build, one raise.</p>
             <Link className="btn btn-primary builds-cta" href="/token/new">
               Launch a token
             </Link>
@@ -26,36 +26,10 @@ export default function BuildsPage() {
 
         <div className="builds-filters">
           <FilterTabs />
-          <span className="label">Live builds / 1 demo</span>
+          <span className="label">Live builds / 1 live</span>
         </div>
 
         <LiveBuilds />
-
-        <div className="demo-row">
-          <div className="demo-head">
-            <span className="pill">
-              <span className="dot blue" />
-              Demo build / not live
-            </span>
-            <span className="tiny">Sample data / no funds move</span>
-          </div>
-          <Link href="/builds/helio" className="demo-card">
-            <div className="demo-main">
-              <span className="avatar">H</span>
-              <div>
-                <h3>Helio</h3>
-                <p>AI grid optimization for data centers / paired with NVDAc</p>
-              </div>
-            </div>
-            <div className="demo-side">
-              <b>64%</b>
-              <span>Sample raise</span>
-            </div>
-            <span className="link-btn">
-              View the demo <span aria-hidden="true">→</span>
-            </span>
-          </Link>
-        </div>
 
         <section className="needs">
           <div className="section-head">
