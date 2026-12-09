@@ -33,11 +33,25 @@ export function RolePicker({
   nextPath: string | null;
 }) {
   const [role, setRole] = useState<WorkspaceRole>(initialRole);
+  const [displayName, setDisplayName] = useState("");
+  const cleanName = displayName.replace(/\s+/g, " ").trim().slice(0, 32);
   const query = new URLSearchParams({ role });
   if (nextPath) query.set("next", nextPath);
+  if (cleanName) query.set("name", cleanName);
 
   return (
     <>
+      <label className="auth-name">
+        <span>Your name</span>
+        <input
+          value={displayName}
+          onChange={(event) => setDisplayName(event.target.value)}
+          placeholder="How the room will see you"
+          autoComplete="name"
+          maxLength={32}
+        />
+      </label>
+      <p className="auth-name-hint">This name appears on your desk, your rooms, and your posts.</p>
       <div className="role-grid" role="radiogroup" aria-label="Choose how you will use PAIR">
         {ROLES.map((item) => {
           const active = role === item.id;
@@ -64,7 +78,7 @@ export function RolePicker({
         Continue with Google
       </a>
       <p className="fine role-fine">
-        Your role is saved in your session. If you choose Both, you can switch at any time.
+        Your role and chosen name are saved in your session. If you choose Both, you can switch at any time.
       </p>
     </>
   );

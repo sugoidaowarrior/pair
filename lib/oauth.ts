@@ -72,9 +72,18 @@ function statesMatch(left: string, right: string): boolean {
 }
 
 function clearOAuthCookies(response: NextResponse, provider: OAuthProvider): void {
-  for (const suffix of ["state", "verifier", "next", "role"]) {
+  for (const suffix of ["state", "verifier", "next", "role", "name"]) {
     response.cookies.set(cookieName(provider, suffix), "", { ...oauthCookieOptions(), maxAge: 0 });
   }
+}
+
+export function cleanDisplayName(value: string | null | undefined): string {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/[\u002d\u00ad\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe58\ufe63\uff0d]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 32);
 }
 
 function errorRedirect(code: string, next: string, base: string, provider: OAuthProvider): NextResponse {
@@ -90,10 +99,12 @@ export async function beginOAuth(
   provider: OAuthProvider,
   request: NextRequest,
   nextParam: string | null,
-  roleParam: string | null
+  roleParam: string | null,
+  nameParam: string | null
 ): Promise<NextResponse> {
   const base = getBaseUrl(request);
   const role = safeRole(roleParam);
+  const chosenName = cleanDisplayName(nameParam);
   const next = safeNext(nextParam, landingForRole(role));
   const config = getConfig(provider);
   if (!config || !process.env.AUTH_SECRET) {
@@ -119,6 +130,7 @@ export async function beginOAuth(
   response.cookies.set(cookieName(provider, "verifier"), verifier, oauthCookieOptions());
   response.cookies.set(cookieName(provider, "next"), next, oauthCookieOptions());
   response.cookies.set(cookieName(provider, "role"), role, oauthCookieOptions());
+  response.cookies.set(cookieName(provider, "name"), chosenName, oauthCookieOptions());
   return response;
 }
 
@@ -178,6 +190,7 @@ export async function completeOAuth(provider: OAuthProvider, request: NextReques
   const config = getConfig(provider);
   const store = await cookies();
   const role = safeRole(store.get(cookieName(provider, "role"))?.value);
+  const chosenName = cleanDisplayName(store.get(cookieName(provider, "name"))?.value);
   const next = safeNext(store.get(cookieName(provider, "next"))?.value, landingForRole(role));
   if (!config || !process.env.AUTH_SECRET) {
     return errorRedirect("config", next, base, provider);
@@ -199,7 +212,8 @@ export async function completeOAuth(provider: OAuthProvider, request: NextReques
   try {
     const accessToken = await exchangeCode(config, code, verifier, `${base}${config.callbackPath}`);
     const user = await fetchProfile(config, accessToken);
-    const token = await createSessionToken({ ...user, role });
+    const sessionUser = chosenName ? { ...user, name: chosenName } : user;
+    const token = await createSessionToken({ ...sessionUser, role });
     const response = NextResponse.redirect(new URL(next, base), 303);
     response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
     clearOAuthCookies(response, provider);

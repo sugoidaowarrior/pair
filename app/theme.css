@@ -2047,3 +2047,48 @@ html[data-theme="dark"] {
     gap: 6px;
   }
 }
+
+/* Sign in name field */
+
+.auth-name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+
+.auth-name > span {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.auth-name input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  transition: border-color .2s, background .2s;
+}
+
+.auth-name input:focus {
+  border-color: var(--line-2);
+  background: var(--paper-2);
+}
+
+.auth-name-hint {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 9.5px;
+  line-height: 1.45;
+}

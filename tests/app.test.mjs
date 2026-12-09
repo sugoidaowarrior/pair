@@ -1,0 +1,290 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { SignJWT } from "jose";
+import { createPublicClient, http } from "viem";
+import { baseSepolia } from "viem/chains";
+
+const BASE = process.env.SMOKE_BASE_URL || "http://localhost:3002";
+const SECRET = process.env.AUTH_SECRET;
+const SECRET_BYTES = SECRET ? new TextEncoder().encode(SECRET) : null;
+
+if (!SECRET_BYTES) {
+  throw new Error("AUTH_SECRET is required. Run with node --env-file=.env.local --test tests/app.test.mjs");
+}
+
+async function makeSession(role = "both", name = "Test Member") {
+  return new SignJWT({
+    name,
+    email: "test@pair.local",
+    picture: null,
+    provider: "google",
+    role,
+    xHandle: null,
+    xVerifiedAt: null
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject("google:smoke-test")
+    .setIssuer("pair")
+    .setAudience("pair-web")
+    .setIssuedAt()
+    .setExpirationTime("1h")
+    .sign(SECRET_BYTES);
+}
+
+function cookieHeader(token) {
+  return `pair_session=${token}`;
+}
+
+async function get(path, token) {
+  return fetch(`${BASE}${path}`, {
+    redirect: "manual",
+    headers: token ? { cookie: cookieHeader(token) } : undefined
+  });
+}
+
+async function body(response) {
+  return response.text();
+}
+
+function visible(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&[a-zA-Z]+;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+test("public routes and NearHr positioning", { timeout: 60_000 }, async () => {
+  const home = await get("/");
+  assert.equal(home.status, 200);
+
+  const builds = await get("/builds");
+  assert.equal(builds.status, 200);
+  const buildsHtml = await body(builds);
+  assert.match(buildsHtml, /NearHr/);
+  assert.doesNotMatch(buildsHtml, /Helio/);
+
+  const project = await get("/builds/nearhr");
+  assert.equal(project.status, 200);
+  const projectHtml = await body(project);
+  const projectText = visible(projectHtml);
+  assert.match(projectText, /NearHr/);
+  assert.match(projectText, /Open the founder Ethos score/);
+  assert.match(projectText, /Proof report/);
+  assert.match(projectText, /Signal report/);
+  assert.match(projectText, /Capital unlocks on evidence/);
+  assert.doesNotMatch(projectText, /Helio/);
+
+  const legacy = await get("/builds/helio");
+  assert.equal(legacy.status, 307);
+  assert.match(legacy.headers.get("location") ?? "", /\/builds\/nearhr$/);
+
+  const research = await get("/agents/research");
+  assert.equal(research.status, 200);
+  const researchHtml = await body(research);
+  const researchText = visible(researchHtml);
+  assert.match(researchText, /How the proof is built/);
+  assert.match(researchText, /The proof checks, one by one/);
+  assert.match(researchText, /What the agents read/);
+
+  const signin = await get("/signin");
+  assert.equal(signin.status, 200);
+  const signinHtml = await body(signin);
+  assert.match(signinHtml, /Your name/);
+  assert.match(signinHtml, /How the room will see you/);
+
+  const legal = await get("/legal");
+  assert.equal(legal.status, 200);
+});
+
+test("protected routes require a session and open with one", { timeout: 60_000 }, async () => {
+  for (const path of ["/dashboard", "/investor", "/room", "/token/new", "/wallet"]) {
+    const response = await get(path);
+    assert.equal(response.status, 307, `${path} should redirect without a session`);
+    assert.match(response.headers.get("location") ?? "", /^\/signin/);
+  }
+
+  const token = await makeSession("both", "Chosen Mildred");
+  const dashboard = await get("/dashboard", token);
+  assert.equal(dashboard.status, 200);
+  const dashboardHtml = await body(dashboard);
+  assert.match(dashboardHtml, /Chosen Mildred/);
+  assert.match(dashboardHtml, /NearHr/);
+  assert.doesNotMatch(dashboardHtml, /Helio/);
+
+  const investor = await get("/investor", token);
+  assert.equal(investor.status, 200);
+  assert.match(await body(investor), /NearHr/);
+
+  const room = await get("/room?token=0xcF7B7ce0B2f4a71e11f3dE9856401BAa3fd71e47", token);
+  assert.equal(room.status, 200);
+  const roomHtml = await body(room);
+  const roomText = visible(roomHtml);
+  assert.match(roomText, /NearHr \/ Investor room/);
+  assert.doesNotMatch(roomText, /Helio/);
+
+  const studio = await get("/token/new", token);
+  assert.equal(studio.status, 200);
+  const studioHtml = await body(studio);
+  const studioText = visible(studioHtml);
+  assert.match(studioText, /Token studio|Launch a token/);
+  assert.doesNotMatch(studioText, /Helio/);
+
+  const raise = await get("/raise/0x269ab61dCC2B58a70944B56563F9EfcA401f4019", token);
+  assert.equal(raise.status, 200);
+  const raiseText = visible(await body(raise));
+  assert.match(raiseText, /Live raise|Reading the raise/);
+  assert.doesNotMatch(raiseText, /Helio/);
+
+  const voteRoom = await get("/room", token);
+  assert.equal(voteRoom.status, 200);
+  assert.match(visible(await body(voteRoom)), /NearHr/);
+});
+
+test("live agents expose NearHr, proof checks, Ethos, and SSE", { timeout: 90_000 }, async () => {
+  const state = await get("/api/agents/state");
+  assert.equal(state.status, 200);
+  const snapshot = await state.json();
+  assert.equal(snapshot.project, "NearHr");
+  assert.equal(snapshot.handle, "SugoiDaowarrior");
+  assert.equal(snapshot.online, true);
+  assert.equal(snapshot.proof.checks.length, 10);
+  assert.equal(snapshot.signal.checks.length, 4);
+  assert.equal(snapshot.raise.target, "800");
+  assert.equal(snapshot.raise.address.toLowerCase(), "0x269ab61dcc2b58a70944b56563f9efca401f4019");
+  assert.equal(snapshot.site.url, "https://pair-gilt.vercel.app/builds/nearhr");
+  assert.match(snapshot.proof.ethos.profileUrl, /app\.ethos\.network\/profile\/x\/SugoiDaowarrior/);
+
+  const stream = await fetch(`${BASE}/api/agents/stream`, { headers: { accept: "text/event-stream" } });
+  assert.equal(stream.status, 200);
+  assert.match(stream.headers.get("content-type") ?? "", /text\/event-stream/);
+  const reader = stream.body.getReader();
+  const first = await reader.read();
+  const text = new TextDecoder().decode(first.value);
+  assert.match(text, /^data:/);
+  await reader.cancel();
+});
+
+test("X binding API enforces founder role and returns a challenge", { timeout: 60_000 }, async () => {
+  const anonymous = await fetch(`${BASE}/api/x/challenge`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ handle: "SugoiDaowarrior" })
+  });
+  assert.equal(anonymous.status, 401);
+
+  const investorToken = await makeSession("investor", "Investor Test");
+  const investor = await fetch(`${BASE}/api/x/challenge`, {
+    method: "POST",
+    headers: { "content-type": "application/json", cookie: cookieHeader(investorToken) },
+    body: JSON.stringify({ handle: "SugoiDaowarrior" })
+  });
+  assert.equal(investor.status, 403);
+
+  const founderToken = await makeSession("founder", "Founder Test");
+  const founder = await fetch(`${BASE}/api/x/challenge`, {
+    method: "POST",
+    headers: { "content-type": "application/json", cookie: cookieHeader(founderToken) },
+    body: JSON.stringify({ handle: "SugoiDaowarrior" })
+  });
+  assert.equal(founder.status, 200);
+  const challenge = await founder.json();
+  assert.equal(challenge.ok, true);
+  assert.match(challenge.code, /^PAIR[0-9A-F]{6}$/);
+  assert.match(challenge.text, /Verifying my PAIR founder X @SugoiDaowarrior/);
+});
+
+test("OAuth start carries the chosen display name", { timeout: 60_000 }, async () => {
+  const response = await fetch(
+    `${BASE}/api/auth/google/start?role=founder&next=%2Fdashboard&name=Ada%20Okafor`,
+    { redirect: "manual" }
+  );
+  assert.equal(response.status, 307);
+  assert.match(response.headers.get("location") ?? "", /^https:\/\/accounts\.google\.com\//);
+  const setCookie = response.headers.getSetCookie?.() ?? [];
+  const raw = setCookie.join("\n");
+  assert.match(raw, /pair_google_name=/);
+  const match = raw.match(/pair_google_name=([^;]+)/);
+  assert.ok(match);
+  assert.equal(decodeURIComponent(match[1]), "Ada Okafor");
+  assert.match(raw, /pair_google_role=founder/);
+
+  const dashed = await fetch(
+    `${BASE}/api/auth/google/start?role=founder&next=%2Fdashboard&name=Ada%20-%20Okafor`,
+    { redirect: "manual" }
+  );
+  const dashedRaw = (dashed.headers.getSetCookie?.() ?? []).join("\n");
+  const dashedMatch = dashedRaw.match(/pair_google_name=([^;]+)/);
+  assert.ok(dashedMatch);
+  assert.equal(decodeURIComponent(dashedMatch[1]), "Ada Okafor");
+});
+
+test("the deployed launchpad reads back as NearHr with a live raise", { timeout: 60_000 }, async () => {
+  const factory = process.env.NEXT_PUBLIC_PAIR_FACTORY;
+  if (!factory) {
+    test.skip("NEXT_PUBLIC_PAIR_FACTORY is not configured in this environment");
+    return;
+  }
+
+  const token = "0xcF7B7ce0B2f4a71e11f3dE9856401BAa3fd71e47";
+  const raise = "0x269ab61dCC2B58a70944B56563F9EfcA401f4019";
+  const rpc = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC || undefined;
+  const client = createPublicClient({ chain: baseSepolia, transport: http(rpc) });
+
+  const tokenAbi = [
+    { type: "function", name: "name", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
+    { type: "function", name: "symbol", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
+    { type: "function", name: "totalSupply", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] }
+  ];
+  const factoryAbi = [
+    {
+      type: "function",
+      name: "raiseForToken",
+      stateMutability: "view",
+      inputs: [{ type: "address" }],
+      outputs: [{ type: "address" }]
+    }
+  ];
+  const raiseAbi = [
+    { type: "function", name: "projectToken", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+    { type: "function", name: "hardCap", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+    { type: "function", name: "totalRaised", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+    { type: "function", name: "deadline", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+    { type: "function", name: "state", stateMutability: "view", inputs: [], outputs: [{ type: "uint8" }] },
+    { type: "function", name: "founder", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }
+  ];
+
+  const [name, symbol, supply] = await Promise.all([
+    client.readContract({ address: token, abi: tokenAbi, functionName: "name" }),
+    client.readContract({ address: token, abi: tokenAbi, functionName: "symbol" }),
+    client.readContract({ address: token, abi: tokenAbi, functionName: "totalSupply" })
+  ]);
+  assert.equal(name, "NEARHR");
+  assert.equal(symbol, "NHR");
+  assert.equal(supply, 1_000_000n * 10n ** 18n);
+
+  const mapped = await client.readContract({
+    address: factory,
+    abi: factoryAbi,
+    functionName: "raiseForToken",
+    args: [token]
+  });
+  assert.equal(mapped.toLowerCase(), raise.toLowerCase());
+
+  const [projectToken, hardCap, totalRaised, deadline, state, founder] = await Promise.all([
+    client.readContract({ address: raise, abi: raiseAbi, functionName: "projectToken" }),
+    client.readContract({ address: raise, abi: raiseAbi, functionName: "hardCap" }),
+    client.readContract({ address: raise, abi: raiseAbi, functionName: "totalRaised" }),
+    client.readContract({ address: raise, abi: raiseAbi, functionName: "deadline" }),
+    client.readContract({ address: raise, abi: raiseAbi, functionName: "state" }),
+    client.readContract({ address: raise, abi: raiseAbi, functionName: "founder" })
+  ]);
+  assert.equal(projectToken.toLowerCase(), token.toLowerCase());
+  assert.equal(hardCap, 800n * 10n ** 18n);
+  assert.equal(totalRaised, 0n);
+  assert.equal(state, 0);
+  assert.ok(founder && founder !== "0x0000000000000000000000000000000000000000");
+  assert.ok(deadline > BigInt(Math.floor(Date.now() / 1000)));
+});
+

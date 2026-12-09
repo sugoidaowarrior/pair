@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
     "google",
     request,
     request.nextUrl.searchParams.get("next"),
-    request.nextUrl.searchParams.get("role")
+    request.nextUrl.searchParams.get("role"),
+    request.nextUrl.searchParams.get("name")
   );
 }
