@@ -37,10 +37,23 @@ The contract suite covers the launchpad lifecycle:
 2. The dashboard hero art at 800 px and 1440 px: the image now occupies the right band and the action dock does not intersect it.
 3. The X action buttons compute to terracotta, never white.
 
+## Onchain smoke test
+
+The browser wallet `0x6B65883Abb27f3f621449Cc0Cd302A864C443a00` created a live test raise through the app form on Base Sepolia.
+
+1. Build: PAIR Gas Check / PGC.
+2. Raise: `0x8B0aD0D35e5a722e4b5a5305c22711Ec3b96f490`.
+3. Project token: `0x30C61CC0f82f94a8e9847469c926cb2f9292D406`.
+4. Create transaction: `0x0d3bb3234f50c9d72cd216fe01748639b9d5eec2fb379f910cac3b3ad72c045c`, status true, gas used 916,032.
+5. Commit: 0.00001 ETH through the live raise page. Transaction `0x1a821d33259a465cedd4b745c6becde3297ec3c66e4358a985c2a0e8c5cd6e4b`, status true, gas used 98,969.
+6. Readback: totalRaised 0.00001 ETH, contribution 0.00001 ETH, state Active, founder is the browser wallet, project token map is correct, fixed supply is 1,000,000.
+7. The live NearHr raise was not touched. The test raise is not listed on `/builds`; NearHr remains the only surfaced project.
+8. Wallet balance after the two transactions: 0.00016283 ETH. The test draft was cleared from the browser.
+
 ## Gaps
 
-1. No onchain token creation or commit was sent. The test wallet has no spendable gas and the live project must not be replaced.
-2. The production Google OAuth callback is not registered on the Google client. Local sign in works; production room entry needs that external registration.
+1. The production Google OAuth callback is not registered on the Google client. Local sign in works; production room entry needs that external registration.
+2. A full raise finalize, claim, and milestone vote was not run against the live test raise because its deadline is in the future. Those paths are covered by the 16 contract tests.
 
 ## Scope comparison
 
