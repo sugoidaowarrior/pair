@@ -53,6 +53,9 @@ export default function DocsPage() {
             <a className="docs-text-link" href="/research/PAIR_Research_Monograph.pdf">
               Read the monograph <span aria-hidden="true">↗</span>
             </a>
+            <a className="docs-text-link" href="https://github.com/sugoidaowarrior/pair" target="_blank" rel="noreferrer">
+              Source on GitHub <span aria-hidden="true">↗</span>
+            </a>
           </div>
           <div className="docs-meta">
             <span>Base Sepolia</span>
