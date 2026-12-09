@@ -12,6 +12,38 @@ Testnet first. Base Sepolia. No KYC on testnet. The mainnet path is documented b
 
 The web interface, Google sign in, the three sign in roles, the protected investor room, the founder dashboard, the founder intake, and the Foundry contract layer are in this repo. The live NearHr raise is active on Base Sepolia, the factory has a real test raise with a test commit, and the documentation page is at `/docs`. Testnet assets only. No real funds move.
 
+## Screens
+
+All screens are from the live Base Sepolia deployment. Test assets only. Live site: https://pair-gilt.vercel.app
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/landing.png" alt="PAIR landing page" /><br /><sub>The landing.</sub></td>
+    <td width="50%"><img src="docs/images/builds.png" alt="PAIR builds page" /><br /><sub>Builds and the live NearHr project.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/nearhr-project.png" alt="NearHr project page" /><br /><sub>The NearHr project.</sub></td>
+    <td><img src="docs/images/nearhr-proof.png" alt="Investor proof dossier" /><br /><sub>The investor proof dossier.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/founder-dashboard.png" alt="Founder dashboard" /><br /><sub>The founder dashboard.</sub></td>
+    <td><img src="docs/images/investor-desk.png" alt="Investor desk" /><br /><sub>The investor desk.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/nearhr-room.png" alt="NearHr investor room" /><br /><sub>The investor room.</sub></td>
+    <td><img src="docs/images/nearhr-raise.png" alt="NearHr live raise" /><br /><sub>The live raise.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/token-studio.png" alt="Token studio" /><br /><sub>The token studio.</sub></td>
+    <td><img src="docs/images/proof-research.png" alt="Proof research desk" /><br /><sub>The proof research desk.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/documentation.png" alt="PAIR documentation page" /><br /><sub>The documentation page.</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+
 ## What is in this repo
 
 1. `app/` is the Next.js app: landing, builds, the NearHr project, sign in, the role selection, the investor room, the founder dashboard, the founder intake, the documentation page, and the legal page.
