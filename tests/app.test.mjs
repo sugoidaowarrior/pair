@@ -220,6 +220,32 @@ test("OAuth start carries the chosen display name", { timeout: 60_000 }, async (
   assert.equal(decodeURIComponent(dashedMatch[1]), "Ada Okafor");
 });
 
+test("the investor dossier explains every gate and source", { timeout: 90_000 }, async () => {
+  const response = await get("/api/agents/report");
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.ok, true);
+  const report = payload.report;
+  assert.equal(report.project, "NearHr");
+  assert.equal(report.checks.length, 10);
+  assert.equal(report.sourceLedger.length, 7);
+  assert.ok(report.verdict.length > 0);
+  assert.ok(report.verdictDetail.length > 0);
+  assert.ok(report.investorRead.length > 0);
+  assert.ok(Array.isArray(report.nextActions));
+  for (const check of report.checks) {
+    assert.ok(check.source);
+    assert.ok(check.threshold);
+    assert.ok(check.why);
+    assert.ok(check.detail);
+    assert.ok(check.weight);
+    assert.ok(check.action);
+  }
+  assert.match(report.checks.find((check) => check.id === "x-project").result, /recent/);
+  assert.equal(report.checks.find((check) => check.id === "build").tone, "pass");
+  assert.ok(report.sourceLedger.find((source) => source.label === "Ethos").url.includes("app.ethos.network"));
+});
+
 test("the deployed launchpad reads back as NearHr with a live raise", { timeout: 60_000 }, async () => {
   const factory = process.env.NEXT_PUBLIC_PAIR_FACTORY;
   if (!factory) {

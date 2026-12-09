@@ -40,8 +40,8 @@ contract PairTest is Test {
         deadline = block.timestamp + 7 days;
         vm.prank(founder);
         (address raiseAddress, address tokenAddress) = factory.createRaise(
-            "Helio",
-            "HELIO",
+            "NearHr",
+            "NHR",
             1 ether,
             2 ether,
             deadline,

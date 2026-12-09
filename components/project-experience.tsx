@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Toast, useToast } from "./toast";
+import { InvestorProofDossier } from "@/components/investor-proof-dossier";
 import { useAgentLive } from "@/lib/use-agent-live";
 import { LIVE_PROJECT } from "@/lib/live-project";
 
@@ -286,7 +287,7 @@ export function ProjectExperience({
               <p>
                 Live reading from the proof agent.{" "}
                 {proof?.blocked
-                  ? "The founder cannot raise until the flagged gate clears."
+                  ? "The raise is live. The agent has one open hard gate, so the founder is marked as watch, not verified."
                   : "The report is a hint, not a verdict."}
               </p>
             </section>
@@ -335,10 +336,11 @@ export function ProjectExperience({
                 {!x
                   ? "Bind the founder X to run the gates."
                   : proof?.blocked
-                    ? "A hard gate is open."
+                    ? "A hard gate is open. The raise remains live and the dossier below shows the exact gate."
                     : "No hard gate is open."}
               </p>
             </div>
+            <InvestorProofDossier snapshot={agents} />
             <p className="fine">
               Agents recommend. A human panel decides. Appeals are open.{" "}
               <Link href={x ? `/agents?x=${encodeURIComponent(x.handle)}` : "/agents"} className="link-btn">

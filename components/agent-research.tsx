@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties, type FormEvent } from "react";
+import { InvestorProofDossier } from "@/components/investor-proof-dossier";
 import { useAgentLive } from "@/lib/use-agent-live";
 import type { AgentCheck, AgentSnapshot } from "@/lib/agents/types";
 import { LIVE_PROJECT } from "@/lib/live-project";
@@ -335,6 +336,8 @@ export function AgentResearch({ initialHandle = "" }: { initialHandle?: string }
           known failure, not a guess.
         </p>
       </section>
+
+      <InvestorProofDossier snapshot={snapshot} />
 
       <section className="research-section" aria-labelledby="research-signal">
         <div className="research-section-head">
