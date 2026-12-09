@@ -4,15 +4,17 @@ Fund the build. Price it in equity.
 
 PAIR is a stock paired fundraising platform on Base. Founders raise against a working product. Every project token is paired with a tokenized stock, capital releases in milestone tranches, and every investor gets a room with the founder.
 
+Docs: https://pair-gilt.vercel.app/docs
+
 ## Status
 
 Testnet first. Base Sepolia. No KYC on testnet. The mainnet path is documented but not live.
 
-The web interface, Google sign in, the three sign in roles, the protected investor room, the founder dashboard, the founder intake, and the Foundry contract layer are in this repo. The testnet deployment is waiting on Base Sepolia gas. The demo data is labelled and no real funds move.
+The web interface, Google sign in, the three sign in roles, the protected investor room, the founder dashboard, the founder intake, and the Foundry contract layer are in this repo. The live NearHr raise is active on Base Sepolia, the factory has a real test raise with a test commit, and the documentation page is at `/docs`. Testnet assets only. No real funds move.
 
 ## What is in this repo
 
-1. `app/` is the Next.js app: landing, builds, the NearHr project, sign in, the role selection, the investor room, the founder dashboard, the founder intake, and the legal page.
+1. `app/` is the Next.js app: landing, builds, the NearHr project, sign in, the role selection, the investor room, the founder dashboard, the founder intake, the documentation page, and the legal page.
 2. `components/` and `lib/` hold the interface, the signed session, the role model, and the Google OAuth route.
 3. `design/` holds the light UI prototype and the screens.
 4. `research/` and `PAIR_Research_Monograph.pdf` hold the research monograph.
@@ -84,8 +86,8 @@ Clearing site data removes the key. Export the private key before you clear the 
 
 ## Deploy to Vercel
 
-1. Push this private repo to GitHub.
-2. Import it in Vercel and give the Vercel GitHub app access to the private repo.
+1. Push this repo to GitHub.
+2. Import it in Vercel and give the Vercel GitHub app access to this repo.
 3. Add `AUTH_SECRET`, `APP_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `NEXT_PUBLIC_PAIR_FACTORY` in the Vercel project settings.
 4. Set `APP_URL` to the Vercel URL and `NEXT_PUBLIC_PAIR_FACTORY` to the deployed factory.
 5. Deploy. Then add the Vercel callback URL to Google.
@@ -106,7 +108,7 @@ The build has no database and no native dependencies.
 2. Google OAuth with state and PKCE, a signed session with the founder, investor, and both roles, and protected routes.
 3. The investor room with a working composer and local demo posts.
 4. The founder dashboard with a demo raise, tranche timeline, cap table, and questions.
-5. The commit modal with a simulated testnet commitment.
+5. The commit flow against a live Base Sepolia raise.
 6. The browser wallet with receive, send, QR, balance, and private key export.
 7. The founder intake form, which creates a live testnet raise when the factory is configured. Without a factory it saves a demo draft.
 8. The live raise page with commitments, finalization, token claims, milestone votes, founder withdrawals, and the pool links.
@@ -114,6 +116,7 @@ The build has no database and no native dependencies.
 10. The token studio at `/token/new` and the token page at `/token/[address]`.
 11. The proof and signal agents, the live agent console, and the scheduled heartbeat.
 12. The founder X ownership check with a posted code and a signed binding cookie.
+13. The public documentation page at `/docs`.
 
 The testnet contracts are tested with 16 Foundry tests. The deployment needs Base Sepolia ETH. The testnet token and stock have no value. No real funds move.
 

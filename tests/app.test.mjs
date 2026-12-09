@@ -96,6 +96,15 @@ test("public routes and NearHr positioning", { timeout: 60_000 }, async () => {
 
   const legal = await get("/legal");
   assert.equal(legal.status, 200);
+
+  const docs = await get("/docs");
+  assert.equal(docs.status, 200);
+  const docsText = visible(await body(docs));
+  assert.match(docsText, /The whole loop/);
+  assert.match(docsText, /Programmable Stock Markets/);
+  assert.match(docsText, /Base Sepolia/);
+  assert.match(docsText, /Research by Obadaini Philip/);
+  assert.doesNotMatch(docsText, /Helio/);
 });
 
 test("protected routes require a session and open with one", { timeout: 60_000 }, async () => {

@@ -6,6 +6,7 @@ import "./theme.css";
 import "./dashboard.css";
 import "./token.css";
 import "./agents.css";
+import "./docs.css";
 import { getSession } from "@/lib/auth";
 import { HeaderGate } from "@/components/header-gate";
 import { SiteHeader } from "@/components/site-header";

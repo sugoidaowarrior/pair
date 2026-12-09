@@ -13,7 +13,7 @@ Current result: 7 app tests pass, 16 contract tests pass, and the production bui
 
 The app suite covers:
 
-1. Public routes: home, builds, the NearHr project page, proof research, sign in, and legal.
+1. Public routes: home, builds, the NearHr project page, proof research, documentation, sign in, and legal.
 2. NearHr only: the builds page, project page, dashboard, investor desk, room, and token studio contain NearHr and do not contain Helio.
 3. Protected routes: dashboard, investor desk, room, token studio, wallet, and the raise page redirect without a session and open with one.
 4. The chosen display name: the sign in page has the name field; the Google start route stores it in the OAuth state cookie and cleans dashes.
@@ -36,6 +36,8 @@ The contract suite covers the launchpad lifecycle:
 1. A two person video room with synthetic media: camera tiles, shared screen stage, camera rail, and controls all rendered without collision.
 2. The dashboard hero art at 800 px and 1440 px: the image now occupies the right band and the action dock does not intersect it.
 3. The X action buttons compute to terracotta, never white.
+4. The documentation page at 1440 and 800: the hero, contents rail, tables, contracts, and track fit render without horizontal overflow.
+5. The account avatar is clipped to a circle inside the account pill and the name remains readable at 800.
 
 ## Onchain smoke test
 

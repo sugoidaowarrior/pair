@@ -8,7 +8,7 @@
     "start": "next start",
     "dev:session": "node --env-file=.env.local scripts/dev-session.mjs",
     "test:app": "node --env-file=.env.local --test tests/app.test.mjs",
-    "test:contracts": "cd contracts && FOUNDRY_DIR=\"$HOME/.foundry-local\" \"$HOME/.foundry-local/bin/forge\" test"
+    "test:contracts": "cd contracts && if command -v forge >/dev/null 2>&1; then forge test; else \"$HOME/.foundry-local/bin/forge\" test; fi"
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.1.0",
