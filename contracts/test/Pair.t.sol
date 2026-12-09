@@ -340,4 +340,52 @@ contract PairTest is Test {
             3000
         );
     }
+
+    function testZeroCommitReverts() public {
+        vm.prank(alice);
+        vm.expectRevert("amount zero");
+        raise.commit{value: 0}();
+    }
+
+    function testClaimTwiceReverts() public {
+        _fund();
+        _finalize();
+        vm.startPrank(alice);
+        raise.claimTokens();
+        vm.expectRevert("claimed");
+        raise.claimTokens();
+        vm.stopPrank();
+    }
+
+    function testSlippageReverts() public {
+        _fund();
+        _finalize();
+        PairPool pairPool = PairPool(raise.pool());
+        vm.prank(alice);
+        raise.claimTokens();
+        uint256 amountIn = 1000 ether;
+        vm.prank(alice);
+        token.approve(address(pairPool), amountIn);
+        uint256 quoted = pairPool.getAmountOut(address(token), amountIn);
+        vm.prank(alice);
+        vm.expectRevert("slippage");
+        pairPool.swapExactIn(address(token), amountIn, quoted + 1, alice);
+    }
+
+    function testFounderWithdrawBeforeSuccessReverts() public {
+        _fund();
+        vm.prank(founder);
+        vm.expectRevert("nothing");
+        raise.withdrawFounder();
+    }
+
+    function testVoteOpenTwiceReverts() public {
+        _fund();
+        _finalize();
+        vm.prank(founder);
+        raise.openMilestoneVote();
+        vm.prank(founder);
+        vm.expectRevert("vote open");
+        raise.openMilestoneVote();
+    }
 }

@@ -14,6 +14,7 @@ import {
 import { baseSepolia } from "viem/chains";
 import type { SessionUser } from "@/lib/auth";
 import { PAIR_FACTORY, explorerTx, factoryAbi, isPairConfigured } from "@/lib/contracts";
+import { assertPairChain } from "@/lib/chain-guard";
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
 
 type RaiseDraft = {
@@ -160,6 +161,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
     setBusy(true);
     setError(null);
     try {
+      await assertPairChain(publicClient);
       const stored = ensureWallet(user.sub);
       const account = getWalletAccount(stored);
       const wallet = createWalletClient({

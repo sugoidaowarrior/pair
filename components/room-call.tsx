@@ -28,11 +28,20 @@ type MediaResult = {
 type PeerCtor = new (options?: { debug?: number; config?: RTCConfiguration }) => PeerInstance;
 type CallKind = "camera" | "screen";
 
+const ICE_STUN: RTCIceServer[] = [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:global.stun.twilio.com:3478" }
+];
+
+const turnUrl = process.env.NEXT_PUBLIC_TURN_URL?.trim();
+const turnUsername = process.env.NEXT_PUBLIC_TURN_USERNAME?.trim();
+const turnCredential = process.env.NEXT_PUBLIC_TURN_CREDENTIAL?.trim();
+const ICE_SERVERS: RTCIceServer[] = turnUrl && turnUsername && turnCredential
+  ? [...ICE_STUN, { urls: turnUrl.split(",").map((url) => url.trim()).filter(Boolean), username: turnUsername, credential: turnCredential }]
+  : ICE_STUN;
+
 const ICE: RTCConfiguration = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:global.stun.twilio.com:3478" }
-  ]
+  iceServers: ICE_SERVERS
 };
 
 function initial(name: string) {

@@ -21,6 +21,7 @@ import {
   isPairConfigured
 } from "@/lib/contracts";
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
+import { assertPairChain } from "@/lib/chain-guard";
 import { XVerify } from "./x-verify";
 
 type Draft = {
@@ -221,6 +222,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
     setBusy(true);
     setError(null);
     try {
+      await assertPairChain(publicClient);
       const stored = ensureWallet(user.sub);
       const account = getWalletAccount(stored);
       const wallet = createWalletClient({

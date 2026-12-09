@@ -188,7 +188,7 @@ export default function DocsPage() {
                     the live build, the evidence page, and the founder wallet.
                   </p>
                   <p>
-                    Verified needs 90 or more. Conditional needs 60 or more and a complete source set. Every hard gate is
+                    Verified needs 85 or more. Conditional needs 60 or more and a complete source set. Every hard gate is
                     shown with its source, threshold, reason, and weight.
                   </p>
                 </div>
@@ -236,7 +236,7 @@ export default function DocsPage() {
                 ))}
               </div>
               <p className="docs-note">
-                The contracts have 16 Foundry tests. They are not audited. The testnet assets have no real value.
+                The contracts have 21 Foundry tests. They are not audited. The testnet assets have no real value.
               </p>
             </section>
 
@@ -291,7 +291,7 @@ export default function DocsPage() {
               </div>
               <p className="docs-note">
                 The app suite needs the production build running. The contract suite uses Foundry. The current record is
-                7 app tests and 16 contract tests. The onchain smoke test, transaction hashes, gas used, and the live
+                8 app tests and 21 contract tests. The onchain smoke test, transaction hashes, gas used, and the live
                 readback are in `docs/verification.md` on GitHub.
               </p>
             </section>

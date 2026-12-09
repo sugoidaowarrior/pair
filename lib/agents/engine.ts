@@ -9,6 +9,7 @@ import {
 } from "viem";
 import { baseSepolia } from "viem/chains";
 import { poolAbi, raiseAbi, raiseStateLabel, tokenAbi } from "@/lib/contracts";
+import { assertPairChain } from "@/lib/chain-guard";
 import { readEthos } from "./ethos";
 import { readTrends } from "./trends";
 import { normalizeHandle, readX } from "./x";
@@ -121,6 +122,7 @@ async function checkSite(url: string): Promise<AgentSite> {
 async function readRaise(): Promise<AgentRaise> {
   if (!isAddress(RAISE_ADDRESS)) throw new Error("The live raise address is not configured.");
   const read = publicClient();
+  await assertPairChain(read);
   const [
     founder,
     totalRaised,
@@ -238,7 +240,9 @@ function buildScoreProof(
   const audienceBlocked = followers !== null && followers < 300;
   const projectBlocked = projectPosts !== null && projectSampleFull && projectPosts < 10;
   const fraudBlocked = negative !== null && negative > 10;
-  const blocked = ageBlocked || audienceBlocked || projectBlocked || fraudBlocked;
+  const buildBlocked = !site.ok;
+  const evidenceBlocked = !evidence.ok;
+  const blocked = ageBlocked || audienceBlocked || projectBlocked || fraudBlocked || buildBlocked || evidenceBlocked;
   const gatesKnown =
     Boolean(x) &&
     ageDays !== null &&
@@ -340,13 +344,17 @@ function buildScoreProof(
       id: "build",
       label: "Live build",
       result: site.ok ? `HTTP ${site.status ?? 200} / ${site.latency ?? 0}ms` : "Unreachable",
-      tone: site.ok ? "pass" : "pending"
+      tone: claimTone(site.ok, buildBlocked),
+      hardGate: true,
+      blocked: buildBlocked
     },
     {
       id: "evidence",
       label: "Evidence page",
       result: evidence.ok ? "Reachable" : "Not found",
-      tone: evidence.ok ? "pass" : "pending"
+      tone: claimTone(evidence.ok, evidenceBlocked),
+      hardGate: true,
+      blocked: evidenceBlocked
     },
     {
       id: "wallet",

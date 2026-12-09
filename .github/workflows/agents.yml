@@ -1,8 +1,6 @@
 name: PAIR agent heartbeat
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -15,5 +13,10 @@ jobs:
     steps:
       - name: Run a live agent scan
         run: |
+          if [ -z "${{ secrets.AGENT_TICK_SECRET }}" ]; then
+            echo "AGENT_TICK_SECRET is not configured. Use the Vercel cron instead."
+            exit 1
+          fi
           curl --fail --silent --show-error --retry 3 --retry-delay 4 \
+            -H "Authorization: Bearer ${{ secrets.AGENT_TICK_SECRET }}" \
             "https://pair-gilt.vercel.app/api/agents/tick?source=github"

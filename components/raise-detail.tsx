@@ -23,6 +23,7 @@ import {
   tokenAbi
 } from "@/lib/contracts";
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
+import { assertPairChain } from "@/lib/chain-guard";
 
 type RaiseData = {
   founder: Address;
@@ -222,6 +223,7 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
     setError(null);
     setTx(null);
     try {
+      await assertPairChain(publicClient);
       const stored = ensureWallet(user.sub);
       const account = getWalletAccount(stored);
       const wallet = createWalletClient({

@@ -4,7 +4,8 @@ import { SignJWT, jwtVerify } from "jose";
 import { X_BINDING_COOKIE, readXBinding } from "./x-binding";
 
 export const SESSION_COOKIE = "pair_session";
-export const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
+export const SESSION_MAX_AGE = 60 * 60 * 12;
+export const SESSION_VERSION = process.env.PAIR_SESSION_VERSION?.trim() || "1";
 
 export type WorkspaceRole = "founder" | "investor" | "both";
 
@@ -77,53 +78,74 @@ export async function createSessionToken(user: SessionUser): Promise<string> {
     provider: user.provider,
     role: user.role,
     xHandle: user.xHandle ?? null,
-    xVerifiedAt: user.xVerifiedAt ?? null
+    xVerifiedAt: user.xVerifiedAt ?? null,
+    sv: SESSION_VERSION
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.sub)
     .setIssuer("pair")
     .setAudience("pair-web")
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime("12h")
     .sign(new TextEncoder().encode(secret));
 }
 
+async function verifySessionToken(token: string) {
+  const authSecret = process.env.AUTH_SECRET;
+  if (!authSecret) return null;
+  const secrets = [authSecret];
+  const devAllowed =
+    process.env.PAIR_ALLOW_DEV_SESSION === "1" &&
+    process.env.VERCEL !== "1" &&
+    process.env.NODE_ENV !== "production";
+  if (devAllowed && process.env.PAIR_DEV_SESSION_SECRET) {
+    secrets.push(process.env.PAIR_DEV_SESSION_SECRET);
+  }
+  for (const secret of secrets) {
+    try {
+      const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
+        issuer: "pair",
+        audience: "pair-web"
+      });
+      if (secret !== authSecret && payload.dev !== true) continue;
+      return payload;
+    } catch {
+      // Try the next key. A production build never includes the dev key.
+    }
+  }
+  return null;
+}
+
 export async function getSession(): Promise<SessionUser | null> {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) return null;
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  try {
-    const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
-      issuer: "pair",
-      audience: "pair-web"
-    });
-    if (typeof payload.sub !== "string") return null;
-    if (payload.provider !== "google") return null;
-    const rawHandle = typeof payload.xHandle === "string" ? payload.xHandle.replace(/^@+/, "") : "";
-    let xHandle = /^[A-Za-z0-9_]{1,15}$/.test(rawHandle) ? rawHandle : null;
-    let xVerifiedAt = typeof payload.xVerifiedAt === "number" ? payload.xVerifiedAt : null;
-    if (!xHandle) {
-      const binding = await readXBinding(store.get(X_BINDING_COOKIE)?.value);
-      if (binding && binding.sub === payload.sub) {
-        xHandle = binding.handle;
-        xVerifiedAt = binding.verifiedAt;
-      }
+  const payload = await verifySessionToken(token);
+  if (!payload || typeof payload.sub !== "string") return null;
+  const versionMatches =
+    payload.sv === SESSION_VERSION ||
+    (SESSION_VERSION === "1" && payload.sv === undefined);
+  if (payload.provider !== "google" || !versionMatches) return null;
+  const rawHandle = typeof payload.xHandle === "string" ? payload.xHandle.replace(/^@+/, "") : "";
+  let xHandle = /^[A-Za-z0-9_]{1,15}$/.test(rawHandle) ? rawHandle : null;
+  let xVerifiedAt = typeof payload.xVerifiedAt === "number" ? payload.xVerifiedAt : null;
+  if (!xHandle) {
+    const binding = await readXBinding(store.get(X_BINDING_COOKIE)?.value);
+    if (binding && binding.sub === payload.sub) {
+      xHandle = binding.handle;
+      xVerifiedAt = binding.verifiedAt;
     }
-    return {
-      sub: payload.sub,
-      name: typeof payload.name === "string" ? payload.name : "PAIR member",
-      email: typeof payload.email === "string" ? payload.email : null,
-      picture: typeof payload.picture === "string" ? payload.picture : null,
-      provider: "google",
-      role: safeRole(typeof payload.role === "string" ? payload.role : null),
-      xHandle,
-      xVerifiedAt
-    };
-  } catch {
-    return null;
   }
+  return {
+    sub: payload.sub,
+    name: typeof payload.name === "string" ? payload.name : "PAIR member",
+    email: typeof payload.email === "string" ? payload.email : null,
+    picture: typeof payload.picture === "string" ? payload.picture : null,
+    provider: "google",
+    role: safeRole(typeof payload.role === "string" ? payload.role : null),
+    xHandle,
+    xVerifiedAt
+  };
 }
 
 export async function requireSession(nextPath: string): Promise<SessionUser> {

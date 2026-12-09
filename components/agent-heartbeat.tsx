@@ -2,8 +2,9 @@
 
 import { useEffect } from "react";
 
-export function AgentHeartbeat() {
+export function AgentHeartbeat({ active }: { active: boolean }) {
   useEffect(() => {
+    if (!active) return;
     let timer = 0;
     let kickoff = 0;
     let stopped = false;
@@ -16,7 +17,7 @@ export function AgentHeartbeat() {
     };
 
     kickoff = window.setTimeout(run, 12_000);
-    timer = window.setInterval(run, 60_000);
+    timer = window.setInterval(run, 5 * 60_000);
     const onVisibility = () => {
       if (document.visibilityState === "visible") run();
     };
@@ -28,7 +29,7 @@ export function AgentHeartbeat() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [active]);
 
   return null;
 }

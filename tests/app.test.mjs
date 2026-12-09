@@ -20,7 +20,8 @@ async function makeSession(role = "both", name = "Test Member") {
     provider: "google",
     role,
     xHandle: null,
-    xVerifiedAt: null
+    xVerifiedAt: null,
+    sv: process.env.PAIR_SESSION_VERSION?.trim() || "1"
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject("google:smoke-test")
@@ -58,6 +59,7 @@ function visible(html) {
 test("public routes and NearHr positioning", { timeout: 60_000 }, async () => {
   const home = await get("/");
   assert.equal(home.status, 200);
+  assert.match(home.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
 
   const builds = await get("/builds");
   assert.equal(builds.status, 200);
@@ -253,6 +255,20 @@ test("the investor dossier explains every gate and source", { timeout: 90_000 },
   assert.match(report.checks.find((check) => check.id === "x-project").result, /recent/);
   assert.equal(report.checks.find((check) => check.id === "build").tone, "pass");
   assert.ok(report.sourceLedger.find((source) => source.label === "Ethos").url.includes("app.ethos.network"));
+});
+
+test("the agent refresh is not a public endpoint", { timeout: 90_000 }, async () => {
+  const anonymous = await fetch(`${BASE}/api/agents/tick`, { method: "POST" });
+  assert.equal(anonymous.status, 401);
+  const token = await makeSession("both", "Agent Tester");
+  const signed = await fetch(`${BASE}/api/agents/tick`, {
+    method: "POST",
+    headers: { cookie: cookieHeader(token) }
+  });
+  assert.equal(signed.status, 200);
+  const payload = await signed.json();
+  assert.equal(payload.ok, true);
+  assert.equal(typeof payload.proof, "number");
 });
 
 test("the deployed launchpad reads back as NearHr with a live raise", { timeout: 60_000 }, async () => {

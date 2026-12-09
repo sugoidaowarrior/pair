@@ -14,6 +14,7 @@ import { baseSepolia } from "viem/chains";
 import type { PrivateKeyAccount } from "viem/accounts";
 import type { SessionUser } from "@/lib/auth";
 import { ensureWallet, getWalletAccount, type StoredWallet } from "@/lib/wallet";
+import { assertPairChain } from "@/lib/chain-guard";
 
 type SendState = "idle" | "sending" | "sent" | "confirmed" | "error";
 type BalanceState = "idle" | "loading" | "error";
@@ -107,6 +108,7 @@ export function WalletPanel({ user }: { user: SessionUser }) {
 
     setSendState("sending");
     try {
+      await assertPairChain(publicClient);
       const walletClient = createWalletClient({
         account,
         chain: baseSepolia,

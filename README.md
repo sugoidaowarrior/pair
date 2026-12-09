@@ -20,7 +20,7 @@ The web interface, Google sign in, the three sign in roles, the protected invest
 4. `research/` and `PAIR_Research_Monograph.pdf` hold the research monograph.
 5. `spikes/nvdac/` proves the NVDAc secondary transfer policy.
 6. `docs/testnet_scope.md` is the testnet scope.
-7. `contracts/` is the Foundry project: the factory, the project token, the raise, the pool, the test stock, and 16 tests.
+7. `contracts/` is the Foundry project: the factory, the project token, the raise, the pool, the test stock, and 21 tests.
 
 ## Stack
 
@@ -54,7 +54,7 @@ The sign in button reads the two provider values from the environment. Without t
 2. Add `http://localhost:3000/api/auth/google/callback` and `https://yourproject.vercel.app/api/auth/google/callback` as authorized redirect URIs.
 3. Copy the client ID and client secret into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
-The callback URL must match the URL in `APP_URL` exactly. The app derives the OAuth callback from `APP_URL`.
+The callback URL must match the URL in `APP_URL` exactly. The app derives the OAuth callback from `APP_URL`. The production callback is `https://pair-gilt.vercel.app/api/auth/google/callback`.
 
 ## Roles
 
@@ -66,15 +66,26 @@ The sign in page asks for one of three roles: founder, investor, or both. The ro
 
 ## Sessions
 
-The app signs a `pair_session` cookie with `AUTH_SECRET`. The cookie is HTTP only, lasts 7 days, and is `secure` on Vercel. Signing out clears it. The room, dashboard, and founder intake read the session on the server. There is no user database and no KYC on testnet.
+The app signs a `pair_session` cookie with `AUTH_SECRET`. The cookie is HTTP only, lasts 12 hours, and is `secure` on Vercel. Signing out clears it. `PAIR_SESSION_VERSION` invalidates every existing session when rotated. Sessions issued before the version claim are accepted only while the version stays at `1`. The room, dashboard, and founder intake read the session on the server. There is no user database and no KYC on testnet.
 
-For a local test without provider credentials, run:
+For a local test without provider credentials, set `PAIR_ALLOW_DEV_SESSION=1` and a local only `PAIR_DEV_SESSION_SECRET` in `.env.local`, then run:
 
 ```bash
 npm run dev:session
 ```
 
-That prints a development session token. The protected routes can be tested with that token. The token is not for production.
+That prints a development session token signed with the separate development secret. It is rejected when `VERCEL=1`, and the secret is never accepted in a Vercel deployment.
+
+## Security controls
+
+1. Every write path checks the connected RPC chain id and refuses anything except Base Sepolia.
+2. The agent refresh endpoint requires a signed in session or the cron secret. The state and report reads have per IP rate limits.
+3. The session lasts 12 hours. Rotating `PAIR_SESSION_VERSION` invalidates issued sessions, and the development token signer uses a separate local only secret.
+4. The app sends a Content Security Policy, frame denial, a permissions policy for camera and microphone, and nosniff headers.
+5. Room calls accept a TURN relay through `NEXT_PUBLIC_TURN_URL`, `NEXT_PUBLIC_TURN_USERNAME`, and `NEXT_PUBLIC_TURN_CREDENTIAL` so calls survive strict NATs.
+6. The agent heartbeat runs on a Vercel Cron daily schedule with `CRON_SECRET`; the GitHub workflow is manual and uses `AGENT_TICK_SECRET`.
+
+The browser wallet remains a testnet development wallet. Its key is in the browser, and the service does not custody it. A production wallet needs an injected wallet or a smart account with a passkey. The token and stock have no value.
 
 ## Wallet
 
@@ -104,7 +115,7 @@ The build has no database and no native dependencies.
 
 ## What works now
 
-1. The landing, the builds empty state, the NearHr project, and the legal page.
+1. The landing, the builds page, the NearHr project, and the legal page.
 2. Google OAuth with state and PKCE, a signed session with the founder, investor, and both roles, and protected routes.
 3. The investor room with a working composer and local demo posts.
 4. The founder dashboard with a demo raise, tranche timeline, cap table, and questions.
@@ -118,7 +129,7 @@ The build has no database and no native dependencies.
 12. The founder X ownership check with a posted code and a signed binding cookie.
 13. The public documentation page at `/docs`.
 
-The testnet contracts are tested with 16 Foundry tests. The deployment needs Base Sepolia ETH. The testnet token and stock have no value. No real funds move.
+The testnet contracts are tested with 21 Foundry tests. The deployment needs Base Sepolia ETH. The testnet token and stock have no value. No real funds move.
 
 ## Founder X verification
 

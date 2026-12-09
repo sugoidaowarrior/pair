@@ -78,7 +78,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <SiteHeader session={session} />
         </HeaderGate>
         <WalletBootstrap sub={session?.sub ?? null} />
-        <AgentHeartbeat />
+        <AgentHeartbeat active={Boolean(session)} />
         {children}
       </body>
     </html>

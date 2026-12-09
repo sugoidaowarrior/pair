@@ -9,7 +9,7 @@ npm run test:app
 npm run test:contracts
 ```
 
-Current result: 7 app tests pass, 16 contract tests pass, and the production build passes.
+Current result: 8 app tests pass, 21 contract tests pass, and the production build passes.
 
 The app suite covers:
 
@@ -20,7 +20,8 @@ The app suite covers:
 5. The live agents: project, handle, proof checks, signal checks, raise target, Ethos profile, and the server sent event stream.
 6. The investor dossier: every gate has a source, threshold, reason, detail, weight, and action; the Ethos source is a live link.
 7. The X binding API: anonymous and investor requests are rejected; a founder receives a challenge code.
-8. The deployed launchpad: factory mapping, token name, token symbol, fixed supply, project token, hard cap, committed total, state, founder, and deadline are read from Base Sepolia.
+8. The CSP header, frame denial, and the agent refresh gate.
+9. The deployed launchpad: factory mapping, token name, token symbol, fixed supply, project token, hard cap, committed total, state, founder, and deadline are read from Base Sepolia.
 
 The contract suite covers the launchpad lifecycle:
 
@@ -30,6 +31,11 @@ The contract suite covers the launchpad lifecycle:
 4. Founder, investor, quorum, and deadline guards.
 5. Vote retry after rejection.
 6. Creation with a past deadline.
+7. A zero value commit is rejected.
+8. A second claim is rejected.
+9. A swap below the quoted output is rejected.
+10. A founder cannot withdraw before success.
+11. A second vote cannot open while one is already open.
 
 ## Manual browser checks
 
@@ -54,8 +60,8 @@ The browser wallet `0x6B65883Abb27f3f621449Cc0Cd302A864C443a00` created a live t
 
 ## Gaps
 
-1. The production Google OAuth callback is not registered on the Google client. Local sign in works; production room entry needs that external registration.
-2. A full raise finalize, claim, and milestone vote was not run against the live test raise because its deadline is in the future. Those paths are covered by the 16 contract tests.
+1. The production Google OAuth callback is not registered on the Google client. The exact URI to add is `https://pair-gilt.vercel.app/api/auth/google/callback`. Local sign in works; production room entry needs that external registration.
+2. A full raise finalize, claim, and milestone vote was not run against the live test raise because its deadline is in the future. Those paths are covered by the 21 contract tests.
 
 ## Scope comparison
 
