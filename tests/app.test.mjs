@@ -12,7 +12,7 @@ if (!SECRET_BYTES) {
   throw new Error("AUTH_SECRET is required. Run with node --env-file=.env.local --test tests/app.test.mjs");
 }
 
-async function makeSession(role = "both", name = "Test Member") {
+async function makeSession(role = "both", name = "Test Member", sub = "google:smoke-test") {
   return new SignJWT({
     name,
     email: "test@pair.local",
@@ -24,7 +24,7 @@ async function makeSession(role = "both", name = "Test Member") {
     sv: process.env.PAIR_SESSION_VERSION?.trim() || "1"
   })
     .setProtectedHeader({ alg: "HS256" })
-    .setSubject("google:smoke-test")
+    .setSubject(sub)
     .setIssuer("pair")
     .setAudience("pair-web")
     .setIssuedAt()
@@ -61,6 +61,10 @@ test("public routes and NearHr positioning", { timeout: 60_000 }, async () => {
   assert.equal(home.status, 200);
   const homeHtml = await body(home);
   assert.match(homeHtml, /href="\/docs"/);
+  assert.match(homeHtml, /href="\/builds\/nearhr"/);
+  assert.doesNotMatch(homeHtml, /href="\/builds\/helio"/);
+  assert.match(homeHtml, /1<\/b><span>Live build/);
+  assert.match(homeHtml, /View the build/);
   assert.match(home.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
 
   const builds = await get("/builds");
@@ -271,6 +275,30 @@ test("the agent refresh is not a public endpoint", { timeout: 90_000 }, async ()
   const payload = await signed.json();
   assert.equal(payload.ok, true);
   assert.equal(typeof payload.proof, "number");
+});
+
+test("a room post is shared between two signed in users", { timeout: 90_000 }, async () => {
+  const room = "0xcF7B7ce0B2f4a71e11f3dE9856401BAa3fd71e47";
+  const alice = await makeSession("both", "Room Alice", "google:room-alice");
+  const bob = await makeSession("both", "Room Bob", "google:room-bob");
+  const text = `hello from the shared room ${Date.now()}`;
+  const written = await fetch(`${BASE}/api/rooms/${room}/posts`, {
+    method: "POST",
+    headers: { cookie: cookieHeader(alice), "content-type": "application/json" },
+    body: JSON.stringify({ text, evidence: "https://pair-gilt.vercel.app/research/PAIR_Research_Monograph.pdf" })
+  });
+  assert.equal(written.status, 201);
+  const created = await written.json();
+  assert.equal(created.ok, true);
+  assert.equal(created.post.text, text);
+  assert.equal(created.post.name, "Room Alice");
+  const read = await fetch(`${BASE}/api/rooms/${room}/posts`, {
+    headers: { cookie: cookieHeader(bob) }
+  });
+  assert.equal(read.status, 200);
+  const payload = await read.json();
+  assert.equal(payload.ok, true);
+  assert.ok(payload.posts.some((post) => post.text === text && post.name === "Room Alice"));
 });
 
 test("the deployed launchpad reads back as NearHr with a live raise", { timeout: 60_000 }, async () => {

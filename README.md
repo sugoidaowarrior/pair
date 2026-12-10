@@ -149,7 +149,7 @@ The build has no database and no native dependencies.
 
 1. The landing, the builds page, the NearHr project, and the legal page.
 2. Google OAuth with state and PKCE, a signed session with the founder, investor, and both roles, and protected routes.
-3. The investor room with a working composer and local demo posts.
+3. The investor room with a working shared composer, a live peer video call, and a room feed stored in Vercel Blob.
 4. The founder dashboard with a demo raise, tranche timeline, cap table, and questions.
 5. The commit flow against a live Base Sepolia raise.
 6. The browser wallet with receive, send, QR, balance, and private key export.
@@ -162,6 +162,10 @@ The build has no database and no native dependencies.
 13. The public documentation page at `/docs`.
 
 The testnet contracts are tested with 21 Foundry tests. The deployment needs Base Sepolia ETH. The testnet token and stock have no value. No real funds move.
+
+The contract review and the PDF comparison are in `docs/contract-audit.md` and `docs/feature-audit.md`.
+
+The room feed is shared through Vercel Blob. The route is `app/api/rooms/[token]/posts`. Local development and tests use an in memory fallback when `BLOB_READ_WRITE_TOKEN` is absent.
 
 ## Founder X verification
 

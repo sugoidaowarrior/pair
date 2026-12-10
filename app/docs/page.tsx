@@ -291,7 +291,7 @@ export default function DocsPage() {
               </div>
               <p className="docs-note">
                 The app suite needs the production build running. The contract suite uses Foundry. The current record is
-                8 app tests and 21 contract tests. The onchain smoke test, transaction hashes, gas used, and the live
+                9 app tests and 21 contract tests. The onchain smoke test, transaction hashes, gas used, and the live
                 readback are in `docs/verification.md` on GitHub.
               </p>
             </section>
@@ -302,7 +302,7 @@ export default function DocsPage() {
               <div className="docs-limits">
                 <p>No KYC is a testnet choice. It is not a mainnet compliance plan.</p>
                 <p>No real funds. The test stock and the project tokens have no value.</p>
-                <p>No audit. The contracts pass the test suite, but they have not been audited.</p>
+                <p>No external audit. The contracts pass all 21 tests and have an internal review in <a href="https://github.com/sugoidaowarrior/pair/blob/main/docs/contract-audit.md">docs/contract-audit.md</a>. They are not ready for mainnet money.</p>
                 <p>No securities offer. The project token is likely a security in most markets. A mainnet launch needs counsel, a legal wrapper, and a transfer policy.</p>
                 <p>No exchange claim. A stock and token pool is a secondary market in two assets. Mainnet needs a legal review.</p>
               </div>

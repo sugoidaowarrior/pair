@@ -300,6 +300,11 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:-.02em}
 .composer{border-top:1px solid var(--line);padding:14px 24px;background:var(--card)}
 .composer textarea{width:100%;min-height:46px;resize:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;padding:10px;outline:none}
 .composer .row{justify-content:space-between;margin-top:8px}
+.composer-evidence{width:100%;min-height:34px;margin-top:7px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper-2);color:var(--ink);font-family:var(--mono);font-size:9px}
+.composer-evidence::placeholder{color:var(--muted)}
+.composer-evidence:focus{border-color:var(--terra);outline:none}
+.post-evidence{display:inline-flex;margin-top:6px;color:var(--terra);font-family:var(--sans);font-size:9px;font-weight:500;text-decoration:none}
+.post-evidence:hover{text-decoration:underline;text-underline-offset:3px}
 .room-side{border-left:1px solid var(--line);padding:18px;overflow:auto;min-height:0}
 .side-card{border-bottom:1px solid var(--line);padding:0 0 16px;margin-bottom:16px}
 .side-card .big{font-family:var(--serif);font-size:30px;line-height:1.05;margin:4px 0}

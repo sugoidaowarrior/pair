@@ -9,7 +9,7 @@ npm run test:app
 npm run test:contracts
 ```
 
-Current result: 8 app tests pass, 21 contract tests pass, and the production build passes.
+Current result: 9 app tests pass, 21 contract tests pass, and the production build passes.
 
 The app suite covers:
 
@@ -21,7 +21,8 @@ The app suite covers:
 6. The investor dossier: every gate has a source, threshold, reason, detail, weight, and action; the Ethos source is a live link.
 7. The X binding API: anonymous and investor requests are rejected; a founder receives a challenge code.
 8. The CSP header, frame denial, and the agent refresh gate.
-9. The deployed launchpad: factory mapping, token name, token symbol, fixed supply, project token, hard cap, committed total, state, founder, and deadline are read from Base Sepolia.
+9. A room post written by one signed in user is readable by a second signed in user.
+10. The deployed launchpad: factory mapping, token name, token symbol, fixed supply, project token, hard cap, committed total, state, founder, and deadline are read from Base Sepolia.
 
 The contract suite covers the launchpad lifecycle:
 

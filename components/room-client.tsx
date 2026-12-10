@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SessionUser } from "@/lib/auth";
 import type { RoomProject } from "@/lib/room-types";
 import { displayName } from "@/lib/display";
@@ -17,6 +17,8 @@ type Post = {
   time: string;
   text: string;
   picture?: string | null;
+  evidence?: string | null;
+  createdAt?: string;
   system?: boolean;
 };
 
@@ -46,9 +48,13 @@ function seedPosts(project: RoomProject): Post[] {
 export function RoomClient({ user, project }: { user: SessionUser; project: RoomProject }) {
   const storageKey = `pair_room_posts_${user.sub}_${project.token.toLowerCase()}`;
   const [posts, setPosts] = useState<Post[]>(() => seedPosts(project));
+  const [sharedPosts, setSharedPosts] = useState<Post[]>([]);
   const [draft, setDraft] = useState("");
+  const [evidence, setEvidence] = useState("");
+  const [posting, setPosting] = useState(false);
   const [search, setSearch] = useState("");
   const [ready, setReady] = useState(false);
+  const evidenceRef = useRef<HTMLInputElement | null>(null);
   const { message, show } = useToast();
   const { snapshot: agents } = useAgentLive(user.xHandle || undefined);
   const agentHref = agents?.handle ? `/agents?x=${encodeURIComponent(agents.handle)}` : "/agents";
@@ -86,27 +92,65 @@ export function RoomClient({ user, project }: { user: SessionUser; project: Room
     }
   }, [posts, ready, storageKey]);
 
-  const roleLabel = user.role === "founder" ? "Founder" : user.role === "investor" ? "Investor" : "Both";
+  useEffect(() => {
+    let cancelled = false;
+    let timer = 0;
+    const load = async () => {
+      if (cancelled) return;
+      try {
+        const response = await fetch(`/api/rooms/${encodeURIComponent(project.token)}/posts`, {
+          cache: "no-store"
+        });
+        if (!response.ok) return;
+        const payload = (await response.json()) as { posts?: Post[] };
+        if (!cancelled && Array.isArray(payload.posts)) {
+          setSharedPosts(payload.posts.slice(-60).reverse());
+        }
+      } catch {
+        // The seeded and cached room stays readable while the feed reconnects.
+      }
+    };
+    void load();
+    timer = window.setInterval(load, 4_000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [project.token]);
 
-  function postUpdate() {
+  const sharedIds = new Set(sharedPosts.map((post) => post.id));
+  const visiblePosts = [...sharedPosts, ...posts.filter((post) => !sharedIds.has(post.id))];
+
+  async function postUpdate() {
     const text = draft.trim();
     if (!text) {
       show("Write an update first.");
       return;
     }
-    setPosts((current) => [
-      {
-        id: `local-${Date.now()}`,
-        name: displayName(user.name),
-        role: roleLabel,
-        time: "Now",
-        text,
-        picture: user.picture
-      },
-      ...current
-    ]);
-    setDraft("");
-    show("Update posted to the testnet room.");
+    if (posting) return;
+    setPosting(true);
+    try {
+      const response = await fetch(`/api/rooms/${encodeURIComponent(project.token)}/posts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, evidence: evidence.trim() || null })
+      });
+      const payload = (await response.json()) as { post?: Post; error?: string };
+      if (!response.ok || !payload.post) throw new Error(payload.error || "The update could not be saved.");
+      setSharedPosts((current) => [payload.post as Post, ...current]);
+      setDraft("");
+      setEvidence("");
+      show("Update posted to the room.");
+    } catch (reason) {
+      show(reason instanceof Error ? reason.message : "The update could not be saved.");
+    } finally {
+      setPosting(false);
+    }
   }
 
   return (
@@ -192,7 +236,7 @@ export function RoomClient({ user, project }: { user: SessionUser; project: Room
             </div>
           </div>
 
-          {posts.map((post) => (
+          {visiblePosts.map((post) => (
             <div className={`post${post.system ? " system" : ""}`} key={post.id}>
               <Avatar name={post.name} src={post.picture} />
               <div>
@@ -202,6 +246,11 @@ export function RoomClient({ user, project }: { user: SessionUser; project: Room
                   <span>{post.time}</span>
                 </div>
                 <div className="txt">{post.text}</div>
+                {post.evidence && (
+                  <a className="post-evidence" href={post.evidence} target="_blank" rel="noreferrer">
+                    Evidence <span aria-hidden="true">↗</span>
+                  </a>
+                )}
               </div>
             </div>
           ))}
@@ -214,17 +263,33 @@ export function RoomClient({ user, project }: { user: SessionUser; project: Room
             placeholder="Share an update with the room..."
             aria-label="Share an update"
           />
+          <input
+            ref={evidenceRef}
+            className="composer-evidence"
+            type="url"
+            value={evidence}
+            onChange={(event) => setEvidence(event.target.value)}
+            placeholder="Evidence link (optional)"
+            aria-label="Evidence link"
+          />
           <div className="row">
             <div style={{ display: "flex", gap: "7px", flexWrap: "wrap" }}>
-              <button className="chip" type="button" onClick={() => show("Evidence picker opened")}>
+              <button
+                className="chip"
+                type="button"
+                onClick={() => {
+                  evidenceRef.current?.focus();
+                  show("Paste an evidence link in the field above.");
+                }}
+              >
                 Attach evidence
               </button>
-              <button className="chip" type="button" onClick={() => show("Milestone pinned")}>
-                Pin milestone
-              </button>
+              <Link className="chip" href={raiseHref ?? projectHref}>
+                Milestones
+              </Link>
             </div>
-            <button className="btn btn-primary btn-sm" type="button" onClick={postUpdate}>
-              Post update
+            <button className="btn btn-primary btn-sm" type="button" onClick={() => void postUpdate()} disabled={posting || !draft.trim()}>
+              {posting ? "Posting..." : "Post update"}
             </button>
           </div>
         </div>

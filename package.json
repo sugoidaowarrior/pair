@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.1.0",
+    "@vercel/blob": "^2.9.0",
     "jose": "6.2.19",
     "next": "16.4.6",
     "peerjs": "^1.5.5",

@@ -1,5 +1,7 @@
 # Testnet scope
 
+> Historical plan. The implementation uses testnet ETH instead of test USDC and a 1,000,000 token supply instead of the PDF supply. See `docs/feature-audit.md` for the current comparison.
+
 ## The one loop
 
 One founder. One project. One stock. One raise. One vote. One room. One chart.
