@@ -63,4 +63,4 @@ The following were exercised on `https://pair-gilt.vercel.app` on 10 December 20
 4. Widths: 1440, 960, 860, and 560 pixels passed with no horizontal overflow. The room composer bottom was inside the room shell bottom at every width.
 5. API: `POST /api/rooms/<token>/posts` returned 201 and `GET` from a second session returned the same post. Unauthenticated access is rejected by the session guard.
 
-The only external blocker remains Google OAuth on the production callback. The callback is built correctly and Google rejects the unregistered redirect URI. Local sign in works.
+The production OAuth start now reaches the Google account chooser with the production client. A full sign in was not completed because no credential was entered. The old redirect URI mismatch is no longer reproduced at the consent entry. The room feed, the two user chat, and the two person video room were verified with signed test sessions.

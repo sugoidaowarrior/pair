@@ -389,7 +389,7 @@ export function RoomClient({ user, project }: { user: SessionUser; project: Room
         <div className="side-card" style={{ borderBottom: 0 }}>
           <div className="label">Room rules</div>
           <div className="rule-list">
-            <span>Investors only. Position checked on the server.</span>
+            <span>Signed in accounts can enter. Read the raise for your position.</span>
             <span>No material nonpublic information.</span>
             <span>Evidence or it did not happen.</span>
           </div>

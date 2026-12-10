@@ -61,7 +61,7 @@ The browser wallet `0x6B65883Abb27f3f621449Cc0Cd302A864C443a00` created a live t
 
 ## Gaps
 
-1. The production Google OAuth callback is not registered on the Google client. The exact URI to add is `https://pair-gilt.vercel.app/api/auth/google/callback`. Local sign in works; production room entry needs that external registration.
+1. The production OAuth start now reaches the Google account chooser with the production client. A full sign in was not completed because no credential was entered. The earlier `redirect_uri_mismatch` error is no longer reproduced at the consent entry.
 2. A full raise finalize, claim, and milestone vote was not run against the live test raise because its deadline is in the future. Those paths are covered by the 21 contract tests.
 
 ## Scope comparison
