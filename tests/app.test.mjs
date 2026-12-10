@@ -59,6 +59,8 @@ function visible(html) {
 test("public routes and NearHr positioning", { timeout: 60_000 }, async () => {
   const home = await get("/");
   assert.equal(home.status, 200);
+  const homeHtml = await body(home);
+  assert.match(homeHtml, /href="\/docs"/);
   assert.match(home.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
 
   const builds = await get("/builds");

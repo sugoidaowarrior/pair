@@ -7,7 +7,8 @@ const links = [
   { href: "/", label: "Explore", match: (path: string) => path === "/" },
   { href: "/builds", label: "Builds", match: (path: string) => path.startsWith("/builds") },
   { href: "/room", label: "Rooms", match: (path: string) => path.startsWith("/room") },
-  { href: "/agents", label: "Agents", match: (path: string) => path.startsWith("/agents") }
+  { href: "/agents", label: "Agents", match: (path: string) => path.startsWith("/agents") },
+  { href: "/docs", label: "Docs", match: (path: string) => path.startsWith("/docs") }
 ];
 
 export function MobileNav() {
