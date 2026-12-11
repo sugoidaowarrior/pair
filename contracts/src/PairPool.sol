@@ -6,6 +6,8 @@ import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
+import {B20Scopes, IB20PolicyRegistry, IB20Stock} from "./IB20.sol";
+
 /// @notice Constant product pool for a project token and a stock token.
 /// @dev The LP token is this contract. The fee is 0.30% and stays in the reserves.
 contract PairPool is ERC20, ReentrancyGuard {
@@ -16,6 +18,7 @@ contract PairPool is ERC20, ReentrancyGuard {
 
     IERC20 public immutable token0;
     IERC20 public immutable token1;
+    IB20PolicyRegistry public immutable policyRegistry;
 
     uint112 private reserve0;
     uint112 private reserve1;
@@ -26,12 +29,13 @@ contract PairPool is ERC20, ReentrancyGuard {
     event Swap(address indexed sender, uint256 amountIn, uint256 amountOut, bool zeroForOne, address indexed to);
     event Sync(uint112 reserve0, uint112 reserve1);
 
-    constructor(address tokenA, address tokenB) ERC20("PAIR LP", "PAIR-LP") {
+    constructor(address tokenA, address tokenB, address policyRegistry_) ERC20("PAIR LP", "PAIR-LP") {
         require(tokenA != address(0) && tokenB != address(0), "token zero");
         require(tokenA != tokenB, "same token");
         (token0, token1) = tokenA < tokenB
             ? (IERC20(tokenA), IERC20(tokenB))
             : (IERC20(tokenB), IERC20(tokenA));
+        policyRegistry = IB20PolicyRegistry(policyRegistry_);
     }
 
     function getReserves() public view returns (uint112, uint112, uint32) {
@@ -57,6 +61,9 @@ contract PairPool is ERC20, ReentrancyGuard {
     ) external nonReentrant returns (uint256 liquidity) {
         require(to != address(0), "to zero");
         require(amount0Desired > 0 && amount1Desired > 0, "amount zero");
+        _authorizeBoth(msg.sender, B20Scopes.TRANSFER_SENDER_POLICY);
+        _authorizeBoth(address(this), B20Scopes.TRANSFER_RECEIVER_POLICY);
+        _authorizeBoth(address(this), B20Scopes.TRANSFER_EXECUTOR_POLICY);
 
         (uint112 _reserve0, uint112 _reserve1,) = getReserves();
         token0.safeTransferFrom(msg.sender, address(this), amount0Desired);
@@ -85,6 +92,9 @@ contract PairPool is ERC20, ReentrancyGuard {
     ) external nonReentrant returns (uint256 amount0, uint256 amount1) {
         require(to != address(0), "to zero");
         require(liquidity > 0, "liquidity zero");
+        _authorizeBoth(address(this), B20Scopes.TRANSFER_SENDER_POLICY);
+        _authorizeBoth(to, B20Scopes.TRANSFER_RECEIVER_POLICY);
+        _authorizeBoth(address(this), B20Scopes.TRANSFER_EXECUTOR_POLICY);
         uint256 total = totalSupply();
         (uint112 _reserve0, uint112 _reserve1,) = getReserves();
         amount0 = (liquidity * _reserve0) / total;
@@ -109,6 +119,10 @@ contract PairPool is ERC20, ReentrancyGuard {
     ) external nonReentrant returns (uint256 amountOut) {
         require(to != address(0), "to zero");
         require(tokenIn == address(token0) || tokenIn == address(token1), "bad token");
+        _authorizeBoth(msg.sender, B20Scopes.TRANSFER_SENDER_POLICY);
+        _authorizeBoth(address(this), B20Scopes.TRANSFER_RECEIVER_POLICY);
+        _authorizeBoth(to, B20Scopes.TRANSFER_RECEIVER_POLICY);
+        _authorizeBoth(address(this), B20Scopes.TRANSFER_EXECUTOR_POLICY);
         bool zeroForOne = tokenIn == address(token0);
         (uint112 _reserve0, uint112 _reserve1,) = getReserves();
         (uint256 reserveIn, uint256 reserveOut) = zeroForOne
@@ -139,6 +153,21 @@ contract PairPool is ERC20, ReentrancyGuard {
         reserve1 = uint112(balance1);
         blockTimestampLast = uint32(block.timestamp);
         emit Sync(reserve0, reserve1);
+    }
+
+    function _authorizeBoth(address account, bytes32 scope) private view {
+        _authorize(address(token0), account, scope);
+        _authorize(address(token1), account, scope);
+    }
+
+    function _authorize(address token, address account, bytes32 scope) private view {
+        if (address(policyRegistry) == address(0)) return;
+        (bool ok, bytes memory data) = token.staticcall(
+            abi.encodeWithSelector(IB20Stock.policyId.selector, scope)
+        );
+        if (!ok || data.length < 32) return;
+        uint64 policyId = abi.decode(data, (uint64));
+        require(policyRegistry.isAuthorized(policyId, account), "policy");
     }
 
     function _min(uint256 a, uint256 b) private pure returns (uint256) {

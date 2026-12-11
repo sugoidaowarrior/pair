@@ -13,7 +13,7 @@ contract Deploy is Script {
         address treasury = vm.envOr("TREASURY", vm.addr(pk));
 
         vm.startBroadcast(pk);
-        PoolFactory poolFactory = new PoolFactory();
+        PoolFactory poolFactory = new PoolFactory(vm.envOr("B20_POLICY_REGISTRY", address(0)));
         ProjectRaise implementation = new ProjectRaise();
         PairFactory factory = new PairFactory(address(implementation), address(poolFactory), treasury);
         vm.stopBroadcast();

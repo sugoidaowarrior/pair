@@ -1,6 +1,6 @@
 # Feature audit
 
-This compares the initial research monograph and `docs/testnet_scope.md` with the current app at `https://pair-gilt.vercel.app` and the code in this repository. The PDF remains the design source. The app is the working testnet implementation.
+This compares the initial research monograph and `docs/testnet_scope.md` with the current app and the Base Sepolia deployment. The PDF remains the design source. The app is the working testnet implementation.
 
 ## The loop that is live
 
@@ -9,8 +9,8 @@ This compares the initial research monograph and `docs/testnet_scope.md` with th
 3. The NearHr project page has Overview, Signal, Proof, Milestones, and Room tabs.
 4. The raise page reads the live Base Sepolia raise, the soft cap, the hard cap, the deadline, the milestone gates, and the founder side.
 5. The founder dashboard, investor desk, token studio, wallet, agents desk, and legal page load.
-6. The room feed is shared through Vercel Blob. Two signed in production users posted and read each other's messages, and both joined the video room at the same time.
-7. The room composer, evidence link field, post button, project tabs, and agent pages were exercised on production without an error boundary.
+6. The room feed is shared through Vercel Blob. The private room is now gated by a wallet signature and an onchain position.
+7. The room composer, evidence link field, post button, project tabs, and agent pages were exercised without an error boundary.
 
 ## PDF versus current implementation
 
@@ -18,17 +18,17 @@ This compares the initial research monograph and `docs/testnet_scope.md` with th
 |---|---|---|---|
 | Screens | Seven screens: Explore, Builds, Project, Room, Dashboard, Sign in, Design | Those screens plus docs, agents, investor desk, token studio, and wallet | Present, expanded |
 | Room | Founder update, investor question, founder answer, system notice, pinned milestone | Shared feed, evidence link, video room, roster, chat, screen share controls | Shared feed and video verified |
-| Room access | Investors only, server side position check | Any signed in Google account can open the room | Missing position gate |
-| Contract deployment | Not deployed or audited | Deployed on Base Sepolia, 21 tests pass, internal review added | Testnet only |
+| Room access | Investors only, server side position check | Wallet signature plus contribution or token balance; founder address allowed | Implemented |
+| Contract deployment | Not deployed or audited | Old factory is live; new source passes 26 tests; migration is pending | Testnet and source |
 | Token supply | 22,831,050 | 1,000,000 | Differs |
 | Allocation | 30 percent founder, 15 percent investors, 25 percent treasury, 20 percent platform reserve, 10 percent community | 30 percent founder, 50 percent investors, 15 percent liquidity, 5 percent treasury | Differs |
 | Founder lock | Three milestone unlocks | Three milestone unlocks of 100,000 tokens each | Present |
 | Tranches | 30, 30, 20, 20 percent of the raise | 30 percent at close, then 30, 20, 20 percent by vote | Present |
 | Vote guards | 10 percent wallet cap, 20 percent quorum, founder and treasury excluded | No wallet cap, configurable quorum, founder and treasury not excluded | Missing |
 | Raise asset | Test USDC | Testnet ETH | Differs |
-| Pair seed | 20 percent of the raise, LP locked 12 months | Arbitrary stock liquidity, LP sent to treasury with no lock | Missing |
+| Pair seed | 20 percent of the raise, LP locked 12 months | Arbitrary stock liquidity, LP held by `LpLocker` for 365 days in the new source | Implemented in source, not deployed |
 | Platform fee | 3 to 5 percent | None | Missing |
-| Stock policy | B20 `isAuthorized` preflight | No policy check; mock stock is a plain ERC20 | Missing for mainnet |
+| Stock policy | B20 `isAuthorized` preflight | Registry checks for sender, receiver, and executor in the new source; testnet registry is zero | Implemented in source, mainnet config pending |
 | Refund | Before close or after a failed minimum | Only after a failed finalize | Partial |
 | Human panel | Human review flag | Agents and dossier, no human review flag | Missing |
 | Traction | Three projects, 100 wallets | One live build, one active raise, zero external commitments | Early |
@@ -39,28 +39,27 @@ This compares the initial research monograph and `docs/testnet_scope.md` with th
 1. Added a shared room feed with a Vercel Blob store and a local in memory fallback.
 2. Added an evidence link field to the composer and a visible evidence link on each post.
 3. Added a two user room test to the app suite. The suite is now 9 tests.
-4. Corrected the home page from the old empty floor to the live NearHr state and sent both build calls to `/builds/nearhr`.
-5. Added the Docs link to the home navigation and footer.
-6. Added the contract review in `docs/contract-audit.md`.
+4. Added the private room gate: a wallet signs a room message, the server verifies the signature, and the server reads the raise contribution, the founder address, or the project token balance on Base Sepolia.
+5. Added `LpLocker` and changed `ProjectRaise.finalize` to lock the LP for 365 days.
+6. Added `IB20.sol`, policy preflight in `PairPool`, registry wiring in `PoolFactory`, and four B20 tests. The contract suite is now 26 tests.
+7. Corrected the home page from the old empty floor to the live NearHr state and sent both build calls to `/builds/nearhr`.
+8. Added the Docs link to the home navigation and footer.
 
 ## What is still honestly missing
 
-1. The contract token model is not the PDF model. The current cap table, the platform reserve, the community allocation, and the platform fee are not implemented.
-2. The LP is not locked. The treasury can remove liquidity after finalize.
-3. The B20 policy preflight is not implemented. The mainnet stock can block the pool.
-4. The room does not check an onchain position before entry. Any signed in account can read and post.
-5. The founder and treasury can vote if they contribute. There is no per wallet cap and no 20 percent quorum floor.
-6. The raise is in testnet ETH, not test USDC.
-7. The traction target of three projects and 100 wallets is not met. NearHr is the only surfaced build.
+1. The new factory and the new implementation are not deployed. The live NearHr and PGC raises still use the old factory, so the live pool is not LP locked and does not have the B20 registry.
+2. The contract token model is not the PDF model. The current cap table, the platform reserve, the community allocation, and the platform fee are not implemented.
+3. The founder and treasury can vote if they contribute. There is no 10 percent wallet cap and no 20 percent quorum floor.
+4. The raise is in testnet ETH, not test USDC.
+5. The human review flag is not implemented.
+6. The traction target of three projects and 100 wallets is not met. NearHr is the only surfaced project.
 
-## Production verification
+## Verification
 
-The following were exercised on `https://pair-gilt.vercel.app` on 10 December 2026:
-
-1. Home page: Docs link and live build link present, no horizontal overflow.
-2. Builds, NearHr project, docs, agents, room, raise, dashboard, investor desk, and token page: HTTP 200 and rendered without an application error.
-3. Room: Production Alice and Production Bob both opened the room, saw the same shared posts, posted a message, and joined the video room. The host and guest both saw two participants in the room.
-4. Widths: 1440, 960, 860, and 560 pixels passed with no horizontal overflow. The room composer bottom was inside the room shell bottom at every width.
-5. API: `POST /api/rooms/<token>/posts` returned 201 and `GET` from a second session returned the same post. Unauthenticated access is rejected by the session guard.
-
-The production OAuth start now reaches the Google account chooser with the production client. A full sign in was not completed because no credential was entered. The old redirect URI mismatch is no longer reproduced at the consent entry. The room feed, the two user chat, and the two person video room were verified with signed test sessions.
+1. App suite: 9 tests pass. The gate page, a signed access cookie, shared room posts, and a second user read are covered.
+2. Contract suite: 26 tests pass. The LP lock, allowed policy path, blocked pool receiver, blocked pool executor, and blocked swap receiver are covered.
+3. Room gate: a generated wallet with a real PGC contribution signed the room message, the server verified it, and the local room page opened without the gate. A wallet without a position is rejected.
+4. Room feed: two users with access cookies posted and read each other's messages.
+5. Video room: two users joined the same room and both saw two participants.
+6. Widths: 1440, 960, 860, and 560 pixels passed with no horizontal overflow.
+7. Google OAuth start reaches the production account chooser. A full sign in was not completed because no credential was entered.

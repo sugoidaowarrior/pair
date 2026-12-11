@@ -32,14 +32,29 @@ async function makeSession(role = "both", name = "Test Member", sub = "google:sm
     .sign(SECRET_BYTES);
 }
 
-function cookieHeader(token) {
-  return `pair_session=${token}`;
+async function makeRoomAccess(sub, token, address = "0x6B65883Abb27f3f621449Cc0Cd302A864C443a00") {
+  return new SignJWT({
+    token: token.toLowerCase(),
+    address: address.toLowerCase(),
+    sv: process.env.PAIR_SESSION_VERSION?.trim() || "1"
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(sub)
+    .setIssuer("pair")
+    .setAudience("pair-room")
+    .setIssuedAt()
+    .setExpirationTime("1h")
+    .sign(SECRET_BYTES);
 }
 
-async function get(path, token) {
+function cookieHeader(token, access) {
+  return `pair_session=${token}${access ? `; pair_room_access=${access}` : ""}`;
+}
+
+async function get(path, token, access) {
   return fetch(`${BASE}${path}`, {
     redirect: "manual",
-    headers: token ? { cookie: cookieHeader(token) } : undefined
+    headers: token ? { cookie: cookieHeader(token, access) } : undefined
   });
 }
 
@@ -138,8 +153,16 @@ test("protected routes require a session and open with one", { timeout: 60_000 }
   assert.equal(room.status, 200);
   const roomHtml = await body(room);
   const roomText = visible(roomHtml);
-  assert.match(roomText, /NearHr \/ Investor room/);
+  assert.match(roomText, /position required|people who backed/);
   assert.doesNotMatch(roomText, /Helio/);
+
+  const roomToken = "0xcF7B7ce0B2f4a71e11f3dE9856401BAa3fd71e47";
+  const roomAccess = await makeRoomAccess("google:smoke-test", roomToken);
+  const openedRoom = await get("/room?token=" + roomToken, token, roomAccess);
+  assert.equal(openedRoom.status, 200);
+  const openedText = visible(await body(openedRoom));
+  assert.match(openedText, /NearHr \/ Investor room/);
+  assert.doesNotMatch(openedText, /Helio/);
 
   const studio = await get("/token/new", token);
   assert.equal(studio.status, 200);
@@ -281,10 +304,20 @@ test("a room post is shared between two signed in users", { timeout: 90_000 }, a
   const room = "0xcF7B7ce0B2f4a71e11f3dE9856401BAa3fd71e47";
   const alice = await makeSession("both", "Room Alice", "google:room-alice");
   const bob = await makeSession("both", "Room Bob", "google:room-bob");
+  const aliceAccess = await makeRoomAccess("google:room-alice", room);
+  const bobAccess = await makeRoomAccess("google:room-bob", room);
+  const blocked = await fetch(`${BASE}/api/rooms/${room}/posts`, {
+    headers: { cookie: cookieHeader(alice) }
+  });
+  assert.equal(blocked.status, 403);
+  const blockedRead = await fetch(`${BASE}/api/rooms/${room}/posts`, {
+    headers: { cookie: cookieHeader(bob) }
+  });
+  assert.equal(blockedRead.status, 403);
   const text = `hello from the shared room ${Date.now()}`;
   const written = await fetch(`${BASE}/api/rooms/${room}/posts`, {
     method: "POST",
-    headers: { cookie: cookieHeader(alice), "content-type": "application/json" },
+    headers: { cookie: cookieHeader(alice, aliceAccess), "content-type": "application/json" },
     body: JSON.stringify({ text, evidence: "https://pair-gilt.vercel.app/research/PAIR_Research_Monograph.pdf" })
   });
   assert.equal(written.status, 201);
@@ -293,12 +326,20 @@ test("a room post is shared between two signed in users", { timeout: 90_000 }, a
   assert.equal(created.post.text, text);
   assert.equal(created.post.name, "Room Alice");
   const read = await fetch(`${BASE}/api/rooms/${room}/posts`, {
-    headers: { cookie: cookieHeader(bob) }
+    headers: { cookie: cookieHeader(bob, bobAccess) }
   });
   assert.equal(read.status, 200);
   const payload = await read.json();
   assert.equal(payload.ok, true);
   assert.ok(payload.posts.some((post) => post.text === text && post.name === "Room Alice"));
+
+  const access = await fetch(`${BASE}/api/rooms/${room}/access`, {
+    headers: { cookie: cookieHeader(alice, aliceAccess) }
+  });
+  assert.equal(access.status, 200);
+  const accessPayload = await access.json();
+  assert.equal(accessPayload.ok, true);
+  assert.match(accessPayload.address, /^0x/);
 });
 
 test("the deployed launchpad reads back as NearHr with a live raise", { timeout: 60_000 }, async () => {

@@ -4,6 +4,7 @@ pragma solidity 0.8.24;
 import {Test, console2} from "forge-std/Test.sol";
 
 import {MockStock} from "../src/MockStock.sol";
+import {LpLocker} from "../src/LpLocker.sol";
 import {PairFactory} from "../src/PairFactory.sol";
 import {PairPool} from "../src/PairPool.sol";
 import {PoolFactory} from "../src/PoolFactory.sol";
@@ -32,7 +33,7 @@ contract PairTest is Test {
         bob = makeAddr("bob");
         carol = makeAddr("carol");
 
-        poolFactory = new PoolFactory();
+        poolFactory = new PoolFactory(address(0));
         implementation = new ProjectRaise();
         factory = new PairFactory(address(implementation), address(poolFactory), treasury);
         stock = factory.stockToken();
@@ -102,7 +103,10 @@ contract PairTest is Test {
         assertEq(token.balanceOf(address(raise)), 800_000 ether);
         assertEq(token.balanceOf(founder), 0);
         assertEq(stock.balanceOf(address(pairPool)), 1000 ether);
-        assertGt(pairPool.balanceOf(treasury), 0);
+        assertEq(pairPool.balanceOf(treasury), 0);
+        LpLocker locker = LpLocker(address(raise.lpLocker()));
+        assertGt(pairPool.balanceOf(address(locker)), 0);
+        assertEq(locker.beneficiary(), treasury);
 
         // Investor claims
         vm.prank(alice);
@@ -169,6 +173,26 @@ contract PairTest is Test {
         raise.withdrawFounder();
         assertEq(founder.balance, 1.5 ether);
         assertEq(address(raise).balance, 0);
+    }
+
+    function testLpLockedForAYear() public {
+        _fund();
+        _finalize();
+        PairPool pairPool = PairPool(raise.pool());
+        LpLocker locker = LpLocker(address(raise.lpLocker()));
+        uint256 amount = pairPool.balanceOf(address(locker));
+        assertGt(amount, 0);
+        assertEq(pairPool.balanceOf(treasury), 0);
+
+        vm.prank(treasury);
+        vm.expectRevert("locked");
+        locker.release();
+
+        vm.warp(locker.unlockAt());
+        vm.prank(treasury);
+        locker.release();
+        assertEq(pairPool.balanceOf(treasury), amount);
+        assertEq(pairPool.balanceOf(address(locker)), 0);
     }
 
     function testPoolSwap() public {

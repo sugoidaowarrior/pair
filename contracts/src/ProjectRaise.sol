@@ -8,11 +8,14 @@ import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.s
 
 import {PairPool} from "./PairPool.sol";
 import {PoolFactory} from "./PoolFactory.sol";
+import {LpLocker} from "./LpLocker.sol";
 
 /// @notice A single testnet raise with milestone gated capital and founder tokens.
 /// @dev The contract is deployed as a clone by PairFactory. It holds the project supply.
 contract ProjectRaise is Initializable, ReentrancyGuard {
     using SafeERC20 for IERC20;
+
+    uint256 public constant LP_LOCK_PERIOD = 365 days;
 
     enum State {
         Active,
@@ -53,6 +56,7 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     uint256 public founderClaimable;
     uint256 public founderTokensUnlocked;
     address public pool;
+    LpLocker public lpLocker;
 
     uint8 public nextMilestone;
     bool public voteOpen;
@@ -67,6 +71,7 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     event Committed(address indexed investor, uint256 amount, uint256 total);
     event Finalized(bool success, uint256 totalRaised);
     event PoolCreated(address indexed pool, uint256 projectLiquidity, uint256 stockLiquidity);
+    event LpLocked(address indexed locker, uint256 amount, uint256 unlockAt);
     event FounderWithdrawn(address indexed founder, uint256 amount);
     event TokensClaimed(address indexed investor, uint256 amount);
     event Refunded(address indexed investor, uint256 amount);
@@ -160,7 +165,14 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
         bool projectIsToken0 = address(pairPool.token0()) == address(projectToken);
         uint256 amount0 = projectIsToken0 ? LIQUIDITY_TOKENS : stockLiquidity;
         uint256 amount1 = projectIsToken0 ? stockLiquidity : LIQUIDITY_TOKENS;
-        pairPool.addLiquidity(amount0, amount1, treasury);
+        pairPool.addLiquidity(amount0, amount1, address(this));
+
+        uint256 lpAmount = pairPool.balanceOf(address(this));
+        require(lpAmount > 0, "lp zero");
+        LpLocker locker = new LpLocker(address(pairPool), treasury, block.timestamp + LP_LOCK_PERIOD);
+        lpLocker = locker;
+        IERC20(address(pairPool)).safeTransfer(address(locker), lpAmount);
+        emit LpLocked(address(locker), lpAmount, locker.unlockAt());
 
         emit PoolCreated(address(pairPool), LIQUIDITY_TOKENS, stockLiquidity);
         emit Finalized(true, totalRaised);

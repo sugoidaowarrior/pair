@@ -8,10 +8,16 @@ import {PairPool} from "./PairPool.sol";
 contract PoolFactory {
     event PoolCreated(address indexed projectToken, address indexed stockToken, address indexed pool);
 
+    address public immutable policyRegistry;
+
+    constructor(address policyRegistry_) {
+        policyRegistry = policyRegistry_;
+    }
+
     function createPool(address projectToken, address stockToken) external returns (address pool) {
         require(projectToken != address(0) && stockToken != address(0), "token zero");
         require(projectToken != stockToken, "same token");
-        pool = address(new PairPool(projectToken, stockToken));
+        pool = address(new PairPool(projectToken, stockToken, policyRegistry));
         emit PoolCreated(projectToken, stockToken, pool);
     }
 }

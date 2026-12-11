@@ -1,32 +1,37 @@
 # Contract review
 
-Scope: `contracts/src` at the current working tree, the deployed Base Sepolia factory `0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2`, and the 21 test contract assertions in `contracts/test/Pair.t.sol`. This is an internal review, not an external audit. The testnet contracts hold no real funds.
+Scope: `contracts/src` at the current working tree, the deployed Base Sepolia factory `0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2`, and the 26 tests in `contracts/test/Pair.t.sol` and `contracts/test/B20Policy.t.sol`. This is an internal review, not an external audit. The testnet contracts hold no real funds.
 
 ## Result
 
-`npm run test:contracts` passes 21 of 21 tests. `forge build` succeeds. The reviewed contracts compile with Solidity 0.8.24 and use OpenZeppelin `SafeERC20` and `ReentrancyGuard`.
+`npm run test:contracts` passes 26 of 26 tests. `forge build` succeeds. The contracts compile with Solidity 0.8.24 and use OpenZeppelin `SafeERC20` and `ReentrancyGuard`.
 
-The main economic paths are covered: factory wiring, the active raise, hard cap enforcement, the close tranche, three milestone votes, token claims, refunds on failure, pool swaps, slippage, quorum, double vote prevention, founder only actions, and a past deadline.
+The source now contains the two fixes that were previously missing:
+
+1. The pair LP is held by `LpLocker` for 365 days. The treasury cannot release it early.
+2. `PairPool` checks the B20 policy registry for the sender, receiver, and executor scopes before a deposit, swap, or withdrawal. `PoolFactory` carries the registry address into every new pool.
+
+The test suite proves both paths. Four B20 tests cover an allowed pool, a blocked pool receiver, a blocked pool executor, and a blocked swap receiver. One LP test proves that treasury release reverts before the unlock and succeeds after it.
+
+## Deployment status
+
+The deployed factory `0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2` predates these changes. The existing NearHr raise, the PGC test raise, and their pools use the old implementation. The source is ready for a new factory deployment, but the live testnet demo has not been migrated. Setting `B20_POLICY_REGISTRY` is optional and zero on the testnet. On mainnet it must be the real policy registry, and the issuer or authorized participant must authorize the pool.
 
 ## Findings
 
-### F1. High: the pair liquidity is not locked
+### F1. Resolved in source: the pair liquidity is locked
 
-`ProjectRaise.finalize` seeds the pool and sends the LP tokens to `treasury`:
+`ProjectRaise.finalize` now adds liquidity to itself, creates an `LpLocker` for the treasury, and transfers every LP token into the locker. `LpLocker` has no owner and no early release path. `testLpLockedForAYear` proves the treasury cannot release before `unlockAt`.
 
-```
-pairPool.addLiquidity(amount0, amount1, treasury);
-```
+Remaining risk: this is only true for raises created through a factory whose implementation includes `LpLocker`. The deployed factory does not. A migration means a new implementation, a new factory, and a new raise.
 
-`PairPool` has no lock, cliff, or vesting. The treasury can call `removeLiquidity` immediately after finalize. That defeats the 12 month lock described in the initial PDF and removes the market floor the raise is supposed to create.
+### F2. Resolved in source: the B20 policy is checked before value moves
 
-Recommendation: mint the LP position to a lock contract with a 12 month cliff and a public beneficiary. Add a test that a treasury withdrawal before the cliff reverts. The deployed NearHr raise will use the current implementation unless a new factory and implementation are deployed and the raise is migrated.
+`PairPool` reads the policy id from each token for three scopes: sender, receiver, and executor. It asks the registry `isAuthorized(policyId, account)` before `addLiquidity`, `removeLiquidity`, and `swapExactIn`. The pool checks itself as the token receiver, not only the LP recipient. That matters because the pool is the contract that holds the stock.
 
-### F2. High for mainnet: the stock policy is not checked
+`B20Policy.t.sol` proves a valid pool can add liquidity, and a policy denial blocks the pool as receiver, the pool as executor, and an unauthorized swap receiver.
 
-`PairPool` moves the stock token with `safeTransfer` and `safeTransferFrom` only. It never calls the B20 `isAuthorized` policy on the stock or on the pool address. The testnet `MockStock` is an ordinary ERC20 with no policy. That is acceptable for a testnet demo, but it is not safe to point at a real B20 equity token.
-
-Recommendation: add a policy adapter that checks the stock sender, receiver, and executor scopes before a deposit, swap, or remove. Add a fallback stock if the issuer blocks the pool. Do this before any mainnet deployment.
+Remaining risk: the check is only as good as the registry and the issuer authorization. The testnet `MockStock` has no policy. Mainnet needs the real registry, a pool that the issuer allows, and a fallback path if the issuer changes the policy.
 
 ### F3. Medium: the token model differs from the initial PDF
 
@@ -70,12 +75,14 @@ Recommendation: add a `deadline` argument and revert when it has passed.
 1. `commit`, `finalize`, `withdrawFounder`, `claimTokens`, `refund`, `finalizeMilestone`, and the pool actions are guarded by `nonReentrant`.
 2. Token movement uses `SafeERC20`.
 3. The hard cap, soft cap, deadline, state transitions, quorum, one vote per wallet, founder only actions, and stock custody are covered by tests.
-4. The implementation is not upgradeable. A bug needs a new implementation and a migration, which is an honest constraint for a young system.
+4. The LP lock has no owner, no admin, and no early release.
+5. The B20 preflight covers sender, receiver, and executor for both tokens. It is inert when the registry is zero.
+6. The implementation is not upgradeable. A bug needs a new implementation and a migration, which is an honest constraint for a young system.
 
 ## Test gaps
 
-There is no invariant or fuzz suite. There is no fork test against the real B20 policy. There is no test for LP lock, founder or treasury voting, a per wallet cap, or a preclose refund. There is no external audit and no legal opinion. The current suite is a strong testnet suite, not a mainnet assurance package.
+There is no invariant or fuzz suite. There is no fork test against the real B20 policy. There is no test for founder or treasury voting, a per wallet cap, or a preclose refund. There is no external audit and no legal opinion. The current suite is a strong testnet suite, not a mainnet assurance package. The new contracts are not deployed to Base Sepolia yet.
 
 ## Verdict
 
-The tested testnet loop is sound for a demo. It is not ready for mainnet money. The LP lock and the B20 policy check are the two must fix items before any real stock is placed in a pool. The token model and governance findings need a product decision, not only a code patch.
+The testnet loop is sound for a demo. The two highest technical gaps are fixed in source and covered by tests. Mainnet still needs the real registry, the issuer authorization, the token model decision, the governance guards, a legal wrapper, and an external audit. The deployed demo managed by the old factory should be migrated before any new raise is described as LP locked or policy checked.

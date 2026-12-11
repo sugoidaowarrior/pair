@@ -2,6 +2,7 @@ import { isAddress } from "viem";
 import { list, put } from "@vercel/blob";
 import { getSession } from "@/lib/auth";
 import { displayName } from "@/lib/display";
+import { getRoomAccess } from "@/lib/room-access";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -125,6 +126,10 @@ export async function GET(
   if (!session) return Response.json({ ok: false, error: "Sign in first." }, { status: 401 });
   const { token } = await params;
   if (!isAddress(token)) return Response.json({ ok: false, error: "Unknown room." }, { status: 400 });
+  const access = await getRoomAccess(session, token);
+  if (!access) {
+    return Response.json({ ok: false, error: "A position in this raise is required." }, { status: 403 });
+  }
   try {
     const posts = await readPosts(token);
     return Response.json({ ok: true, posts }, { headers: { "Cache-Control": "no-store, max-age=0" } });
@@ -141,6 +146,10 @@ export async function POST(
   if (!session) return Response.json({ ok: false, error: "Sign in first." }, { status: 401 });
   const { token } = await params;
   if (!isAddress(token)) return Response.json({ ok: false, error: "Unknown room." }, { status: 400 });
+  const access = await getRoomAccess(session, token);
+  if (!access) {
+    return Response.json({ ok: false, error: "A position in this raise is required." }, { status: 403 });
+  }
 
   let body: unknown;
   try {

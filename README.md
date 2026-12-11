@@ -52,7 +52,7 @@ All screens are from the live Base Sepolia deployment. Test assets only. Live si
 4. `research/` and `PAIR_Research_Monograph.pdf` hold the research monograph.
 5. `spikes/nvdac/` proves the NVDAc secondary transfer policy.
 6. `docs/testnet_scope.md` is the testnet scope.
-7. `contracts/` is the Foundry project: the factory, the project token, the raise, the pool, the test stock, and 21 tests.
+7. `contracts/` is the Foundry project: the factory, the project token, the raise, the pool, the test stock, the LP locker, the B20 policy adapter, and 26 tests.
 
 ## Stack
 
@@ -161,7 +161,7 @@ The build has no database and no native dependencies.
 12. The founder X ownership check with a posted code and a signed binding cookie.
 13. The public documentation page at `/docs`.
 
-The testnet contracts are tested with 21 Foundry tests. The deployment needs Base Sepolia ETH. The testnet token and stock have no value. No real funds move.
+The testnet contracts are tested with 26 Foundry tests. The deployment needs Base Sepolia ETH. The testnet token and stock have no value. No real funds move.
 
 The contract review and the PDF comparison are in `docs/contract-audit.md` and `docs/feature-audit.md`.
 
