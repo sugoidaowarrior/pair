@@ -83,7 +83,7 @@ export default async function SignInPage({
             )}
             <RolePicker initialRole={defaultRole} nextPath={nextParam} />
             <div className="notice">
-              <b>Testnet demo.</b> All raises, tokens, and balances are simulated. They have no monetary value. They give
+              <b>Testnet demo.</b> All raises, tokens, and balances run on Base Sepolia. They have no monetary value. They give
               no ownership, revenue, or governance rights. Do not send real funds.
             </div>
             <p className="fine">

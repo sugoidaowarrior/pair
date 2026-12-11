@@ -25,7 +25,7 @@ type LiveBuild = {
   state: number;
 };
 
-export function LiveBuilds() {
+export function LiveBuilds({ category = "All" }: { category?: string }) {
   const [items, setItems] = useState<LiveBuild[]>([]);
   const [loading, setLoading] = useState(true);
   const rpcUrl = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC;
@@ -112,6 +112,12 @@ export function LiveBuilds() {
   }, [publicClient]);
 
   if (loading) return <div className="live-loading">Reading the factory...</div>;
+  const visible =
+    category === "All"
+      ? items
+      : items.filter((item) =>
+          item.projectToken.toLowerCase() === LIVE_PROJECT.token.toLowerCase() ? category === "Fintech" : false
+        );
   if (items.length === 0) {
     return (
       <div className="builds-empty">
@@ -139,6 +145,33 @@ export function LiveBuilds() {
     );
   }
 
+  if (visible.length === 0) {
+    return (
+      <div className="builds-empty">
+        <div className="empty-side">
+          <div className="empty-big" aria-hidden="true">
+            0
+          </div>
+          <div className="empty-label">{category} builds</div>
+        </div>
+        <div className="empty-copy">
+          <h2>No {category} builds yet.</h2>
+          <p className="lead">
+            NearHr is the only live build in this testnet round. Clear the filter to see it.
+          </p>
+          <div className="hero-actions">
+            <Link className="btn btn-primary" href="/builds">
+              Show all builds
+            </Link>
+            <Link className="link-btn" href="/builds/nearhr">
+              View NearHr <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section className="live-builds">
       <div className="section-head">
@@ -146,10 +179,10 @@ export function LiveBuilds() {
           <div className="eyebrow">Onchain builds</div>
           <h2>Live raises.</h2>
         </div>
-        <div className="side">{items.length} on Base Sepolia</div>
+        <div className="side">{visible.length} on Base Sepolia</div>
       </div>
       <div className="live-build-grid">
-        {items.map((item) => (
+        {visible.map((item) => (
           <Link
             key={item.address}
             href={

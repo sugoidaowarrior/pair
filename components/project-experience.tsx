@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Toast, useToast } from "./toast";
+import { useState } from "react";
 import { InvestorProofDossier } from "@/components/investor-proof-dossier";
 import { useAgentLive } from "@/lib/use-agent-live";
 import { LIVE_PROJECT } from "@/lib/live-project";
@@ -27,9 +26,6 @@ export function ProjectExperience({
   token: string;
 }) {
   const [tab, setTab] = useState<TabKey>("overview");
-  const [commitOpen, setCommitOpen] = useState(false);
-  const [amount, setAmount] = useState("250");
-  const { message, show } = useToast();
   const { snapshot: agents } = useAgentLive(xHandle || LIVE_PROJECT.founderX);
   const proof = agents?.proof;
   const signal = agents?.signal;
@@ -46,24 +42,9 @@ export function ProjectExperience({
   const target = raise?.target ?? "800";
   const progress = raise?.progress ?? 0;
   const daysLeft = raise?.daysLeft ?? 14;
-
-  const numeric = Number(amount);
-  const receive =
-    Number.isFinite(numeric) && numeric > 0 ? "Calculated at finalize" : "Enter an amount";
-
-  useEffect(() => {
-    if (!commitOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setCommitOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [commitOpen]);
+  const commitHref = signedIn
+    ? LIVE_PROJECT.raiseHref
+    : `/signin?next=${encodeURIComponent(LIVE_PROJECT.raiseHref)}`;
 
   function openCapTable() {
     setTab("overview");
@@ -469,9 +450,9 @@ export function ProjectExperience({
             >
               <i style={{ width: `${progress}%` }} />
             </div>
-            <button className="btn btn-primary btn-block" type="button" onClick={() => setCommitOpen(true)}>
-              Back NearHr
-            </button>
+            <Link className="btn btn-primary btn-block" href={commitHref}>
+              {signedIn ? "Back NearHr with ETH" : "Sign in to back NearHr with ETH"}
+            </Link>
             <div className="rail-stats">
               <div>
                 <span>Min ticket</span>
@@ -491,7 +472,8 @@ export function ProjectExperience({
               </div>
             </div>
             <div className="rail-note">
-              Testnet raise. No funds move. The token has no financial rights on testnet.
+              Raise currency is testnet ETH. USDC is the NearHr payroll payout rail, not the raise currency. The
+              token has no financial rights on testnet.
             </div>
           </div>
 
@@ -541,82 +523,6 @@ export function ProjectExperience({
           </div>
         </aside>
       </div>
-
-      {commitOpen && (
-        <div
-          className="modal open"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="commit-title"
-          onClick={() => setCommitOpen(false)}
-        >
-          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
-            <button className="modal-close" type="button" onClick={() => setCommitOpen(false)} aria-label="Close">
-              ×
-            </button>
-            <div className="label">Back NearHr</div>
-            <h2 id="commit-title">NearHr / {LIVE_PROJECT.stock}</h2>
-            {signedIn ? (
-              <>
-                <p className="tiny">Testnet raise. Your commitment is simulated.</p>
-                <div className="amount-input">
-                  <input
-                    type="number"
-                    value={amount}
-                    min="0.5"
-                    step="0.5"
-                    aria-label="Amount in USDC"
-                    onChange={(event) => setAmount(event.target.value)}
-                  />
-                  <span className="unit">USDC</span>
-                </div>
-                <div className="modal-row">
-                  <span>You receive</span>
-                  <b>{receive}</b>
-                </div>
-                <div className="modal-row">
-                  <span>Target</span>
-                  <b>{target} ETH</b>
-                </div>
-                <div className="modal-row">
-                  <span>Lockup</span>
-                  <b>Testnet terms</b>
-                </div>
-                <div className="modal-row">
-                  <span>Network</span>
-                  <b>Base Sepolia</b>
-                </div>
-                <div className="notice">
-                  Testnet raise. No funds move. The token has no financial rights on testnet. Nothing here is an offer
-                  to sell securities.
-                </div>
-                <button
-                  className="btn btn-primary btn-block mt3"
-                  type="button"
-                  onClick={() => {
-                    setCommitOpen(false);
-                    show("Commitment simulated. No funds moved.");
-                  }}
-                >
-                  Commit test USDC
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="tiny">Sign in to back NearHr. The raise is a testnet build.</p>
-                <Link className="btn btn-primary btn-block mt3" href="/signin?next=/builds/nearhr">
-                  Sign in to continue
-                </Link>
-              </>
-            )}
-            <button className="btn btn-ghost btn-block mt2" type="button" onClick={() => setCommitOpen(false)}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
-      <Toast message={message} />
     </>
   );
 }

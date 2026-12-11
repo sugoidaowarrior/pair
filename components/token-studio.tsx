@@ -512,7 +512,8 @@ export function TokenStudio({ user }: { user: SessionUser }) {
               </div>
             </div>
             <p className="ts-note">
-              Founder tokens stay locked until the milestone votes pass. The raise closes the first tranche at 30%.
+              Founder tokens stay locked until the milestone votes pass. The raise closes the first cash tranche at
+              30 percent.
             </p>
           </section>
 

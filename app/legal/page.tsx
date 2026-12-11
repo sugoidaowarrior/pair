@@ -18,7 +18,7 @@ export default function LegalPage() {
 
         <h2 id="testnet">Testnet</h2>
         <p>
-          Raises, tokens, balances, rooms, and votes are simulated. They have no monetary value and give you no ownership,
+          Raises, tokens, balances, rooms, and votes run on Base Sepolia testnet. They have no monetary value and give you no ownership,
           revenue, or governance rights. Do not send real funds. The platform does not take custody of real assets.
         </p>
         <p>
@@ -31,7 +31,7 @@ export default function LegalPage() {
           <li>Use the site for research and demonstration only.</li>
           <li>Do not send real funds or real assets to any address shown here.</li>
           <li>The demo figures are sample data. They are not promises of future performance.</li>
-          <li>The founder and investor tools are simulations. No legal agreement is formed.</li>
+          <li>The founder and investor tools run on testnet. No legal agreement is formed.</li>
           <li>The research monograph describes a proposed design, not a live financial product.</li>
         </ul>
 

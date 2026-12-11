@@ -121,7 +121,7 @@ export default function DocsPage() {
                   ["II", "Pair", "Create the project token and pair it with the test stock. Supply is fixed at 1,000,000."],
                   ["III", "Raise", "Commit testnet ETH between the soft cap and the hard cap. If the soft cap misses, the raise can refund."],
                   ["IV", "Prove", "The proof agent reads the founder and the build. The signal agent reads the room around it. The dossier shows every gate."],
-                  ["V", "Unlock", "The raise closes the first founder tranche. The later tranches wait for the milestone votes."]
+                  ["V", "Unlock", "The raise closes the first founder cash tranche at 30 percent. Later cash tranches wait for milestone votes."]
                 ].map(([number, title, copy]) => (
                   <div className="docs-step" key={number}>
                     <span className="docs-step-number">{number}</span>
@@ -132,6 +132,9 @@ export default function DocsPage() {
                   </div>
                 ))}
               </div>
+              <p className="docs-note">
+                The raise is denominated in testnet ETH. USDC is the NearHr payroll payout rail, not the raise currency.
+              </p>
               <p className="docs-note">
                 The live NearHr project on this site is the reference loop. The test raise from the app is a real
                 Base Sepolia transaction and never appears on `/builds`.
@@ -151,7 +154,7 @@ export default function DocsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>Founder</td><td>30%</td><td>Locked, released at close and by milestone vote</td></tr>
+                    <tr><td>Founder</td><td>30%</td><td>Locked. Released only when milestone votes pass. The close unlocks cash, not founder tokens.</td></tr>
                     <tr><td>Investors</td><td>50%</td><td>Claimed after the raise succeeds</td></tr>
                     <tr><td>Liquidity</td><td>15%</td><td>Paired with the test stock when the raise finalizes</td></tr>
                     <tr><td>Treasury</td><td>5%</td><td>Protocol reserve</td></tr>
@@ -292,7 +295,7 @@ export default function DocsPage() {
               <p className="docs-note">
                 The app suite needs the production build running. The contract suite uses Foundry. The current record is
                 9 app tests and 26 contract tests. The onchain smoke test, transaction hashes, gas used, and the live
-                readback are in `docs/verification.md` on GitHub.
+                readback are in the verification record on GitHub.
               </p>
             </section>
 
@@ -302,7 +305,7 @@ export default function DocsPage() {
               <div className="docs-limits">
                 <p>No KYC is a testnet choice. It is not a mainnet compliance plan.</p>
                 <p>No real funds. The test stock and the project tokens have no value.</p>
-                <p>No external audit. The contracts pass all 26 tests and have an internal review in <a href="https://github.com/sugoidaowarrior/pair/blob/main/docs/contract-audit.md">docs/contract-audit.md</a>. They are not ready for mainnet money.</p>
+                <p>No external audit. The contracts pass all 26 tests and have an internal review in <a href="https://github.com/sugoidaowarrior/pair/blob/main/docs/contract-audit.md">the contract review</a>. They are not ready for mainnet money.</p>
                 <p>No securities offer. The project token is likely a security in most markets. A mainnet launch needs counsel, a legal wrapper, and a transfer policy.</p>
                 <p>No exchange claim. A stock and token pool is a secondary market in two assets. Mainnet needs a legal review.</p>
               </div>

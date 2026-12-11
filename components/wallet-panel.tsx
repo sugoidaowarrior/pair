@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
   createPublicClient,
@@ -15,6 +15,7 @@ import type { PrivateKeyAccount } from "viem/accounts";
 import type { SessionUser } from "@/lib/auth";
 import { ensureWallet, getWalletAccount, type StoredWallet } from "@/lib/wallet";
 import { assertPairChain } from "@/lib/chain-guard";
+import { explainTransactionError } from "@/lib/tx-errors";
 
 type SendState = "idle" | "sending" | "sent" | "confirmed" | "error";
 type BalanceState = "idle" | "loading" | "error";
@@ -29,8 +30,21 @@ export function WalletPanel({ user }: { user: SessionUser }) {
   const [sendState, setSendState] = useState<SendState>("idle");
   const [txHash, setTxHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const errorRef = useRef<HTMLDivElement | null>(null);
+  const sendErrorRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!error) return;
+    errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [error]);
+
+  useEffect(() => {
+    if (!sendError) return;
+    sendErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [sendError]);
 
   const rpcUrl = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC;
   const publicClient = useMemo(
@@ -80,29 +94,51 @@ export function WalletPanel({ user }: { user: SessionUser }) {
 
   async function send() {
     setError(null);
+    setSendError(null);
     setTxHash(null);
-    if (!account) return;
+    if (!account) {
+      setSendError("The wallet is still being created in this browser. Try again in a moment.");
+      setSendState("error");
+      return;
+    }
+    if (balance === null) {
+      setSendError("The wallet balance is still loading. Try again in a moment.");
+      setSendState("error");
+      return;
+    }
     if (!isAddress(recipient)) {
-      setError("Enter a valid wallet address.");
+      setSendError("Enter a valid wallet address.");
+      setSendState("error");
       return;
     }
     if (!amount.trim()) {
-      setError("Enter an amount.");
+      setSendError("Enter an amount.");
+      setSendState("error");
       return;
     }
     let value: bigint;
     try {
       value = parseEther(amount);
     } catch {
-      setError("Enter a valid amount.");
+      setSendError("Enter a valid amount.");
+      setSendState("error");
       return;
     }
     if (value <= BigInt(0)) {
-      setError("Enter an amount above zero.");
+      setSendError("Enter an amount above zero.");
+      setSendState("error");
       return;
     }
-    if (balance !== null && value > balance) {
-      setError("The amount is larger than the balance.");
+    if (balance === BigInt(0)) {
+      setSendError("This wallet has 0 testnet ETH. Add testnet ETH before sending.");
+      setSendState("error");
+      return;
+    }
+    if (value >= balance) {
+      setSendError(
+        `Available balance is ${formatEther(balance)} ETH. Enter a smaller amount and leave a little ETH for gas.`
+      );
+      setSendState("error");
       return;
     }
 
@@ -122,10 +158,14 @@ export function WalletPanel({ user }: { user: SessionUser }) {
       setSendState("sent");
       await publicClient.waitForTransactionReceipt({ hash });
       setSendState("confirmed");
+      setSendError(null);
+      setError(null);
       await refreshBalance(account.address);
-    } catch {
+    } catch (error) {
       setSendState("error");
-      setError("The transaction did not go through. Check the balance and try again.");
+      setSendError(
+        explainTransactionError(error, "The transaction did not go through. Check the balance and try again.")
+      );
     }
   }
 
@@ -139,7 +179,11 @@ export function WalletPanel({ user }: { user: SessionUser }) {
         </p>
       </div>
 
-      {error && <div className="wallet-alert wallet-wide">{error}</div>}
+      {error && (
+        <div className="wallet-alert wallet-wide" role="alert" aria-live="assertive" ref={errorRef}>
+          {error}
+        </div>
+      )}
 
       <div className="wallet-grid">
         <section className="wallet-card">
@@ -228,7 +272,10 @@ export function WalletPanel({ user }: { user: SessionUser }) {
               <input
                 className="wallet-input"
                 value={recipient}
-                onChange={(event) => setRecipient(event.target.value)}
+                onChange={(event) => {
+                  setRecipient(event.target.value);
+                  if (sendError) setSendError(null);
+                }}
                 placeholder="0x..."
                 autoComplete="off"
                 spellCheck={false}
@@ -239,7 +286,10 @@ export function WalletPanel({ user }: { user: SessionUser }) {
               <input
                 className="wallet-input"
                 value={amount}
-                onChange={(event) => setAmount(event.target.value)}
+                onChange={(event) => {
+                  setAmount(event.target.value);
+                  if (sendError) setSendError(null);
+                }}
                 placeholder="0.01"
                 inputMode="decimal"
               />
@@ -256,6 +306,11 @@ export function WalletPanel({ user }: { user: SessionUser }) {
             >
               {sendState === "sending" ? "Sending..." : "Send"}
             </button>
+            {sendError && (
+              <div className="form-error" role="alert" aria-live="assertive" ref={sendErrorRef}>
+                {sendError}
+              </div>
+            )}
           </div>
           {txHash && (
             <div className="wallet-tx">

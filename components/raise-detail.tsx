@@ -24,6 +24,8 @@ import {
 } from "@/lib/contracts";
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
 import { assertPairChain } from "@/lib/chain-guard";
+import { LEGACY_RAISES } from "@/lib/live-project";
+import { explainTransactionError } from "@/lib/tx-errors";
 
 type RaiseData = {
   founder: Address;
@@ -62,6 +64,8 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [walletBalance, setWalletBalance] = useState<bigint | null>(null);
   const [tx, setTx] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -76,7 +80,8 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
       const stored = ensureWallet(user.sub);
       setWalletAddress(getWalletAccount(stored).address);
     } catch {
-      setError("The browser wallet could not be loaded.");
+      setError("The browser wallet could not be loaded. Refresh the page to create it again.");
+      setLoading(false);
     }
   }, [user.sub]);
 
@@ -150,6 +155,7 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
         publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "name" }),
         publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "symbol" })
       ]);
+      const nextBalance = await publicClient.getBalance({ address: walletAddress });
 
       const [passedOne, passedTwo, passedThree, hasVoted] = await Promise.all([
         publicClient.readContract({
@@ -206,6 +212,7 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
         hasVoted,
         passed: [passedOne, passedTwo, passedThree]
       });
+      setWalletBalance(nextBalance);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "The raise could not be read.");
@@ -218,7 +225,16 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
     void load();
   }, [load]);
 
-  async function run(action: (wallet: PairWallet, account: PrivateKeyAccount) => Promise<`0x${string}`>) {
+  useEffect(() => {
+    if (!formError) return;
+    const node = document.getElementById("commit-error");
+    node?.scrollIntoView({ block: "center" });
+  }, [formError]);
+
+  async function run(
+    action: (wallet: PairWallet, account: PrivateKeyAccount) => Promise<`0x${string}`>,
+    onError?: (message: string) => void
+  ) {
     setBusy(true);
     setError(null);
     setTx(null);
@@ -236,14 +252,42 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
       await publicClient.waitForTransactionReceipt({ hash });
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "The transaction did not go through.");
+      const message = explainTransactionError(err);
+      if (onError) onError(message);
+      else setError(message);
     } finally {
       setBusy(false);
     }
   }
 
   if (loading || !data) {
-    return <div className="live-loading">Reading the raise...</div>;
+    return (
+      <section className="live-loading-card" aria-live="polite">
+        {error ? (
+          <>
+            <div className="live-error" role="alert">
+              {error}
+            </div>
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() => window.location.reload()}
+            >
+              Try again
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="live-loading">Reading the raise...</div>
+            <div className="live-skeleton" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+          </>
+        )}
+      </section>
+    );
   }
 
   const now = Math.floor(Date.now() / 1000);
@@ -252,7 +296,10 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
   const isFailed = data.state === 2;
   const isFounder = data.founder.toLowerCase() === walletAddress?.toLowerCase();
   const hasContribution = data.contribution > BigInt(0);
-  const canCommit = isActive && now < Number(data.deadline) && data.totalRaised < data.hardCap;
+  const isLegacy = Object.values(LEGACY_RAISES).some(
+    (legacyAddress) => legacyAddress.toLowerCase() === address.toLowerCase()
+  );
+  const canCommit = isActive && !isLegacy && now < Number(data.deadline) && data.totalRaised < data.hardCap;
   const canFinalize = isActive && (now >= Number(data.deadline) || data.totalRaised >= data.hardCap);
   const canClaim = isSuccess && hasContribution && !data.claimed;
   const canRefund = isFailed && hasContribution;
@@ -265,6 +312,57 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
   const canWithdraw = isFounder && isSuccess && data.founderClaimable > BigInt(0);
   const canOpen = isFounder && isSuccess && !data.voteOpen && data.nextMilestone <= 3;
   const canFinalizeVote = isSuccess && data.voteOpen && now >= Number(data.voteEnd);
+
+  function commit() {
+    if (!data) return;
+    setError(null);
+    setFormError(null);
+    const clean = amount.trim();
+    if (!clean) {
+      setFormError("Enter an ETH amount first.");
+      return;
+    }
+    let value: bigint;
+    try {
+      value = parseEther(clean);
+    } catch {
+      setFormError("Enter a valid ETH amount, for example 0.01.");
+      return;
+    }
+    if (value <= BigInt(0)) {
+      setFormError("Enter an ETH amount above zero.");
+      return;
+    }
+    if (walletBalance === null) {
+      setFormError("The wallet balance is still loading. Try again in a moment.");
+      return;
+    }
+    if (walletBalance === BigInt(0)) {
+      setFormError("This wallet has 0 testnet ETH. Add testnet ETH to the wallet first, then back the build.");
+      return;
+    }
+    if (value >= walletBalance) {
+      setFormError(
+        `This wallet has ${formatEther(walletBalance)} ETH. Enter a smaller amount and leave a little ETH for gas.`
+      );
+      return;
+    }
+    const remaining = data.hardCap - data.totalRaised;
+    if (value > remaining) {
+      setFormError(`This raise has ${formatEther(remaining)} ETH left. Enter a smaller amount.`);
+      return;
+    }
+    void run(
+      (wallet) =>
+        wallet.writeContract({
+          address,
+          abi: raiseAbi,
+          functionName: "commit",
+          value
+        }),
+      setFormError
+    );
+  }
 
   return (
     <>
@@ -291,10 +389,21 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
         </div>
       </div>
 
-      {error && <div className="live-error">{error}</div>}
+      {isLegacy && (
+        <div className="live-legacy" role="status">
+          <b>Legacy raise.</b> New commitments are closed on this page.{" "}
+          <Link href="/builds">Open the live builds</Link> to see the current raise.
+        </div>
+      )}
+
+      {error && (
+        <div className="live-error" role="alert">
+          {error}
+        </div>
+      )}
       {tx && (
         <div className="live-tx">
-          Transaction sent.{" "}
+          Commit confirmed on Base Sepolia.{" "}
           <a href={explorerTx(tx)} target="_blank" rel="noreferrer">
             View on Basescan <span aria-hidden="true">→</span>
           </a>
@@ -323,36 +432,63 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
       <div className="live-grid">
         <section className="live-card">
           <div className="label">Commit</div>
-          <h2>{canCommit ? "Back the build." : isActive ? "The raise is closed." : "Commit closed."}</h2>
-          {canCommit ? (
+          <h2>
+            {isLegacy
+              ? "This raise is a record."
+              : canCommit
+                ? "Back the build."
+                : isActive
+                  ? "The raise is closed."
+                  : "Commit closed."}
+          </h2>
+          {isLegacy ? (
+            <>
+              <p className="fine">This page is kept for history. New commitments are closed.</p>
+              <Link className="btn btn-primary" href="/builds">
+                Open the live build
+              </Link>
+            </>
+          ) : canCommit ? (
             <>
               <p className="fine">Send testnet ETH to the raise. The wallet signs the transaction.</p>
+              <div className="live-currency" role="note">
+                <b>ETH only</b>
+                <span>USDC is the NearHr payroll payout rail, not the raise currency.</span>
+              </div>
               <div className="live-form">
                 <label className="form-field">
                   <span>Amount (ETH)</span>
                   <input
-                    className="live-input"
+                    className={`live-input${formError ? " is-invalid" : ""}`}
                     value={amount}
-                    onChange={(event) => setAmount(event.target.value)}
+                    type="number"
+                    step="any"
+                    min="0"
+                    onChange={(event) => {
+                      setAmount(event.target.value);
+                      if (formError) setFormError(null);
+                    }}
                     placeholder="0.005"
                     inputMode="decimal"
+                    aria-invalid={Boolean(formError)}
+                    aria-describedby={formError ? "commit-error" : undefined}
                   />
                 </label>
-                <button
-                  className="btn btn-primary"
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    void run((wallet) =>
-                      wallet.writeContract({
-                        address,
-                        abi: raiseAbi,
-                        functionName: "commit",
-                        value: parseEther(amount || "0")
-                      })
-                    )
-                  }
-                >
+                <div className="live-note">
+                  Wallet balance: {walletBalance !== null ? `${formatEther(walletBalance)} ETH` : "reading"}. The
+                  amount must leave testnet ETH for gas.
+                </div>
+                {formError && (
+                  <div id="commit-error" className="form-error" role="alert" aria-live="assertive">
+                    {formError}
+                  </div>
+                )}
+                {walletBalance === BigInt(0) && (
+                  <Link className="link-btn" href="/wallet">
+                    Get testnet ETH for this wallet
+                  </Link>
+                )}
+                <button className="btn btn-primary" type="button" disabled={busy} onClick={commit}>
                   {busy ? "Signing..." : "Commit ETH"}
                 </button>
               </div>
@@ -597,8 +733,8 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
             Every backer gets a seat. The founder posts the evidence. The milestone vote decides the next tranche.
           </p>
           <div className="live-actions">
-            <Link className="btn btn-ghost" href="/room">
-              Open the demo room
+            <Link className="btn btn-ghost" href={`/room?token=${data.projectToken}`}>
+              Open the room
             </Link>
             <Link className="btn btn-ghost" href={explorerAddress(address)} target="_blank" rel="noreferrer">
               Read the contract

@@ -533,7 +533,7 @@ body[data-screen="room"] .site-foot,body[data-screen="dashboard"] .site-foot,bod
 .nav-user-meta{display:block;font-family:var(--mono);font-size:9px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .signout-btn{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-2);padding-bottom:1px;white-space:nowrap}
 .signout-btn:hover{color:var(--ink)}
-.callout{border:1px solid #d8a48a;border-left:3px solid var(--accent);background:#f8e3d5;padding:11px 12px;font-size:12px;line-height:1.55;color:var(--ink);margin-bottom:16px}
+.callout{border:1px solid #d8a48a;border-left:3px solid var(--accent);background:#f8e3d5;padding:11px 12px;font-size:12px;line-height:1.55;color:#2b130a;margin-bottom:16px}
 .auth-art{position:relative;overflow:hidden;background:var(--dark);min-height:680px}
 .auth-art-img{object-fit:cover;object-position:center 55%;z-index:0;opacity:.55}
 .auth-art::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(42,23,16,.86) 0%,rgba(42,23,16,.42) 42%,rgba(42,23,16,.92) 100%)}
@@ -605,7 +605,7 @@ body[data-screen="room"] .site-foot,body[data-screen="dashboard"] .site-foot,bod
 .wallet-input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .wallet-row{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 .wallet-row b{color:var(--ink);font-weight:500}
-.wallet-alert{border:1px solid #d8a48a;border-left:3px solid var(--accent);background:#f8e3d5;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--ink)}
+.wallet-alert{border:1px solid #d8a48a;border-left:3px solid var(--accent);background:#f8e3d5;padding:10px 12px;font-size:12px;line-height:1.5;color:#2b130a}
 .wallet-tx{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:10px}
 .wallet-tx a{font-family:var(--mono);font-size:11px;color:var(--accent);border-bottom:1px solid var(--line-2);word-break:break-all}
 .wallet-key{background:var(--paper-2);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -714,7 +714,7 @@ body[data-screen="room"] .site-foot,body[data-screen="dashboard"] .site-foot,bod
 .live-contracts>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding:7px 0;font-size:11px}
 .live-contracts span{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .live-contracts a{font-family:var(--mono);color:var(--accent);border-bottom:1px solid var(--line-2);word-break:break-all;text-align:right}
-.live-error{border:1px solid #d8a48a;border-left:3px solid var(--accent);background:#f8e3d5;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:16px;color:var(--ink)}
+.live-error{border:1px solid #d8a48a;border-left:3px solid var(--accent);background:#f8e3d5;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:16px;color:#2b130a}
 .live-tx{border:1px solid var(--line);background:var(--paper-2);padding:10px 12px;font-family:var(--mono);font-size:10.5px;line-height:1.6;margin-bottom:16px}
 .live-tx a{color:var(--accent);border-bottom:1px solid var(--line-2)}
 .live-loading{font-family:var(--mono);font-size:11px;color:var(--muted);padding:22px 0}

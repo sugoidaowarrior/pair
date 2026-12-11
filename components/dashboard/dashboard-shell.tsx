@@ -614,13 +614,9 @@ function InvestorView({ showToast }: { showToast: (message: string) => void }) {
             <Link href="/builds" className="btn">
               Join a raise
             </Link>
-            <button
-              type="button"
-              className="btn da-btn-pearl"
-              onClick={() => showToast("Nothing to withdraw in this testnet build.")}
-            >
-              Withdraw
-            </button>
+            <Link href="/wallet" className="btn da-btn-pearl">
+              Add funds
+            </Link>
           </div>
         </section>
 

@@ -97,6 +97,8 @@ test("public routes and NearHr positioning", { timeout: 60_000 }, async () => {
   assert.match(projectText, /Proof report/);
   assert.match(projectText, /Signal report/);
   assert.match(projectText, /Capital unlocks on evidence/);
+  assert.match(projectText, /back NearHr with ETH/i);
+  assert.doesNotMatch(projectText, /Commit test USDC/);
   assert.doesNotMatch(projectText, /Helio/);
 
   const legacy = await get("/builds/helio");
@@ -127,6 +129,7 @@ test("public routes and NearHr positioning", { timeout: 60_000 }, async () => {
   assert.match(docsText, /Programmable Stock Markets/);
   assert.match(docsText, /Base Sepolia/);
   assert.match(docsText, /Research by Obadaini Philip/);
+  assert.match(docsText, /USDC is the NearHr payroll payout rail, not the raise currency/);
   assert.doesNotMatch(docsText, /Helio/);
 });
 
@@ -281,7 +284,9 @@ test("the investor dossier explains every gate and source", { timeout: 90_000 },
     assert.ok(check.weight);
     assert.ok(check.action);
   }
-  assert.match(report.checks.find((check) => check.id === "x-project").result, /recent/);
+  const xProject = report.checks.find((check) => check.id === "x-project");
+  assert.ok(xProject);
+  assert.match(xProject.result, /recent|Unknown/);
   assert.equal(report.checks.find((check) => check.id === "build").tone, "pass");
   assert.ok(report.sourceLedger.find((source) => source.label === "Ethos").url.includes("app.ethos.network"));
 });

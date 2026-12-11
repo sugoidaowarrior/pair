@@ -211,13 +211,13 @@ html:has(.dash-app)::-webkit-scrollbar-thumb:hover {
 
 .da-nav button:hover {
   color: var(--da-ink);
-  background: color-mix(in srgb, var(--da-card) 62%, transparent);
+  background: color-mix(in srgb, var(--da-terra) 8%, transparent);
 }
 
 .da-nav button.is-active {
   color: var(--da-ink);
-  background: var(--da-card);
-  box-shadow: inset 0 0 0 1px var(--da-line);
+  background: color-mix(in srgb, var(--da-terra) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--da-terra) 34%, var(--da-line));
 }
 
 .da-nav button.is-active b {
@@ -479,7 +479,7 @@ html:has(.dash-app)::-webkit-scrollbar-thumb:hover {
   height: 38px;
   border: 1px solid var(--da-line);
   border-radius: 50%;
-  background: var(--da-card);
+  background: transparent;
   color: var(--da-ink);
   transition: border-color .3s, color .3s, transform .35s var(--out);
 }
@@ -517,13 +517,14 @@ html:has(.dash-app)::-webkit-scrollbar-thumb:hover {
   padding: 3px 5px 3px 3px;
   border: 1px solid var(--da-line);
   border-radius: 99px;
-  background: var(--da-card);
+  background: transparent;
   color: var(--da-ink);
-  transition: border-color .3s, transform .35s var(--out);
+  transition: border-color .3s, background .3s, transform .35s var(--out);
 }
 
 .da-account-trigger:hover {
   border-color: var(--da-terra);
+  background: color-mix(in srgb, var(--da-terra) 8%, transparent);
   transform: translateY(-1px);
 }
 
@@ -923,13 +924,33 @@ html:has(.dash-app)::-webkit-scrollbar-thumb:hover {
 .dash-app .da-btn-pearl,
 .dash-app .da-btn-pearl:hover {
   color: var(--da-ink);
-  background: linear-gradient(180deg, #fffaf0, #f1e1c6);
-  border: 0;
+  background: color-mix(in srgb, var(--da-terra) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--da-terra) 38%, var(--da-line));
   box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 -1px 0 #0000001a,
-    0 0 0 .5px #0000002e,
-    0 6px 16px -6px #3a140699;
+    inset 0 1px 0 #ffffff40,
+    0 1px 2px #2b130a1f;
+}
+
+.da-btn-pearl:hover {
+  background: color-mix(in srgb, var(--da-terra) 16%, transparent);
+  border-color: var(--da-terra);
+}
+
+.da-hero-actions .da-btn-pearl,
+.da-hero-actions .da-btn-pearl:hover {
+  color: var(--da-cream);
+  background: color-mix(in srgb, var(--da-terra) 16%, transparent);
+  border: 1px solid #fff3df47;
+  box-shadow:
+    inset 0 1px 0 #ffffff2e,
+    0 1px 2px #00000033;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.da-hero-actions .da-btn-pearl:hover {
+  background: color-mix(in srgb, var(--da-terra) 24%, transparent);
+  border-color: #fff3df73;
 }
 
 .da-btn-small {
@@ -3457,16 +3478,18 @@ html:has(.dash-app)::-webkit-scrollbar-thumb:hover {
 
 .da-hero-actions .btn:not(.da-btn-pearl) {
   border-color: transparent;
-  background: var(--da-cream);
-  color: var(--da-ink);
+  background: linear-gradient(180deg, #ec7447 0%, #b4451b 55%, #9a3512 100%);
+  color: var(--da-cream);
   box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 -1px 0 #0000001a,
-    0 0 0 .5px #0000002e;
+    inset 0 1px 0 #ffffff80,
+    inset 0 -1px 0 #00000026,
+    0 1px 2px #00000033,
+    0 10px 22px -14px #9a351266;
 }
 
 .da-hero-actions .btn:not(.da-btn-pearl):hover {
-  background: #fff;
+  background: linear-gradient(180deg, #f07f52 0%, #c14d22 55%, #a83b15 100%);
+  color: var(--da-cream);
 }
 
 @media (max-width: 720px) {

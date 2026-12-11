@@ -820,9 +820,9 @@
   align-self: stretch;
   padding: 0 10px;
   border: 0;
-  border-left: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
+  border-left: 1px solid color-mix(in srgb, var(--terra) 32%, var(--line));
+  background: color-mix(in srgb, var(--terra) 9%, transparent);
+  color: var(--terra);
   font-family: var(--sans);
   font-size: 9px;
   font-weight: 500;
@@ -831,7 +831,8 @@
 }
 
 .agent-handle-form button:hover {
-  color: var(--terra);
+  background: var(--terra);
+  color: var(--cream);
 }
 
 .agent-handle-form small {
