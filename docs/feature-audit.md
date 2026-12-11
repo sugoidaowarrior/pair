@@ -58,8 +58,10 @@ This compares the initial research monograph and `docs/testnet_scope.md` with th
 
 1. App suite: 9 tests pass. The gate page, a signed access cookie, shared room posts, and a second user read are covered.
 2. Contract suite: 26 tests pass. The LP lock, allowed policy path, blocked pool receiver, blocked pool executor, and blocked swap receiver are covered.
-3. Room gate: a generated wallet with a real PGC contribution signed the room message, the server verified it, and the local room page opened without the gate. A wallet without a position is rejected.
-4. Room feed: two users with access cookies posted and read each other's messages.
+3. Room gate: a generated wallet with a real PGC contribution signed the room message, the server verified it, and the local room page opened without the gate. A random wallet with no position was rejected with 403.
+4. Room feed: before the gate was added, two users with access cookies posted and read each other's messages. The gate now wraps the same feed.
 5. Video room: two users joined the same room and both saw two participants.
-6. Widths: 1440, 960, 860, and 560 pixels passed with no horizontal overflow.
-7. Google OAuth start reaches the production account chooser. A full sign in was not completed because no credential was entered.
+6. Production gate: a test session with no access cookie rendered the position gate for PGC. A signed access cookie rendered the full room.
+7. API: a room post without an access cookie returned 403. A read with an access cookie returned 200.
+8. Widths: 1440, 960, 860, and 560 pixels passed with no horizontal overflow.
+9. Google OAuth start reaches the production account chooser. A full sign in was not completed because no credential was entered.

@@ -767,7 +767,7 @@ export function RoomCall({
             </h2>
             <p>
               A live camera room for the people in this raise. Voice, video, screen share, and the room feed. No
-              install. No KYC. The room link is the key.
+              install. No KYC. A position in the raise is the key.
             </p>
             <div className="room-call-actions">
               <button type="button" className="btn room-call-primary" onClick={join}>
