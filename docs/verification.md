@@ -62,7 +62,7 @@ The browser wallet `0x6B65883Abb27f3f621449Cc0Cd302A864C443a00` created a live t
 4. Create transaction: `0x0d3bb3234f50c9d72cd216fe01748639b9d5eec2fb379f910cac3b3ad72c045c`, status true, gas used 916,032.
 5. Commit: 0.00001 ETH through the live raise page. Transaction `0x1a821d33259a465cedd4b745c6becde3297ec3c66e4358a985c2a0e8c5cd6e4b`, status true, gas used 98,969.
 6. Readback: totalRaised 0.00002 ETH, browser contribution 0.00001 ETH, deployer contribution 0.00001 ETH, state Active, founder is the browser wallet, project token map is correct, fixed supply is 1,000,000.
-7. The live NearHr raise was not touched. The test raise is not listed on `/builds`; NearHr remains the only surfaced project.
+7. The old NearHr raise and the PGC gas check raise were not touched. The new factory has a new NearHr raise and a separate policy test raise. The old links stay readable through the legacy map.
 8. Wallet balance after the two transactions: 0.00016283 ETH. The test draft was cleared from the browser.
 
 ## New factory test
