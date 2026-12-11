@@ -26,7 +26,7 @@ This compares the initial research monograph and `docs/testnet_scope.md` with th
 | Tranches | 30, 30, 20, 20 percent of the raise | 30 percent at close, then 30, 20, 20 percent by vote | Present |
 | Vote guards | 10 percent wallet cap, 20 percent quorum, founder and treasury excluded | No wallet cap, configurable quorum, founder and treasury not excluded | Missing |
 | Raise asset | Test USDC | Testnet ETH | Differs |
-| Pair seed | 20 percent of the raise, LP locked 12 months | Arbitrary stock liquidity, LP held by `LpLocker` for 365 days in the new source | Implemented in source, not deployed |
+| Pair seed | 20 percent of the raise, LP locked 12 months | Arbitrary stock liquidity, LP held by `LpLocker` with a 365 day cliff plus a 365 day linear release in the new source | Implemented in source, not deployed |
 | Platform fee | 3 to 5 percent | None | Missing |
 | Stock policy | B20 `isAuthorized` preflight | Registry checks for sender, receiver, and executor in the new source; testnet registry is zero | Implemented in source, mainnet config pending |
 | Refund | Before close or after a failed minimum | Only after a failed finalize | Partial |
@@ -40,7 +40,7 @@ This compares the initial research monograph and `docs/testnet_scope.md` with th
 2. Added an evidence link field to the composer and a visible evidence link on each post.
 3. Added a two user room test to the app suite. The suite is now 9 tests.
 4. Added the private room gate: a wallet signs a room message, the server verifies the signature, and the server reads the raise contribution, the founder address, or the project token balance on Base Sepolia.
-5. Added `LpLocker` and changed `ProjectRaise.finalize` to lock the LP for 365 days.
+5. Added `LpLocker` with a 365 day cliff followed by a 365 day linear release and changed `ProjectRaise.finalize` to lock the LP.
 6. Added `IB20.sol`, policy preflight in `PairPool`, registry wiring in `PoolFactory`, and four B20 tests. The contract suite is now 26 tests.
 7. Corrected the home page from the old empty floor to the live NearHr state and sent both build calls to `/builds/nearhr`.
 8. Added the Docs link to the home navigation and footer.

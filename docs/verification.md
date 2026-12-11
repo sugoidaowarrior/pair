@@ -38,7 +38,7 @@ The contract suite covers the launchpad lifecycle:
 9. A swap below the quoted output is rejected.
 10. A founder cannot withdraw before success.
 11. A second vote cannot open while one is already open.
-12. The LP is held by `LpLocker` and cannot be released before the 365 day unlock.
+12. The LP is held by `LpLocker`, cannot be released before the 365 day cliff, and releases linearly over the next 365 days.
 13. An authorized B20 pool can add liquidity.
 14. A B20 policy denial blocks the pool receiver.
 15. A B20 policy denial blocks the pool executor.

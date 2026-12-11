@@ -15,7 +15,8 @@ import {LpLocker} from "./LpLocker.sol";
 contract ProjectRaise is Initializable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
-    uint256 public constant LP_LOCK_PERIOD = 365 days;
+    uint256 public constant LP_CLIFF_PERIOD = 365 days;
+    uint256 public constant LP_VEST_PERIOD = 365 days;
 
     enum State {
         Active,
@@ -71,7 +72,7 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     event Committed(address indexed investor, uint256 amount, uint256 total);
     event Finalized(bool success, uint256 totalRaised);
     event PoolCreated(address indexed pool, uint256 projectLiquidity, uint256 stockLiquidity);
-    event LpLocked(address indexed locker, uint256 amount, uint256 unlockAt);
+    event LpLocked(address indexed locker, uint256 amount, uint256 cliffEnd, uint256 vestEnd);
     event FounderWithdrawn(address indexed founder, uint256 amount);
     event TokensClaimed(address indexed investor, uint256 amount);
     event Refunded(address indexed investor, uint256 amount);
@@ -169,10 +170,12 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
 
         uint256 lpAmount = pairPool.balanceOf(address(this));
         require(lpAmount > 0, "lp zero");
-        LpLocker locker = new LpLocker(address(pairPool), treasury, block.timestamp + LP_LOCK_PERIOD);
+        uint256 cliffEnd = block.timestamp + LP_CLIFF_PERIOD;
+        uint256 vestEnd = cliffEnd + LP_VEST_PERIOD;
+        LpLocker locker = new LpLocker(address(pairPool), treasury, lpAmount, cliffEnd, vestEnd);
         lpLocker = locker;
         IERC20(address(pairPool)).safeTransfer(address(locker), lpAmount);
-        emit LpLocked(address(locker), lpAmount, locker.unlockAt());
+        emit LpLocked(address(locker), lpAmount, cliffEnd, vestEnd);
 
         emit PoolCreated(address(pairPool), LIQUIDITY_TOKENS, stockLiquidity);
         emit Finalized(true, totalRaised);

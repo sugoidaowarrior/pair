@@ -175,23 +175,35 @@ contract PairTest is Test {
         assertEq(address(raise).balance, 0);
     }
 
-    function testLpLockedForAYear() public {
+    function testLpCliffAndLinearRelease() public {
         _fund();
         _finalize();
         PairPool pairPool = PairPool(raise.pool());
         LpLocker locker = LpLocker(address(raise.lpLocker()));
-        uint256 amount = pairPool.balanceOf(address(locker));
-        assertGt(amount, 0);
+        uint256 total = pairPool.balanceOf(address(locker));
+        assertGt(total, 0);
+        assertEq(locker.total(), total);
         assertEq(pairPool.balanceOf(treasury), 0);
 
+        vm.warp(locker.cliffEnd() - 1);
         vm.prank(treasury);
         vm.expectRevert("locked");
         locker.release();
 
-        vm.warp(locker.unlockAt());
+        vm.warp(locker.cliffEnd());
+        assertEq(locker.releasable(), 0);
+
+        vm.warp(locker.cliffEnd() + (locker.vestEnd() - locker.cliffEnd()) / 2);
+        uint256 half = locker.releasable();
+        assertApproxEqAbs(half, total / 2, 2);
         vm.prank(treasury);
         locker.release();
-        assertEq(pairPool.balanceOf(treasury), amount);
+        assertEq(pairPool.balanceOf(treasury), half);
+
+        vm.warp(locker.vestEnd());
+        vm.prank(treasury);
+        locker.release();
+        assertEq(pairPool.balanceOf(treasury), total);
         assertEq(pairPool.balanceOf(address(locker)), 0);
     }
 

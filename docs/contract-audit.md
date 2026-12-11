@@ -8,10 +8,10 @@ Scope: `contracts/src` at the current working tree, the deployed Base Sepolia fa
 
 The source now contains the two fixes that were previously missing:
 
-1. The pair LP is held by `LpLocker` for 365 days. The treasury cannot release it early.
+1. The pair LP is held by `LpLocker` for a 365 day cliff followed by a 365 day linear release. The treasury cannot release it early and can only take the vested amount.
 2. `PairPool` checks the B20 policy registry for the sender, receiver, and executor scopes before a deposit, swap, or withdrawal. `PoolFactory` carries the registry address into every new pool.
 
-The test suite proves both paths. Four B20 tests cover an allowed pool, a blocked pool receiver, a blocked pool executor, and a blocked swap receiver. One LP test proves that treasury release reverts before the unlock and succeeds after it.
+The test suite proves both paths. Four B20 tests cover an allowed pool, a blocked pool receiver, a blocked pool executor, and a blocked swap receiver. One LP test proves that treasury release reverts before the cliff, is zero at the cliff, is about half at the midpoint, and is full at the end of the linear release.
 
 ## Deployment status
 
@@ -21,7 +21,7 @@ The deployed factory `0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2` predates these
 
 ### F1. Resolved in source: the pair liquidity is locked
 
-`ProjectRaise.finalize` now adds liquidity to itself, creates an `LpLocker` for the treasury, and transfers every LP token into the locker. `LpLocker` has no owner and no early release path. `testLpLockedForAYear` proves the treasury cannot release before `unlockAt`.
+`ProjectRaise.finalize` now adds liquidity to itself, creates an `LpLocker` for the treasury with a 365 day cliff and a 365 day linear release, and transfers every LP token into the locker. `LpLocker` has no owner and no early release path. `testLpCliffAndLinearRelease` proves the treasury cannot release before `cliffEnd`, receives zero at the cliff, about half at the midpoint, and the full amount at `vestEnd`.
 
 Remaining risk: this is only true for raises created through a factory whose implementation includes `LpLocker`. The deployed factory does not. A migration means a new implementation, a new factory, and a new raise.
 
