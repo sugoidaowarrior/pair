@@ -3,10 +3,25 @@
   "network": "Base Sepolia",
   "deployer": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
   "treasury": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
-  "factory": "0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2",
-  "stock": "0x7b93F154EFAd6A1C4633c453daC2983e8d86adfb",
-  "poolFactory": "0x7505f1c31d6da9642B10Db51199f605e17d379F6",
-  "raiseImplementation": "0x99618C80B8cA2b57349724c586cE8dd8015cacC1",
-  "firstRaise": "0x274A85d36243D45F3C26C6e9500C3c1a9E11b0bF",
-  "firstProjectToken": "0x107a7d0FE05e9e4b101b5Bc927A53fE830C2cf9c"
+  "factory": "0xC97F66f3E936AFD898fE8e706FCC63100a7409F1",
+  "stock": "0xd1650553a8Ca75b47E3FA4d8A1e75645cAC88Bf5",
+  "poolFactory": "0xfB8fd8F713A7F9a2360A2a9F026b52396E7aC10c",
+  "raiseImplementation": "0x19047b48672D2a1311a3d4783f354b0CF607EC2d",
+  "policyRegistry": "0x52D8def569965d6b7CB4D5C6EB46E2CAA28aAe18",
+  "liveRaise": "0x683Af637178fd7Dc15d00E39eCb682D59322a202",
+  "liveProjectToken": "0x9D91281b34d7afC83D52B7D46CefE732AFa4a584",
+  "testRaise": "0x5DE05119509DF104315aEF8Cf099bf62CdF31da9",
+  "testProjectToken": "0x5335864B871957fbe8241AdbB3B30050596FDDdb",
+  "testPool": "0xD2B3BdBeE5948b7cfde388432dc748b688fDF42e",
+  "testLpLocker": "0x0d31d201d5Bf478ED8C2151cA1e275B5CAbafDd3",
+  "legacy": {
+    "factory": "0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2",
+    "stock": "0x7b93F154EFAd6A1C4633c453daC2983e8d86adfb",
+    "poolFactory": "0x7505f1c31d6da9642B10Db51199f605e17d379F6",
+    "raiseImplementation": "0x99618C80B8cA2b57349724c586cE8dd8015cacC1",
+    "nearHrRaise": "0x269ab61dCC2B58a70944B56563F9EfcA401f4019",
+    "nearHrToken": "0xcF7B7ce0B2f4a71e11f3dE9856401BAa3fd71e47",
+    "gasCheckRaise": "0x8B0aD0D35e5a722e4b5a5305c22711Ec3b96f490",
+    "gasCheckToken": "0x30C61CC0f82f94a8e9847469c926cb2f9292D406"
+  }
 }

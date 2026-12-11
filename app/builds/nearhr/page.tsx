@@ -4,13 +4,17 @@ import { ProjectExperience } from "@/components/project-experience";
 import { SiteFooter } from "@/components/site-footer";
 import { getSession } from "@/lib/auth";
 import { LIVE_PROJECT } from "@/lib/live-project";
+import { readRoomProject } from "@/lib/room-project";
 
 export const metadata = {
   title: "NearHr / PAIR"
 };
 
 export default async function NearHrPage() {
-  const session = await getSession();
+  const [session, room] = await Promise.all([getSession(), readRoomProject(LIVE_PROJECT.token)]);
+  const progress = room ? Math.round(room.progress) : 0;
+  const target = room?.target ?? "800";
+  const daysLeft = room?.daysLeft ?? 0;
 
   return (
     <>
@@ -87,15 +91,15 @@ export default async function NearHrPage() {
             </svg>
             <div className="pair-stats">
               <div>
-                <b>0%</b>
+                <b>{progress}%</b>
                 <span>Funded</span>
               </div>
               <div>
-                <b>800</b>
+                <b>{target}</b>
                 <span>Target ETH</span>
               </div>
               <div>
-                <b>14</b>
+                <b>{daysLeft}</b>
                 <span>Days left</span>
               </div>
             </div>

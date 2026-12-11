@@ -15,7 +15,7 @@ import {
   tokenAbi
 } from "@/lib/contracts";
 import type { RoomProject } from "@/lib/room-types";
-import { LIVE_PROJECT, liveProjectName } from "@/lib/live-project";
+import { LIVE_PROJECT, legacyRaiseForToken, liveProjectName } from "@/lib/live-project";
 
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 
@@ -107,6 +107,10 @@ export async function readRoomProject(rawToken?: string | null): Promise<RoomPro
         if (mapped && mapped.toLowerCase() !== ZERO) raise = mapped;
       } catch {
         raise = null;
+      }
+      if (!raise) {
+        const legacy = legacyRaiseForToken(token);
+        if (legacy && isAddress(legacy)) raise = legacy as Address;
       }
       return readProject(token, raise);
     }

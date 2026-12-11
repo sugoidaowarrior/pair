@@ -62,6 +62,7 @@ export function InvestorDesk({ sub }: { sub: string }) {
           functionName: "raiseCount"
         });
         const list: Position[] = [];
+        let openRaiseCount = 0;
         for (let index = BigInt(0); index < count; index++) {
           const raiseAddress = await client.readContract({
             address: factoryAddress,
@@ -97,6 +98,7 @@ export function InvestorDesk({ sub }: { sub: string }) {
               functionName: "state"
             })
           ]);
+          if (Number(state) === 0) openRaiseCount += 1;
           if (committed > BigInt(0)) {
             const [name, symbol] = await Promise.all([
               client.readContract({ address: projectToken, abi: tokenAbi, functionName: "name" }),
@@ -109,7 +111,7 @@ export function InvestorDesk({ sub }: { sub: string }) {
         if (!cancelled) {
           setPositions(list);
           setBalance(nextBalance);
-          setOpenCount(Number(count));
+          setOpenCount(openRaiseCount);
           setStatus("ready");
         }
       } catch {

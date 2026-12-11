@@ -10,7 +10,7 @@ Founder tokens stay in the raise. Ten percent of the supply unlocks on each mile
 
 The raise releases the founder capital in four parts: 30% at close, then 30%, 20%, and 20% after the three milestone votes. Investors vote with the weight of their contribution, the quorum is 30% of the raise, and a milestone passes when yes beats no.
 
-The project token and the test stock token form a constant product pool at 0.30% fee. The pool is created when the raise finalizes.
+The project token and the test stock token form a constant product pool at 0.30% fee. The pool is created when the raise finalizes. The LP is held by `LpLocker` for a 365 day cliff followed by a 365 day linear release. `PairPool` checks the B20 policy registry for the sender, receiver, and executor before value moves.
 
 ## Contracts
 
@@ -27,7 +27,7 @@ The project token and the test stock token form a constant product pool at 0.30%
 forge test
 ```
 
-The suite covers the factory, the raise lifecycle, the pool swap, the refund path, the quorum, a rejected vote that can retry, the access controls, and the past deadline check. All 16 tests pass.
+The suite covers the factory, the raise lifecycle, the pool swap, the refund path, the quorum, a rejected vote that can retry, the access controls, the past deadline check, the LP cliff and linear release, and four B20 policy paths. All 26 tests pass.
 
 ## Deploy to Base Sepolia
 
@@ -51,14 +51,31 @@ forge script script/Deploy.s.sol:Deploy --rpc-url base_sepolia --broadcast
 
 ## Deployed on Base Sepolia
 
+Current app suite:
+
+```text
+Factory              0xC97F66f3E936AFD898fE8e706FCC63100a7409F1
+Stock                0xd1650553a8Ca75b47E3FA4d8A1e75645cAC88Bf5
+Pool factory         0xfB8fd8F713A7F9a2360A2a9F026b52396E7aC10c
+Raise implementation 0x19047b48672D2a1311a3d4783f354b0CF607EC2d
+Policy registry      0x52D8def569965d6b7CB4D5C6EB46E2CAA28aAe18
+Live NearHr raise    0x683Af637178fd7Dc15d00E39eCb682D59322a202
+Live NearHr token    0x9D91281b34d7afC83D52B7D46CefE732AFa4a584
+Test raise           0x5DE05119509DF104315aEF8Cf099bf62CdF31da9
+Test project token   0x5335864B871957fbe8241AdbB3B30050596FDDdb
+Test pool            0xD2B3BdBeE5948b7cfde388432dc748b688fDF42e
+Test LP locker       0x0d31d201d5Bf478ED8C2151cA1e275B5CAbafDd3
+```
+
+The old app suite is retained for the legacy links:
+
 ```text
 Factory              0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2
 Stock                0x7b93F154EFAd6A1C4633c453daC2983e8d86adfb
 Pool factory         0x7505f1c31d6da9642B10Db51199f605e17d379F6
 Raise implementation 0x99618C80B8cA2b57349724c586cE8dd8015cacC1
-First raise          0x274A85d36243D45F3C26C6e9500C3c1a9E11b0bF
-First project token  0x107a7d0FE05e9e4b101b5Bc927A53fE830C2cf9c
-Treasury             0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91
+NearHr raise         0x269ab61dCC2B58a70944B56563F9EfcA401f4019
+NearHr token         0xcF7B7ce0B2f4a71e11f3dE9856401BAa3fd71e47
 ```
 
 The machine readable record is in `deployments/base-sepolia.json`. The deployer key is not in the repo.

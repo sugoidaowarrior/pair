@@ -9,9 +9,9 @@ export const metadata = {
     "The PAIR operating manual: the stock paired raise, the token terms, the proof agents, the contracts, the track fit, and the test evidence."
 };
 
-const factory = "0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2";
-const stock = "0x7b93F154EFAd6A1C4633c453daC2983e8d86adfb";
-const poolFactory = "0x7505f1c31d6da9642B10Db51199f605e17d379F6";
+const factory = "0xC97F66f3E936AFD898fE8e706FCC63100a7409F1";
+const stock = "0xd1650553a8Ca75b47E3FA4d8A1e75645cAC88Bf5";
+const poolFactory = "0xfB8fd8F713A7F9a2360A2a9F026b52396E7aC10c";
 
 const contracts = [
   { label: "Factory", value: factory, note: "Creates a project token and a raise." },

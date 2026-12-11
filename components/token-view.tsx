@@ -16,7 +16,7 @@ import {
   isPairConfigured,
   tokenAbi
 } from "@/lib/contracts";
-import { liveProjectName } from "@/lib/live-project";
+import { legacyRaiseForToken, liveProjectName } from "@/lib/live-project";
 
 type TokenData = {
   name: string;
@@ -68,6 +68,10 @@ export function TokenView({ address }: { address: Address }) {
           } catch {
             // Tokens created outside the factory simply have no raise.
           }
+        }
+        if (!raise) {
+          const legacy = legacyRaiseForToken(address);
+          if (legacy) raise = legacy as Address;
         }
         if (!cancelled) setData({ name: liveProjectName(name), symbol, decimals, totalSupply, raise });
       } catch (reason) {

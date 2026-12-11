@@ -26,7 +26,7 @@ import type {
 } from "./types";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
-const DEFAULT_RAISE = "0x269ab61dCC2B58a70944B56563F9EfcA401f4019";
+const DEFAULT_RAISE = "0x683Af637178fd7Dc15d00E39eCb682D59322a202";
 const DEFAULT_SITE = "https://pair-gilt.vercel.app";
 
 const RAISE_ADDRESS = (process.env.AGENT_RAISE?.trim() || DEFAULT_RAISE) as Address;

@@ -65,6 +65,31 @@ The browser wallet `0x6B65883Abb27f3f621449Cc0Cd302A864C443a00` created a live t
 7. The live NearHr raise was not touched. The test raise is not listed on `/builds`; NearHr remains the only surfaced project.
 8. Wallet balance after the two transactions: 0.00016283 ETH. The test draft was cleared from the browser.
 
+## New factory test
+
+A new Base Sepolia test suite is live:
+
+```
+Policy registry   0x52D8def569965d6b7CB4D5C6EB46E2CAA28aAe18
+Pool factory      0xfB8fd8F713A7F9a2360A2a9F026b52396E7aC10c
+Raise impl        0x19047b48672D2a1311a3d4783f354b0CF607EC2d
+Pair factory      0xC97F66f3E936AFD898fE8e706FCC63100a7409F1
+Mock stock        0xd1650553a8Ca75b47E3FA4d8A1e75645cAC88Bf5
+```
+
+A test raise was created, committed, and finalized:
+
+```
+Raise             0x5DE05119509DF104315aEF8Cf099bf62CdF31da9
+Project token     0x5335864B871957fbe8241AdbB3B30050596FDDdb
+Pool              0xD2B3BdBeE5948b7cfde388432dc748b688fDF42e
+LP locker         0x0d31d201d5Bf478ED8C2151cA1e275B5CAbafDd3
+```
+
+The raise is in `Success`, total raised is 0.00002 test ETH, the pool holds 150,000 project tokens and 1 stock token, and the locker holds 387298334620741688517 LP tokens. `cliffEnd` is 1828541091 and `vestEnd` is 1860077091. The treasury release before the cliff reverts with `locked`. The stock returns policy id 1 for all four scopes and the policy registry authorizes the pool. This exercises the LP lock and B20 preflight on chain.
+
+The live app now points at the new factory. The old factory remains on chain and its token, raise, and room links stay readable through the legacy map. The app still needs a production check after the Vercel environment change.
+
 ## Gaps
 
 1. The production OAuth start now reaches the Google account chooser with the production client. A full sign in was not completed because no credential was entered. The earlier `redirect_uri_mismatch` error is no longer reproduced at the consent entry.

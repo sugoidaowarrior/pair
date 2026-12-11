@@ -192,7 +192,7 @@ test("live agents expose NearHr, proof checks, Ethos, and SSE", { timeout: 90_00
   assert.equal(snapshot.proof.checks.length, 10);
   assert.equal(snapshot.signal.checks.length, 4);
   assert.equal(snapshot.raise.target, "800");
-  assert.equal(snapshot.raise.address.toLowerCase(), "0x269ab61dcc2b58a70944b56563f9efca401f4019");
+  assert.equal(snapshot.raise.address.toLowerCase(), "0x683af637178fd7dc15d00e39ecb682d59322a202");
   assert.equal(snapshot.site.url, "https://pair-gilt.vercel.app/builds/nearhr");
   assert.match(snapshot.proof.ethos.profileUrl, /app\.ethos\.network\/profile\/x\/SugoiDaowarrior/);
 
@@ -349,8 +349,8 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
     return;
   }
 
-  const token = "0xcF7B7ce0B2f4a71e11f3dE9856401BAa3fd71e47";
-  const raise = "0x269ab61dCC2B58a70944B56563F9EfcA401f4019";
+  const token = "0x9D91281b34d7afC83D52B7D46CefE732AFa4a584";
+  const raise = "0x683Af637178fd7Dc15d00E39eCb682D59322a202";
   const rpc = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC || undefined;
   const client = createPublicClient({ chain: baseSepolia, transport: http(rpc) });
 
@@ -406,7 +406,7 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
   assert.equal(hardCap, 800n * 10n ** 18n);
   assert.equal(totalRaised, 0n);
   assert.equal(state, 0);
-  assert.ok(founder && founder !== "0x0000000000000000000000000000000000000000");
+  assert.equal(founder.toLowerCase(), "0x509f19cd0ca81fa748ad6489a6e0bb4720b11a91");
   assert.ok(deadline > BigInt(Math.floor(Date.now() / 1000)));
 });
 

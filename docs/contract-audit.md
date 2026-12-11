@@ -1,6 +1,6 @@
 # Contract review
 
-Scope: `contracts/src` at the current working tree, the deployed Base Sepolia factory `0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2`, and the 26 tests in `contracts/test/Pair.t.sol` and `contracts/test/B20Policy.t.sol`. This is an internal review, not an external audit. The testnet contracts hold no real funds.
+Scope: `contracts/src` at the current working tree, the deployed Base Sepolia factory `0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2`, the new Base Sepolia test factory `0xC97F66f3E936AFD898fE8e706FCC63100a7409F1`, and the 26 tests in `contracts/test/Pair.t.sol` and `contracts/test/B20Policy.t.sol`. This is an internal review, not an external audit. The testnet contracts hold no real funds.
 
 ## Result
 
@@ -15,7 +15,30 @@ The test suite proves both paths. Four B20 tests cover an allowed pool, a blocke
 
 ## Deployment status
 
-The deployed factory `0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2` predates these changes. The existing NearHr raise, the PGC test raise, and their pools use the old implementation. The source is ready for a new factory deployment, but the live testnet demo has not been migrated. Setting `B20_POLICY_REGISTRY` is optional and zero on the testnet. On mainnet it must be the real policy registry, and the issuer or authorized participant must authorize the pool.
+The new app factory is live and the site now points at it:
+
+```
+Policy registry   0x52D8def569965d6b7CB4D5C6EB46E2CAA28aAe18
+Pool factory      0xfB8fd8F713A7F9a2360A2a9F026b52396E7aC10c
+Raise impl        0x19047b48672D2a1311a3d4783f354b0CF607EC2d
+Pair factory      0xC97F66f3E936AFD898fE8e706FCC63100a7409F1
+Mock stock        0xd1650553a8Ca75b47E3FA4d8A1e75645cAC88Bf5
+Live NearHr raise 0x683Af637178fd7Dc15d00E39eCb682D59322a202
+Live NearHr token 0x9D91281b34d7afC83D52B7D46CefE732AFa4a584
+```
+
+The old factory `0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2` and its NearHr and PGC raises remain on chain and are kept in the app as legacy links. The legacy raise is not LP locked and does not use the B20 registry. It is a read only historical reference, not the current app factory.
+
+A test raise was created, committed, and finalized on the new factory:
+
+```
+Raise             0x5DE05119509DF104315aEF8Cf099bf62CdF31da9
+Project token     0x5335864B871957fbe8241AdbB3B30050596FDDdb
+Pool              0xD2B3BdBeE5948b7cfde388432dc748b688fDF42e
+LP locker         0x0d31d201d5Bf478ED8C2151cA1e275B5CAbafDd3
+```
+
+The raise is in `Success`, the pool holds 150,000 project tokens and 1 stock token, and the locker holds the entire LP supply. `cliffEnd` is 1828541091 and `vestEnd` is 1860077091. `release` from the treasury before the cliff reverts with `locked`. The stock returns policy id 1 for all four scopes and the registry authorizes the pool. This proves the testnet policy path is live on the new test suite. The app now shows the new NearHr raise, while the old token, raise, and room links still work through the legacy map.
 
 ## Findings
 
@@ -23,7 +46,7 @@ The deployed factory `0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2` predates these
 
 `ProjectRaise.finalize` now adds liquidity to itself, creates an `LpLocker` for the treasury with a 365 day cliff and a 365 day linear release, and transfers every LP token into the locker. `LpLocker` has no owner and no early release path. `testLpCliffAndLinearRelease` proves the treasury cannot release before `cliffEnd`, receives zero at the cliff, about half at the midpoint, and the full amount at `vestEnd`.
 
-Remaining risk: this is only true for raises created through a factory whose implementation includes `LpLocker`. The deployed factory does not. A migration means a new implementation, a new factory, and a new raise.
+Remaining risk: this is only true for raises created through the new factory. The old factory and its legacy raises are not LP locked. The app now uses the new factory for new raises and keeps the old links as historical references.
 
 ### F2. Resolved in source: the B20 policy is checked before value moves
 
@@ -31,7 +54,7 @@ Remaining risk: this is only true for raises created through a factory whose imp
 
 `B20Policy.t.sol` proves a valid pool can add liquidity, and a policy denial blocks the pool as receiver, the pool as executor, and an unauthorized swap receiver.
 
-Remaining risk: the check is only as good as the registry and the issuer authorization. The testnet `MockStock` has no policy. Mainnet needs the real registry, a pool that the issuer allows, and a fallback path if the issuer changes the policy.
+Remaining risk: the check is only as good as the registry and the issuer authorization. The testnet registry allows every account and the testnet stock returns fixed policy ids, so the path is exercised but not a real policy. Mainnet needs the real registry, a pool that the issuer allows, and a fallback path if the issuer changes the policy.
 
 ### F3. Medium: the token model differs from the initial PDF
 
@@ -81,8 +104,8 @@ Recommendation: add a `deadline` argument and revert when it has passed.
 
 ## Test gaps
 
-There is no invariant or fuzz suite. There is no fork test against the real B20 policy. There is no test for founder or treasury voting, a per wallet cap, or a preclose refund. There is no external audit and no legal opinion. The current suite is a strong testnet suite, not a mainnet assurance package. The new contracts are not deployed to Base Sepolia yet.
+There is no invariant or fuzz suite. There is no fork test against the real B20 policy. There is no test for founder or treasury voting, a per wallet cap, or a preclose refund. There is no external audit and no legal opinion. The current suite is a strong testnet suite, not a mainnet assurance package. The new test suite is deployed and the app is migrated; the old legacy raises remain on the old factory.
 
 ## Verdict
 
-The testnet loop is sound for a demo. The two highest technical gaps are fixed in source and covered by tests. Mainnet still needs the real registry, the issuer authorization, the token model decision, the governance guards, a legal wrapper, and an external audit. The deployed demo managed by the old factory should be migrated before any new raise is described as LP locked or policy checked.
+The testnet loop is sound for a demo. The two highest technical gaps are fixed in source, covered by tests, and exercised on a new Base Sepolia test raise. Mainnet still needs the real registry, the issuer authorization, the token model decision, the governance guards, a legal wrapper, and an external audit. The app now uses the new factory; the old raises remain as legacy references.
