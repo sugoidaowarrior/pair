@@ -34,6 +34,8 @@ export function RolePicker({
 }) {
   const [role, setRole] = useState<WorkspaceRole>(initialRole);
   const [displayName, setDisplayName] = useState("");
+  const [noticeAck, setNoticeAck] = useState(false);
+  const [noticeError, setNoticeError] = useState<string | null>(null);
   const cleanName = displayName.replace(/\s+/g, " ").trim().slice(0, 32);
   const query = new URLSearchParams({ role });
   if (nextPath) query.set("next", nextPath);
@@ -41,6 +43,31 @@ export function RolePicker({
 
   return (
     <>
+      <div className="jurisdiction-warning" role="alert">
+        <div className="jurisdiction-warning-head">
+          <span className="jurisdiction-warning-tag">US trading restriction</span>
+          <b>Do not continue if you are in the United States.</b>
+        </div>
+        <p>
+          PAIR is a Base Sepolia testnet demo. It does not offer real stock, real funds, or trading to US persons.
+        </p>
+        <label className="jurisdiction-ack">
+          <input
+            type="checkbox"
+            checked={noticeAck}
+            onChange={(event) => {
+              setNoticeAck(event.target.checked);
+              if (event.target.checked) setNoticeError(null);
+            }}
+          />
+          <span>I am outside the United States and understand this is a testnet demo with no real stock or funds.</span>
+        </label>
+        {noticeError && (
+          <p className="jurisdiction-error" role="alert">
+            {noticeError}
+          </p>
+        )}
+      </div>
       <label className="auth-name">
         <span>Your name</span>
         <input
@@ -71,7 +98,17 @@ export function RolePicker({
           );
         })}
       </div>
-      <a className="auth-btn primary auth-google" href={`/api/auth/google/start?${query.toString()}`}>
+      <a
+        className={`auth-btn primary auth-google${noticeAck ? "" : " is-locked"}`}
+        href={noticeAck ? `/api/auth/google/start?${query.toString()}` : "#"}
+        aria-disabled={!noticeAck}
+        onClick={(event) => {
+          if (!noticeAck) {
+            event.preventDefault();
+            setNoticeError("Confirm the US trading notice before you continue.");
+          }
+        }}
+      >
         <span className="mark">
           <GoogleMark />
         </span>

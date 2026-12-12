@@ -118,6 +118,10 @@ test("public routes and NearHr positioning", { timeout: 60_000 }, async () => {
   const signinHtml = await body(signin);
   assert.match(signinHtml, /Your name/);
   assert.match(signinHtml, /How the room will see you/);
+  const signinText = visible(signinHtml);
+  assert.match(signinText, /US trading restriction/);
+  assert.match(signinText, /outside the United States/);
+  assert.match(signinHtml, /jurisdiction-warning/);
 
   const legal = await get("/legal");
   assert.equal(legal.status, 200);

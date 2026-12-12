@@ -46,7 +46,7 @@ Final Partner you are submitting with: None
 
 Deployment status: Base Sepolia Testnet (not judged less favorably)
 
-Tokenized Stocks Integrated: NVDAc
+Tokenized Stocks Integrated: Other: NVDAc Test Stock on Base Sepolia, not the live B20 NVDAc token
 
 App / Protocol Contract Address(es) on Base:
 
@@ -133,6 +133,14 @@ The live NearHr raise was created by 0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91.
 The contract pays the founder the 30 percent cash tranche. It does not pay a separate founder salary from the project treasury. That rule is deliberate and it is enforced by the contract.
 
 If you want the browser wallet to be the founder in the demo, do not change the live contract. The founder is fixed when a raise is created. Create a new raise from the connected browser wallet at /raise/new. The new raise will use the connected wallet as founder and the factory deployer as treasury.
+
+## Eligibility risks to resolve
+
+The app is testnet only, but it has no US block. The rules say projects that enable trading for US users are out of scope. Testnet may reduce the risk, but the app does not enforce it. The clean fix is a US block on the raise and swap routes before you submit. If you do not add one, do not claim that US users are excluded.
+
+The live raise has 0 ETH and no pool. The stock pair is proven in the contract tests and in review, not in a live finalized pool. The form should say N/A for the pool.
+
+The NVDAc in this app is a MockStock named NVDAc Test Stock. It is not the live B20 NVDAc token. The packet selects Other and states that clearly. Do not select NVDAc as if it were the live token.
 
 ## X submission post draft
 
