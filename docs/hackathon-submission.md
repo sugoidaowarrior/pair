@@ -32,7 +32,7 @@ Your Twitter handle: @SugoiDaowarrior
 
 Project name: PAIR
 
-One liner on your project: PAIR is a stock paired launchpad on Base where founders raise against a working product, founder cash is capped at 30 percent of the raise, and every backer gets a room with the founder.
+One liner on your project: PAIR is a stock paired launchpad on Base where founders raise against a working product, founder cash is capped at 30 percent of the raise, and every backer gets a room with the founder. NearHr is the first live build on PAIR.
 
 Project socials: X at https://x.com/SugoiDaowarrior and GitHub at https://github.com/sugoidaowarrior/pair
 
@@ -129,6 +129,8 @@ I registered a Base Builder Code for the deployer wallet. It is bc_5k93u6r9. The
 ## Founder wallet note
 
 The live NearHr raise was created by 0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91. That is the founder wallet and it is where the 30 percent founder cash goes. The factory treasury is also that deployer address for this testnet suite, so the contract correctly blocks that address from milestone voting and from receiving a project budget. The live raise page now shows both the founder wallet and the connected wallet so the difference is visible.
+
+The contract pays the founder the 30 percent cash tranche. It does not pay a separate founder salary from the project treasury. That rule is deliberate and it is enforced by the contract.
 
 If you want the browser wallet to be the founder in the demo, do not change the live contract. The founder is fixed when a raise is created. Create a new raise from the connected browser wallet at /raise/new. The new raise will use the connected wallet as founder and the factory deployer as treasury.
 
