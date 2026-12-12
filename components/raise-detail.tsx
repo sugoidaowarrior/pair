@@ -747,6 +747,18 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
           <h2>{isFounder ? "Your raise." : "The founder side."}</h2>
           <div className="live-meta">
             <div>
+              <span>Founder wallet</span>
+              <b title={data.founder}>
+                {data.founder.slice(0, 6)}...{data.founder.slice(-4)}
+              </b>
+            </div>
+            <div>
+              <span>Connected wallet</span>
+              <b title={walletAddress ?? undefined}>
+                {walletAddress ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}` : "Not connected"}
+              </b>
+            </div>
+            <div>
               <span>Claimable now</span>
               <b>{formatEther(data.founderClaimable)} ETH</b>
             </div>
@@ -767,6 +779,13 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
             Founder cash is capped at 30 percent of the raise. The rest stays in the project treasury and needs a
             milestone budget vote.
           </p>
+          {!isFounder && walletAddress && (
+            <p className="live-note">
+              This raise was created by the founder wallet above. The connected wallet is different, so founder controls
+              stay hidden. A founder is fixed when the raise is created. To use the connected wallet as a founder, create
+              a new raise from it.
+            </p>
+          )}
           {isSuccess && data.founderTokenCliffEnd > BigInt(0) && (
             <p className="live-note">
               Founder tokens have a 12 month cliff, then a 36 month linear release. Milestone votes release cash and
