@@ -136,7 +136,7 @@ If you want the browser wallet to be the founder in the demo, do not change the 
 
 ## Eligibility risks to resolve
 
-The app is testnet only, but it has no US block. The rules say projects that enable trading for US users are out of scope. Testnet may reduce the risk, but the app does not enforce it. The clean fix is a US block on the raise and swap routes before you submit. If you do not add one, do not claim that US users are excluded.
+The app now shows a US trading restriction at sign up and requires an acknowledgement before Google sign in. That is a warning and a signup gate, not an IP geoblock. The rules say projects that enable trading for US users are out of scope. Testnet may reduce the risk, but the app does not enforce a country block. The clean fix is a US block on the raise and swap routes before you submit. If you do not add one, do not claim that US users are excluded.
 
 The live raise has 0 ETH and no pool. The stock pair is proven in the contract tests and in review, not in a live finalized pool. The form should say N/A for the pool.
 
