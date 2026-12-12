@@ -7,6 +7,7 @@ import {
   createWalletClient,
   formatEther,
   http,
+  isAddress,
   parseEther,
   type Address,
   type Transport,
@@ -25,6 +26,7 @@ import {
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
 import { assertPairChain } from "@/lib/chain-guard";
 import { LEGACY_RAISES } from "@/lib/live-project";
+import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
 import { explainTransactionError } from "@/lib/tx-errors";
 
 type RaiseData = {
@@ -40,6 +42,13 @@ type RaiseData = {
   pool: Address;
   founderClaimable: bigint;
   founderTokensUnlocked: bigint;
+  founderTokensClaimed: bigint;
+  founderTokenCliffEnd: bigint;
+  founderTokenVestEnd: bigint;
+  projectTreasury: bigint;
+  budgetRecipient: Address;
+  budgetAmount: bigint;
+  budgetMemo: string;
   nextMilestone: number;
   voteOpen: boolean;
   voteEnd: bigint;
@@ -68,6 +77,10 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
   const [walletBalance, setWalletBalance] = useState<bigint | null>(null);
   const [tx, setTx] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [budgetRecipient, setBudgetRecipient] = useState("");
+  const [budgetAmount, setBudgetAmount] = useState("");
+  const [budgetMemo, setBudgetMemo] = useState("");
+  const [budgetError, setBudgetError] = useState<string | null>(null);
 
   const rpcUrl = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC;
   const publicClient = useMemo(
@@ -101,6 +114,13 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
         pool,
         founderClaimable,
         founderTokensUnlocked,
+        founderTokensClaimed,
+        founderTokenCliffEnd,
+        founderTokenVestEnd,
+        projectTreasury,
+        budgetRecipient,
+        budgetAmount,
+        budgetMemo,
         nextMilestone,
         voteOpen,
         voteEnd,
@@ -124,6 +144,15 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
         publicClient.readContract({ address, abi: raiseAbi, functionName: "pool" }),
         publicClient.readContract({ address, abi: raiseAbi, functionName: "founderClaimable" }),
         publicClient.readContract({ address, abi: raiseAbi, functionName: "founderTokensUnlocked" }),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "founderTokensClaimed" }).catch(() => BigInt(0)),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "founderTokenCliffEnd" }).catch(() => BigInt(0)),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "founderTokenVestEnd" }).catch(() => BigInt(0)),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "projectTreasury" }).catch(() => BigInt(0)),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "budgetRecipient" }).catch(
+          () => "0x0000000000000000000000000000000000000000" as Address
+        ),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "budgetAmount" }).catch(() => BigInt(0)),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "budgetMemo" }).catch(() => ""),
         publicClient.readContract({ address, abi: raiseAbi, functionName: "nextMilestone" }),
         publicClient.readContract({ address, abi: raiseAbi, functionName: "voteOpen" }),
         publicClient.readContract({ address, abi: raiseAbi, functionName: "voteEnd" }),
@@ -197,6 +226,13 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
         pool,
         founderClaimable,
         founderTokensUnlocked,
+        founderTokensClaimed,
+        founderTokenCliffEnd,
+        founderTokenVestEnd,
+        projectTreasury,
+        budgetRecipient,
+        budgetAmount,
+        budgetMemo,
         nextMilestone,
         voteOpen,
         voteEnd,
@@ -230,6 +266,12 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
     const node = document.getElementById("commit-error");
     node?.scrollIntoView({ block: "center" });
   }, [formError]);
+
+  useEffect(() => {
+    if (!budgetError) return;
+    const node = document.getElementById("budget-error");
+    node?.scrollIntoView({ block: "center" });
+  }, [budgetError]);
 
   async function run(
     action: (wallet: PairWallet, account: PrivateKeyAccount) => Promise<`0x${string}`>,
@@ -310,7 +352,9 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
     hasContribution &&
     !data.hasVoted;
   const canWithdraw = isFounder && isSuccess && data.founderClaimable > BigInt(0);
-  const canOpen = isFounder && isSuccess && !data.voteOpen && data.nextMilestone <= 3;
+  const canClaimFounderTokens =
+    isFounder && isSuccess && !isLegacy && data.founderTokensUnlocked > BigInt(0);
+  const canOpen = isFounder && isSuccess && !isLegacy && !data.voteOpen && data.nextMilestone <= 3;
   const canFinalizeVote = isSuccess && data.voteOpen && now >= Number(data.voteEnd);
 
   function commit() {
@@ -361,6 +405,54 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
           value
         }),
       setFormError
+    );
+  }
+
+  function openBudgetVote() {
+    if (!data) return;
+    setBudgetError(null);
+    const clean = budgetAmount.trim();
+    let value = BigInt(0);
+    if (clean) {
+      try {
+        value = parseEther(clean);
+      } catch {
+        setBudgetError("Enter a valid budget amount, for example 0.02.");
+        return;
+      }
+    }
+    if (value < BigInt(0)) {
+      setBudgetError("The budget cannot be negative.");
+      return;
+    }
+    if (value > data.projectTreasury) {
+      setBudgetError(
+        `The project treasury has ${formatEther(data.projectTreasury)} ETH. Enter a smaller budget or zero.`
+      );
+      return;
+    }
+    const recipient = budgetRecipient.trim();
+    if (value > BigInt(0) && !isAddress(recipient)) {
+      setBudgetError("Enter the vendor or project wallet that should receive the budget.");
+      return;
+    }
+    if (value > BigInt(0) && recipient.toLowerCase() === data.founder.toLowerCase()) {
+      setBudgetError("The budget cannot be paid to the founder wallet. Use a vendor or project wallet.");
+      return;
+    }
+    if (budgetMemo.trim().length > 180) {
+      setBudgetError("Keep the budget memo at 180 characters or fewer.");
+      return;
+    }
+    void run(
+      (wallet) =>
+        wallet.writeContract({
+          address,
+          abi: raiseAbi,
+          functionName: "openMilestoneVote",
+          args: [value > BigInt(0) ? (recipient as Address) : "0x0000000000000000000000000000000000000000", value, budgetMemo.trim()]
+        }),
+      setBudgetError
     );
   }
 
@@ -484,9 +576,9 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
                   </div>
                 )}
                 {walletBalance === BigInt(0) && (
-                  <Link className="link-btn" href="/wallet">
-                    Get testnet ETH for this wallet
-                  </Link>
+                  <a className="link-btn" href={FAUCET_URL} target="_blank" rel="noreferrer">
+                    Get testnet ETH at the {FAUCET_LABEL}
+                  </a>
                 )}
                 <button className="btn btn-primary" type="button" disabled={busy} onClick={commit}>
                   {busy ? "Signing..." : "Commit ETH"}
@@ -584,6 +676,17 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
               </div>
             ))}
           </div>
+          {data.voteOpen && (
+            <div className="live-budget-note">
+              <b>Budget on the table</b>
+              <span>
+                {data.budgetAmount > BigInt(0)
+                  ? `${formatEther(data.budgetAmount)} ETH to ${data.budgetRecipient.slice(0, 6)}...${data.budgetRecipient.slice(-4)}`
+                  : "No project treasury spend attached to this vote"}
+              </span>
+              {data.budgetMemo && <small>{data.budgetMemo}</small>}
+            </div>
+          )}
           {canVote && (
             <div className="live-vote">
               <div className="live-note">
@@ -648,10 +751,28 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
               <b>{formatEther(data.founderClaimable)} ETH</b>
             </div>
             <div>
-              <span>Founder tokens unlocked</span>
+              <span>Claimable founder tokens</span>
               <b>{formatEther(data.founderTokensUnlocked)} {data.symbol}</b>
             </div>
+            <div>
+              <span>Founder tokens claimed</span>
+              <b>{formatEther(data.founderTokensClaimed)} {data.symbol}</b>
+            </div>
+            <div>
+              <span>Project treasury</span>
+              <b>{formatEther(data.projectTreasury)} ETH</b>
+            </div>
           </div>
+          <p className="live-note">
+            Founder cash is capped at 30 percent of the raise. The rest stays in the project treasury and needs a
+            milestone budget vote.
+          </p>
+          {isSuccess && data.founderTokenCliffEnd > BigInt(0) && (
+            <p className="live-note">
+              Founder tokens have a 12 month cliff, then a 36 month linear release. Milestone votes release cash and
+              project budgets; they do not release founder tokens early.
+            </p>
+          )}
           <div className="live-actions">
             {canWithdraw && (
               <button
@@ -667,19 +788,78 @@ export function RaiseDetail({ address, user }: { address: Address; user: Session
                 Withdraw the tranche
               </button>
             )}
-            {canOpen && (
+            {canClaimFounderTokens && (
               <button
-                className="btn btn-ghost"
+                className="btn btn-primary"
                 type="button"
                 disabled={busy}
                 onClick={() =>
                   void run((wallet) =>
-                    wallet.writeContract({ address, abi: raiseAbi, functionName: "openMilestoneVote" })
+                    wallet.writeContract({ address, abi: raiseAbi, functionName: "claimFounderTokens" })
                   )
                 }
               >
-                Open milestone {data.nextMilestone} vote
+                Claim founder tokens
               </button>
+            )}
+            {canOpen && (
+              <div className="live-budget">
+                <div className="live-budget-head">
+                  <b>Milestone {data.nextMilestone} budget</b>
+                  <span>Project treasury: {formatEther(data.projectTreasury)} ETH</span>
+                </div>
+                <label className="form-field">
+                  <span>Vendor or project wallet</span>
+                  <input
+                    className={`live-input${budgetError ? " is-invalid" : ""}`}
+                    value={budgetRecipient}
+                    onChange={(event) => {
+                      setBudgetRecipient(event.target.value);
+                      if (budgetError) setBudgetError(null);
+                    }}
+                    placeholder="0x..."
+                    spellCheck={false}
+                  />
+                </label>
+                <label className="form-field">
+                  <span>Budget (ETH)</span>
+                  <input
+                    className="live-input"
+                    value={budgetAmount}
+                    onChange={(event) => {
+                      setBudgetAmount(event.target.value);
+                      if (budgetError) setBudgetError(null);
+                    }}
+                    placeholder="0.05"
+                    inputMode="decimal"
+                  />
+                </label>
+                <label className="form-field">
+                  <span>Memo</span>
+                  <input
+                    className="live-input"
+                    value={budgetMemo}
+                    onChange={(event) => {
+                      setBudgetMemo(event.target.value);
+                      if (budgetError) setBudgetError(null);
+                    }}
+                    placeholder="Audit, payroll, infrastructure"
+                    maxLength={180}
+                  />
+                </label>
+                {budgetError && (
+                  <div id="budget-error" className="form-error" role="alert" aria-live="assertive">
+                    {budgetError}
+                  </div>
+                )}
+                <button className="btn btn-primary" type="button" disabled={busy} onClick={openBudgetVote}>
+                  {busy ? "Opening..." : `Open milestone ${data.nextMilestone} vote`}
+                </button>
+                <p className="live-note">
+                  Leave the budget at zero to vote on the milestone alone. A budget can only be paid to a vendor or
+                  project wallet, never to the founder wallet.
+                </p>
+              </div>
             )}
           </div>
           {!isFounder && <p className="live-note">Only the founder wallet can withdraw and open votes.</p>}

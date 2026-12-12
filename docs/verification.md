@@ -9,7 +9,7 @@ npm run test:app
 npm run test:contracts
 ```
 
-Current result: 9 app tests pass, 26 contract tests pass, and the production build passes.
+Current result: 9 app tests pass, 31 contract tests pass, and the production build passes.
 
 The app suite covers:
 
@@ -67,17 +67,19 @@ The browser wallet `0x6B65883Abb27f3f621449Cc0Cd302A864C443a00` created a live t
 
 ## New factory test
 
-A new Base Sepolia test suite is live:
+The current app suite is live:
 
-```
+```text
 Policy registry   0x52D8def569965d6b7CB4D5C6EB46E2CAA28aAe18
-Pool factory      0xfB8fd8F713A7F9a2360A2a9F026b52396E7aC10c
-Raise impl        0x19047b48672D2a1311a3d4783f354b0CF607EC2d
-Pair factory      0xC97F66f3E936AFD898fE8e706FCC63100a7409F1
-Mock stock        0xd1650553a8Ca75b47E3FA4d8A1e75645cAC88Bf5
+Pool factory      0x9b80B3F1F196FB4b46dD203f07d327771fe7f899
+Raise impl        0x260038CD031c9D91ed2cA991b5BA966F89B32df5
+Pair factory      0xAf1a697229f4626CEfB75C5fe7151498c5935E05
+Mock stock        0x0F1Ce13781C556c8E1bA6DbA2295e7F5c34496c4
+Live NearHr raise 0x235b5B842A944527376eF57206bf11FF2C039efe
+Live NearHr token 0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B
 ```
 
-A test raise was created, committed, and finalized:
+An earlier test raise was created, committed, and finalized on the previous suite:
 
 ```
 Raise             0x5DE05119509DF104315aEF8Cf099bf62CdF31da9
@@ -88,12 +90,12 @@ LP locker         0x0d31d201d5Bf478ED8C2151cA1e275B5CAbafDd3
 
 The raise is in `Success`, total raised is 0.00002 test ETH, the pool holds 150,000 project tokens and 1 stock token, and the locker holds 387298334620741688517 LP tokens. `cliffEnd` is 1828541091 and `vestEnd` is 1860077091. The treasury release before the cliff reverts with `locked`. The stock returns policy id 1 for all four scopes and the policy registry authorizes the pool. This exercises the LP lock and B20 preflight on chain.
 
-The live app now points at the new factory. The old factory remains on chain and its token, raise, and room links stay readable through the legacy map. The app still needs a production check after the Vercel environment change.
+The live app now points at the current factory. The previous cash capped factory and the old factory remain on chain and their token, raise, and room links stay readable through the legacy map. The app still needs a production check after the Vercel environment change.
 
 ## Gaps
 
 1. The production OAuth start now reaches the Google account chooser with the production client. A full sign in was not completed because no credential was entered. The earlier `redirect_uri_mismatch` error is no longer reproduced at the consent entry.
-2. A full raise finalize, claim, and milestone vote was not run against the live test raise because its deadline is in the future. Those paths are covered by the 26 contract tests.
+2. A full raise finalize, claim, and milestone vote was not run against the live test raise because its deadline is in the future. Those paths are covered by the 31 contract tests.
 
 ## Scope comparison
 

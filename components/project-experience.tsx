@@ -164,8 +164,8 @@ export function ProjectExperience({
                 <span>Treasury 5%</span>
               </div>
               <div className="cap-note">
-                Founder tokens unlock 10% per milestone. No founder tokens at close. Investor tokens release on
-                claim. Liquidity is paired with NVDAc.
+                Founder tokens have a 12 month cliff, then a 36 month linear release. No founder tokens at close.
+                Investor tokens release on claim. Liquidity is paired with NVDAc.
               </div>
             </section>
 
@@ -341,48 +341,59 @@ export function ProjectExperience({
               <div className="eyebrow">Tranches</div>
               <h2>Capital unlocks on evidence.</h2>
               <p>
-                The raise is released in four tranches. The first tranche funds the build. The rest needs evidence
-                and a vote.
+                Founder cash is capped at 30 percent of the raise: 10 percent at close, 10 percent after M1, and 10
+                percent after M2. The other 70 percent stays in the project treasury and needs a milestone budget
+                vote.
               </p>
             </section>
             <div className="milestone">
-              <span className="m">Close / 30%</span>
+              <span className="m">Close / 10%</span>
               <div>
                 <h3>Ship the payroll console</h3>
                 <p>Released when the raise closes. The live desk is already open.</p>
               </div>
               <span className="amt">
-                <b>240 ETH</b>Released
+                <b>80 ETH</b>Released
               </span>
             </div>
             <div className="milestone">
-              <span className="m">M1 / 30%</span>
+              <span className="m">M1 / 10%</span>
               <div>
                 <h3>First payroll cycle and ten workspaces</h3>
                 <p>Vote opens after close. Evidence is the payroll run and the customer record.</p>
               </div>
               <span className="amt">
-                <b>240 ETH</b>Voting
+                <b>80 ETH</b>Voting
               </span>
             </div>
             <div className="milestone">
-              <span className="m">M2 / 20%</span>
+              <span className="m">M2 / 10%</span>
               <div>
                 <h3>Invoice factoring and more payout rails</h3>
                 <p>Locked until M1 passes.</p>
               </div>
               <span className="amt">
-                <b>160 ETH</b>Locked
+                <b>80 ETH</b>Locked
               </span>
             </div>
             <div className="milestone">
-              <span className="m">M3 / 20%</span>
+              <span className="m">M3 / 0%</span>
               <div>
                 <h3>New markets and a second payroll rail</h3>
-                <p>Locked until M2 passes.</p>
+                <p>The final milestone releases no founder cash. Founder tokens follow the time vest, not a vote.</p>
               </div>
               <span className="amt">
-                <b>160 ETH</b>Locked
+                <b>0 ETH</b>Final gate
+              </span>
+            </div>
+            <div className="milestone">
+              <span className="m">Treasury / 70%</span>
+              <div>
+                <h3>Project budget</h3>
+                <p>Vendors and project costs are paid from the treasury by milestone budget votes.</p>
+              </div>
+              <span className="amt">
+                <b>560 ETH</b>Budget votes
               </span>
             </div>
             <p className="fine">The founder may buy unsold supply at the same price with investor approval.</p>
@@ -491,7 +502,7 @@ export function ProjectExperience({
               <span>Liquidity 15%</span>
               <span>Treasury 5%</span>
             </div>
-            <div className="cap-note">Founder tokens unlock 10% per milestone. Treasury tokens do not vote.</div>
+            <div className="cap-note">Founder tokens have a 12 month cliff, then a 36 month linear release. Treasury tokens do not vote.</div>
             <button className="link-btn mt2" type="button" onClick={openCapTable}>
               Open the cap table <span aria-hidden="true">→</span>
             </button>

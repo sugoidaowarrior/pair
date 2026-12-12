@@ -15,6 +15,7 @@ import type { PrivateKeyAccount } from "viem/accounts";
 import type { SessionUser } from "@/lib/auth";
 import { ensureWallet, getWalletAccount, type StoredWallet } from "@/lib/wallet";
 import { assertPairChain } from "@/lib/chain-guard";
+import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
 import { explainTransactionError } from "@/lib/tx-errors";
 
 type SendState = "idle" | "sending" | "sent" | "confirmed" | "error";
@@ -251,11 +252,11 @@ export function WalletPanel({ user }: { user: SessionUser }) {
           <p className="fine">Base Sepolia only. This wallet has no real value.</p>
           <a
             className="link-btn"
-            href="https://www.coinbase.com/faucets/base-ethereum-sepolia-faucet"
+            href={FAUCET_URL}
             target="_blank"
             rel="noreferrer"
           >
-            Get testnet ETH <span aria-hidden="true">→</span>
+            Get testnet ETH at the {FAUCET_LABEL} <span aria-hidden="true">→</span>
           </a>
           {balanceState === "error" && <div className="wallet-alert">The balance could not be read. Try refresh.</div>}
         </section>

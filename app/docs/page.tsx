@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { explorerAddress } from "@/lib/contracts";
 import { LIVE_PROJECT } from "@/lib/live-project";
+import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
 
 export const metadata = {
   title: "Documentation / PAIR",
@@ -9,9 +10,9 @@ export const metadata = {
     "The PAIR operating manual: the stock paired raise, the token terms, the proof agents, the contracts, the track fit, and the test evidence."
 };
 
-const factory = "0xC97F66f3E936AFD898fE8e706FCC63100a7409F1";
-const stock = "0xd1650553a8Ca75b47E3FA4d8A1e75645cAC88Bf5";
-const poolFactory = "0xfB8fd8F713A7F9a2360A2a9F026b52396E7aC10c";
+const factory = "0xAf1a697229f4626CEfB75C5fe7151498c5935E05";
+const stock = "0x0F1Ce13781C556c8E1bA6DbA2295e7F5c34496c4";
+const poolFactory = "0x9b80B3F1F196FB4b46dD203f07d327771fe7f899";
 
 const contracts = [
   { label: "Factory", value: factory, note: "Creates a project token and a raise." },
@@ -121,7 +122,7 @@ export default function DocsPage() {
                   ["II", "Pair", "Create the project token and pair it with the test stock. Supply is fixed at 1,000,000."],
                   ["III", "Raise", "Commit testnet ETH between the soft cap and the hard cap. If the soft cap misses, the raise can refund."],
                   ["IV", "Prove", "The proof agent reads the founder and the build. The signal agent reads the room around it. The dossier shows every gate."],
-                  ["V", "Unlock", "The raise closes the first founder cash tranche at 30 percent. Later cash tranches wait for milestone votes."]
+                  ["V", "Unlock", "The close releases 10 percent of the raise to founder cash. M1 and M2 release 10 percent each. The other 70 percent stays in the project treasury and needs a milestone budget vote."]
                 ].map(([number, title, copy]) => (
                   <div className="docs-step" key={number}>
                     <span className="docs-step-number">{number}</span>
@@ -132,6 +133,13 @@ export default function DocsPage() {
                   </div>
                 ))}
               </div>
+              <p className="docs-note">
+                Need testnet ETH? Use the{" "}
+                <a href={FAUCET_URL} target="_blank" rel="noreferrer">
+                  {FAUCET_LABEL}
+                </a>
+                . Fund the browser wallet before you commit or launch.
+              </p>
               <p className="docs-note">
                 The raise is denominated in testnet ETH. USDC is the NearHr payroll payout rail, not the raise currency.
               </p>
@@ -154,13 +162,18 @@ export default function DocsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>Founder</td><td>30%</td><td>Locked. Released only when milestone votes pass. The close unlocks cash, not founder tokens.</td></tr>
+                    <tr><td>Founder</td><td>30%</td><td>12 month cliff, then 36 month linear release. No founder tokens at close.</td></tr>
                     <tr><td>Investors</td><td>50%</td><td>Claimed after the raise succeeds</td></tr>
                     <tr><td>Liquidity</td><td>15%</td><td>Paired with the test stock when the raise finalizes</td></tr>
                     <tr><td>Treasury</td><td>5%</td><td>Protocol reserve</td></tr>
                   </tbody>
                 </table>
               </div>
+              <p className="docs-note">
+                Founder cash is capped at 30 percent of the raise: 10 percent at close and 10 percent after each of the
+                first two milestone votes. The remaining 70 percent is project treasury. Each milestone vote also
+                approves a budget recipient and amount, and the founder wallet cannot receive that budget.
+              </p>
               <div className="docs-columns">
                 <div>
                   <h3>Founder guardrail</h3>
@@ -239,7 +252,7 @@ export default function DocsPage() {
                 ))}
               </div>
               <p className="docs-note">
-                The contracts have 26 Foundry tests. They are not audited. The testnet assets have no real value.
+                The contracts have 31 Foundry tests. They are not audited. The testnet assets have no real value.
               </p>
             </section>
 
@@ -294,7 +307,7 @@ export default function DocsPage() {
               </div>
               <p className="docs-note">
                 The app suite needs the production build running. The contract suite uses Foundry. The current record is
-                9 app tests and 26 contract tests. The onchain smoke test, transaction hashes, gas used, and the live
+                9 app tests and 31 contract tests. The onchain smoke test, transaction hashes, gas used, and the live
                 readback are in the verification record on GitHub.
               </p>
             </section>
@@ -305,7 +318,7 @@ export default function DocsPage() {
               <div className="docs-limits">
                 <p>No KYC is a testnet choice. It is not a mainnet compliance plan.</p>
                 <p>No real funds. The test stock and the project tokens have no value.</p>
-                <p>No external audit. The contracts pass all 26 tests and have an internal review in <a href="https://github.com/sugoidaowarrior/pair/blob/main/docs/contract-audit.md">the contract review</a>. They are not ready for mainnet money.</p>
+                <p>No external audit. The contracts pass all 31 tests and have an internal review in <a href="https://github.com/sugoidaowarrior/pair/blob/main/docs/contract-audit.md">the contract review</a>. They are not ready for mainnet money.</p>
                 <p>No securities offer. The project token is likely a security in most markets. A mainnet launch needs counsel, a legal wrapper, and a transfer policy.</p>
                 <p>No exchange claim. A stock and token pool is a secondary market in two assets. Mainnet needs a legal review.</p>
               </div>

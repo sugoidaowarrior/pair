@@ -19,12 +19,12 @@ This compares the initial research monograph and `docs/testnet_scope.md` with th
 | Screens | Seven screens: Explore, Builds, Project, Room, Dashboard, Sign in, Design | Those screens plus docs, agents, investor desk, token studio, and wallet | Present, expanded |
 | Room | Founder update, investor question, founder answer, system notice, pinned milestone | Shared feed, evidence link, video room, roster, chat, screen share controls | Shared feed and video verified |
 | Room access | Investors only, server side position check | Wallet signature plus contribution or token balance; founder address allowed | Implemented |
-| Contract deployment | Not deployed or audited | New app factory and new NearHr raise are live; old factory is legacy; 26 tests pass | Testnet and source |
+| Contract deployment | Not deployed or audited | Current app factory and new NearHr raise are live; prior cash capped suite is previous; legacy factory is old; 31 tests pass | Testnet and source |
 | Token supply | 22,831,050 | 1,000,000 | Differs |
 | Allocation | 30 percent founder, 15 percent investors, 25 percent treasury, 20 percent platform reserve, 10 percent community | 30 percent founder, 50 percent investors, 15 percent liquidity, 5 percent treasury | Differs |
-| Founder lock | Three milestone unlocks | Three milestone unlocks of 100,000 tokens each | Present |
-| Tranches | 30, 30, 20, 20 percent of the raise | 30 percent at close, then 30, 20, 20 percent by vote | Present |
-| Vote guards | 10 percent wallet cap, 20 percent quorum, founder and treasury excluded | No wallet cap, configurable quorum, founder and treasury not excluded | Missing |
+| Founder lock | Three milestone unlocks | 12 month cliff, then 36 month linear release | Implemented |
+| Tranches | 30, 30, 20, 20 percent of the raise | 10 percent at close, 10 percent after M1, 10 percent after M2, 70 percent project treasury | Implemented |
+| Vote guards | 10 percent wallet cap, 20 percent quorum, founder and treasury excluded | Founder and treasury excluded; no wallet cap; configurable quorum | Partial |
 | Raise asset | Test USDC | Testnet ETH | Differs |
 | Pair seed | 20 percent of the raise, LP locked 12 months | Arbitrary stock liquidity, LP held by `LpLocker` with a 365 day cliff plus a 365 day linear release; the new test raise proves it | Implemented and tested on testnet, app not migrated |
 | Platform fee | 3 to 5 percent | None | Missing |
@@ -41,15 +41,16 @@ This compares the initial research monograph and `docs/testnet_scope.md` with th
 3. Added a two user room test to the app suite. The suite is now 9 tests.
 4. Added the private room gate: a wallet signs a room message, the server verifies the signature, and the server reads the raise contribution, the founder address, or the project token balance on Base Sepolia.
 5. Added `LpLocker` with a 365 day cliff followed by a 365 day linear release and changed `ProjectRaise.finalize` to lock the LP.
-6. Added `IB20.sol`, policy preflight in `PairPool`, registry wiring in `PoolFactory`, and four B20 tests. The contract suite is now 26 tests.
-7. Corrected the home page from the old empty floor to the live NearHr state and sent both build calls to `/builds/nearhr`.
-8. Added the Docs link to the home navigation and footer.
+6. Added `IB20.sol`, policy preflight in `PairPool`, registry wiring in `PoolFactory`, and four B20 tests. The contract suite is now 31 tests.
+7. Added the 30 percent founder cash cap, the 70 percent project treasury, the milestone budget vote, and the 12 month cliff plus 36 month linear founder token vest.
+8. Corrected the home page from the old empty floor to the live NearHr state and sent both build calls to `/builds/nearhr`.
+9. Added the Docs link to the home navigation and footer.
 
 ## What is still honestly missing
 
 1. The old legacy raises still use the old factory. The new factory, new NearHr raise, test raise, LP locker, and policy registry are live, and the app uses the new factory. The old token, raise, and room links remain readable as historical references.
 2. The contract token model is not the PDF model. The current cap table, the platform reserve, the community allocation, and the platform fee are not implemented.
-3. The founder and treasury can vote if they contribute. There is no 10 percent wallet cap and no 20 percent quorum floor.
+3. Founder and treasury are excluded from milestone votes. There is no 10 percent wallet cap and no 20 percent quorum floor.
 4. The raise is in testnet ETH, not test USDC.
 5. The human review flag is not implemented.
 6. The traction target of three projects and 100 wallets is not met. NearHr is the only surfaced project.
@@ -57,8 +58,8 @@ This compares the initial research monograph and `docs/testnet_scope.md` with th
 ## Verification
 
 1. App suite: 9 tests pass. The gate page, a signed access cookie, shared room posts, and a second user read are covered.
-2. Contract suite: 26 tests pass. The LP lock, allowed policy path, blocked pool receiver, blocked pool executor, and blocked swap receiver are covered.
-3. App migration: the factory is the new `0xC97F66f3E936AFD898fE8e706FCC63100a7409F1`, the live NearHr token is `0x9D91281b34d7afC83D52B7D46CefE732AFa4a584`, and the raise is `0x683Af637178fd7Dc15d00E39eCb682D59322a202`.
+2. Contract suite: 31 tests pass. The founder cash cap, the project treasury budget vote, the founder token cliff and linear vest, the LP lock, the allowed policy path, blocked pool receiver, blocked pool executor, and blocked swap receiver are covered.
+3. App migration: the factory is the current `0xAf1a697229f4626CEfB75C5fe7151498c5935E05`, the live NearHr token is `0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B`, and the raise is `0x235b5B842A944527376eF57206bf11FF2C039efe`.
 4. Legacy links: the old NearHr token `0xcF7B7ce0B2f4a71e11f3dE9856401BAa3fd71e47` still resolves through the legacy map, as does the PGC gas check token.
 5. Room gate: a generated wallet with a real PGC contribution signed the room message, the server verified it, and the local room page opened without the gate. A random wallet with no position was rejected with 403.
 6. Room feed: before the gate was added, two users with access cookies posted and read each other's messages. The gate now wraps the same feed.

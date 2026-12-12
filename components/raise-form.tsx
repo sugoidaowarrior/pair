@@ -16,6 +16,7 @@ import type { SessionUser } from "@/lib/auth";
 import { PAIR_FACTORY, explorerTx, factoryAbi, isPairConfigured } from "@/lib/contracts";
 import { assertPairChain } from "@/lib/chain-guard";
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
+import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
 
 type RaiseDraft = {
   name: string;
@@ -299,11 +300,11 @@ export function RaiseForm({ user }: { user: SessionUser }) {
         <div className="wallet-strip-side">
           <b>{balance !== null ? `${formatEther(balance)} ETH` : "..."}</b>
           <a
-            href="https://www.coinbase.com/faucets/base-ethereum-sepolia-faucet"
+            href={FAUCET_URL}
             target="_blank"
             rel="noreferrer"
           >
-            Get testnet ETH <span aria-hidden="true">→</span>
+            Get testnet ETH at the {FAUCET_LABEL} <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>

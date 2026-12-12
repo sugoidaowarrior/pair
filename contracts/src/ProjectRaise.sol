@@ -17,6 +17,8 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
 
     uint256 public constant LP_CLIFF_PERIOD = 365 days;
     uint256 public constant LP_VEST_PERIOD = 365 days;
+    uint256 public constant FOUNDER_CLIFF_PERIOD = 365 days;
+    uint256 public constant FOUNDER_VEST_PERIOD = 3 * 365 days;
 
     enum State {
         Active,
@@ -29,13 +31,12 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     uint256 public constant INVESTOR_TOKENS = 500_000 ether;
     uint256 public constant LIQUIDITY_TOKENS = 150_000 ether;
     uint256 public constant TREASURY_TOKENS = 50_000 ether;
-    uint256 public constant MILESTONE_UNLOCK = 100_000 ether;
 
     uint256 public constant BPS = 10_000;
-    uint256 public constant CLOSE_TRANCHE_BPS = 3_000;
-    uint256 public constant MILESTONE_1_BPS = 3_000;
-    uint256 public constant MILESTONE_2_BPS = 2_000;
-    uint256 public constant MILESTONE_3_BPS = 2_000;
+    uint256 public constant CLOSE_TRANCHE_BPS = 1_000;
+    uint256 public constant MILESTONE_1_BPS = 1_000;
+    uint256 public constant MILESTONE_2_BPS = 1_000;
+    uint256 public constant MILESTONE_3_BPS = 0;
 
     address public founder;
     address public treasury;
@@ -55,7 +56,13 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     mapping(address => uint256) public contributions;
     mapping(address => bool) public claimed;
     uint256 public founderClaimable;
-    uint256 public founderTokensUnlocked;
+    uint256 public founderTokensClaimed;
+    uint256 public founderTokenCliffEnd;
+    uint256 public founderTokenVestEnd;
+    uint256 public projectTreasury;
+    address public budgetRecipient;
+    uint256 public budgetAmount;
+    string public budgetMemo;
     address public pool;
     LpLocker public lpLocker;
 
@@ -79,7 +86,15 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     event VoteOpened(uint256 indexed voteId, uint8 indexed milestone, uint256 end);
     event Voted(uint256 indexed voteId, address indexed investor, bool support, uint256 weight);
     event MilestoneFinalized(uint8 indexed milestone, bool passed, uint256 votesFor, uint256 votesAgainst);
-    event FounderTokensUnlocked(uint256 amount);
+    event FounderTokensClaimed(uint256 amount);
+    event BudgetProposed(
+        uint256 indexed voteId,
+        uint8 indexed milestone,
+        address indexed recipient,
+        uint256 amount,
+        string memo
+    );
+    event TreasurySpent(uint8 indexed milestone, address indexed recipient, uint256 amount);
 
     constructor() {
         _disableInitializers();
@@ -155,6 +170,10 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
         require(stockToken.balanceOf(address(this)) >= stockLiquidity, "stock");
 
         founderClaimable = (totalRaised * CLOSE_TRANCHE_BPS) / BPS;
+        uint256 futureFounderCash = (totalRaised * (MILESTONE_1_BPS + MILESTONE_2_BPS)) / BPS;
+        projectTreasury = totalRaised - founderClaimable - futureFounderCash;
+        founderTokenCliffEnd = block.timestamp + FOUNDER_CLIFF_PERIOD;
+        founderTokenVestEnd = founderTokenCliffEnd + FOUNDER_VEST_PERIOD;
         projectToken.safeTransfer(treasury, TREASURY_TOKENS);
 
         PairPool pairPool = PairPool(
@@ -191,6 +210,27 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
         emit FounderWithdrawn(founder, amount);
     }
 
+    function claimFounderTokens() external nonReentrant {
+        require(state == State.Success, "not success");
+        require(msg.sender == founder, "founder only");
+        uint256 amount = founderTokensUnlocked();
+        require(amount > 0, block.timestamp < founderTokenCliffEnd ? "locked" : "nothing");
+        founderTokensClaimed += amount;
+        projectToken.safeTransfer(founder, amount);
+        emit FounderTokensClaimed(amount);
+    }
+
+    function founderTokensUnlocked() public view returns (uint256) {
+        if (state != State.Success || founderTokenCliffEnd == 0) return 0;
+        if (block.timestamp < founderTokenCliffEnd) return 0;
+        uint256 duration = founderTokenVestEnd - founderTokenCliffEnd;
+        uint256 elapsed = block.timestamp - founderTokenCliffEnd;
+        uint256 vested = elapsed >= duration
+            ? FOUNDER_TOKENS
+            : (FOUNDER_TOKENS * elapsed) / duration;
+        return vested - founderTokensClaimed;
+    }
+
     function claimTokens() external nonReentrant {
         require(state == State.Success, "not success");
         uint256 contribution = contributions[msg.sender];
@@ -213,10 +253,16 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
         emit Refunded(msg.sender, amount);
     }
 
-    function openMilestoneVote() external onlyFounder {
+    function openMilestoneVote(address recipient, uint256 amount, string calldata memo) external onlyFounder {
         require(state == State.Success, "not success");
         require(nextMilestone <= 3, "all milestones");
         require(!voteOpen, "vote open");
+        if (amount > 0) {
+            require(recipient != address(0), "recipient");
+            require(recipient != founder, "founder recipient");
+        }
+        require(amount <= projectTreasury, "budget");
+        require(bytes(memo).length <= 180, "memo long");
 
         voteId++;
         voteMilestone = nextMilestone;
@@ -224,11 +270,16 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
         voteOpen = true;
         votesFor = 0;
         votesAgainst = 0;
+        budgetRecipient = recipient;
+        budgetAmount = amount;
+        budgetMemo = memo;
+        emit BudgetProposed(voteId, voteMilestone, recipient, amount, memo);
         emit VoteOpened(voteId, voteMilestone, voteEnd);
     }
 
     function vote(bool support) external {
         require(voteOpen && block.timestamp < voteEnd, "vote closed");
+        require(msg.sender != founder && msg.sender != treasury, "founder cannot vote");
         uint256 weight = contributions[msg.sender];
         require(weight > 0, "not investor");
         require(!hasVoted[voteId][msg.sender], "voted");
@@ -254,13 +305,21 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
 
         if (passed) {
             uint256 tranche = (totalRaised * _trancheBps(voteMilestone)) / BPS;
-            founderClaimable += tranche;
-            founderTokensUnlocked += MILESTONE_UNLOCK;
-            projectToken.safeTransfer(founder, MILESTONE_UNLOCK);
+            if (tranche > 0) founderClaimable += tranche;
+            if (budgetAmount > 0) {
+                uint256 spend = budgetAmount;
+                address recipient = budgetRecipient;
+                projectTreasury -= spend;
+                (bool ok,) = recipient.call{value: spend}("");
+                require(ok, "budget transfer failed");
+                emit TreasurySpent(voteMilestone, recipient, spend);
+            }
             nextMilestone++;
-            emit FounderTokensUnlocked(MILESTONE_UNLOCK);
         }
 
+        budgetRecipient = address(0);
+        budgetAmount = 0;
+        budgetMemo = "";
         emit MilestoneFinalized(voteMilestone, passed, votesFor, votesAgainst);
     }
 

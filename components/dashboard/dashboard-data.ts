@@ -129,10 +129,10 @@ export const founderView = {
     ]
   },
   tranches: [
-    { roman: "I", pct: 30, fill: 0, state: "At close" },
-    { roman: "II", pct: 30, fill: 0, state: "Locked" },
-    { roman: "III", pct: 20, fill: 0, state: "Locked" },
-    { roman: "IV", pct: 20, fill: 0, state: "Locked" }
+    { roman: "I", pct: 10, fill: 0, state: "At close" },
+    { roman: "II", pct: 10, fill: 0, state: "Locked" },
+    { roman: "III", pct: 10, fill: 0, state: "Locked" },
+    { roman: "IV", pct: 70, fill: 0, state: "Treasury" }
   ] satisfies Tranche[],
   pair: {
     series: [

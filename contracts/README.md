@@ -6,9 +6,9 @@ The Base Sepolia contract layer for PAIR.
 
 Each raise deploys a project token with a fixed supply of 1,000,000. The split is founder 30%, investors 50%, liquidity 15%, and treasury 5%.
 
-Founder tokens stay in the raise. Ten percent of the supply unlocks on each milestone vote, so the full 30% is only available after all three gates.
+Founder tokens stay in the raise. They have a 12 month cliff, then a 36 month linear release. No founder tokens unlock at close. Milestone votes control founder cash and project budgets, not the token vest.
 
-The raise releases the founder capital in four parts: 30% at close, then 30%, 20%, and 20% after the three milestone votes. Investors vote with the weight of their contribution, the quorum is 30% of the raise, and a milestone passes when yes beats no.
+Founder cash is capped at 30% of the raise: 10% at close, 10% after milestone 1, and 10% after milestone 2. The other 70% stays in the project treasury. Each milestone vote can attach a vendor budget and memo. The budget can only be paid to a vendor or project wallet, never to the founder wallet. Investors vote with the weight of their contribution, the quorum is 30% of the raise, and a milestone passes when yes beats no.
 
 The project token and the test stock token form a constant product pool at 0.30% fee. The pool is created when the raise finalizes. The LP is held by `LpLocker` for a 365 day cliff followed by a 365 day linear release. `PairPool` checks the B20 policy registry for the sender, receiver, and executor before value moves.
 
@@ -27,7 +27,7 @@ The project token and the test stock token form a constant product pool at 0.30%
 forge test
 ```
 
-The suite covers the factory, the raise lifecycle, the pool swap, the refund path, the quorum, a rejected vote that can retry, the access controls, the past deadline check, the LP cliff and linear release, and four B20 policy paths. All 26 tests pass.
+The suite covers the factory, the raise lifecycle, the founder cash cap, the project treasury budget vote, the founder token cliff and linear vest, the pool swap, the refund path, the quorum, a rejected vote that can retry, the access controls, the past deadline check, the LP cliff and linear release, and four B20 policy paths. All 31 tests pass.
 
 ## Deploy to Base Sepolia
 
@@ -54,17 +54,13 @@ forge script script/Deploy.s.sol:Deploy --rpc-url base_sepolia --broadcast
 Current app suite:
 
 ```text
-Factory              0xC97F66f3E936AFD898fE8e706FCC63100a7409F1
-Stock                0xd1650553a8Ca75b47E3FA4d8A1e75645cAC88Bf5
-Pool factory         0xfB8fd8F713A7F9a2360A2a9F026b52396E7aC10c
-Raise implementation 0x19047b48672D2a1311a3d4783f354b0CF607EC2d
+Factory              0xAf1a697229f4626CEfB75C5fe7151498c5935E05
+Stock                0x0F1Ce13781C556c8E1bA6DbA2295e7F5c34496c4
+Pool factory         0x9b80B3F1F196FB4b46dD203f07d327771fe7f899
+Raise implementation 0x260038CD031c9D91ed2cA991b5BA966F89B32df5
 Policy registry      0x52D8def569965d6b7CB4D5C6EB46E2CAA28aAe18
-Live NearHr raise    0x683Af637178fd7Dc15d00E39eCb682D59322a202
-Live NearHr token    0x9D91281b34d7afC83D52B7D46CefE732AFa4a584
-Test raise           0x5DE05119509DF104315aEF8Cf099bf62CdF31da9
-Test project token   0x5335864B871957fbe8241AdbB3B30050596FDDdb
-Test pool            0xD2B3BdBeE5948b7cfde388432dc748b688fDF42e
-Test LP locker       0x0d31d201d5Bf478ED8C2151cA1e275B5CAbafDd3
+Live NearHr raise    0x235b5B842A944527376eF57206bf11FF2C039efe
+Live NearHr token    0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B
 ```
 
 The old app suite is retained for the legacy links:

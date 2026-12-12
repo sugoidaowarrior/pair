@@ -602,7 +602,7 @@ export function TrancheBars({ items }: { items: Tranche[] }) {
           </div>
         ))}
       </div>
-      <p className="da-cols-note">Bar height is share of supply. Fill is release progress.</p>
+      <p className="da-cols-note">Bar height is share of the raise. Fill is release progress.</p>
     </>
   );
 }

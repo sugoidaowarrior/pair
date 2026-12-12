@@ -451,7 +451,7 @@ function FounderView({
 
         <section className="da-card da-s5" id="da-tranches" style={stagger(7)}>
           <h3>
-            Milestone tranches <span className="da-delta is-muted">30 / 30 / 20 / 20</span>
+            Founder cash and treasury <span className="da-delta is-muted">10 / 10 / 10 / 70</span>
           </h3>
           <TrancheBars items={founderView.tranches} />
         </section>

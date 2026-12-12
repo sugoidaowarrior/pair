@@ -21,6 +21,7 @@ import {
   isPairConfigured
 } from "@/lib/contracts";
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
+import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
 import { assertPairChain } from "@/lib/chain-guard";
 import { XVerify } from "./x-verify";
 
@@ -382,11 +383,11 @@ export function TokenStudio({ user }: { user: SessionUser }) {
             </div>
             <a
               className="link-btn ts-faucet"
-              href="https://www.coinbase.com/faucets/base-ethereum-sepolia-faucet"
+              href={FAUCET_URL}
               target="_blank"
               rel="noreferrer"
             >
-              Get testnet ETH <span aria-hidden="true">→</span>
+              Get testnet ETH at the {FAUCET_LABEL} <span aria-hidden="true">→</span>
             </a>
           </div>
           {walletError && <p className="ts-error">{walletError}</p>}
@@ -512,8 +513,9 @@ export function TokenStudio({ user }: { user: SessionUser }) {
               </div>
             </div>
             <p className="ts-note">
-              Founder tokens stay locked until the milestone votes pass. The raise closes the first cash tranche at
-              30 percent.
+              Founder tokens stay locked for a 12 month cliff, then release linearly over 36 months. The raise
+              closes the first cash tranche at 10 percent, with 10 percent after M1 and 10 percent after M2. The
+              remaining 70 percent is project treasury.
             </p>
           </section>
 
