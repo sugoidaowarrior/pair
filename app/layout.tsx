@@ -40,11 +40,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: "PAIR / Stock paired fundraising on Base",
   description:
-    "A stock paired launchpad for products that already work. Founders raise against evidence, not a deck. Every investor gets a room with the founder.",
+    "A USDC paired launchpad for products that already work. Founders raise against evidence, not a deck. Zero upfront cash, proof gated tranches, and a room with the founder.",
   openGraph: {
     title: "PAIR / Stock paired fundraising on Base",
     description:
-      "Ship the build. Then raise. A stock paired launchpad for proof of build products.",
+      "Ship the build. Then raise. A USDC paired launchpad with zero upfront cash and proof gated tranches.",
     images: [
       {
         url: "/art/foundations.jpg",

@@ -1,0 +1,15 @@
+PAIR v2 IP and brand fallback template, version 1.
+
+This template is committed by hash at raise creation in the ProjectRaise ipFallbackHash field. It is a testnet placeholder and it is not legal advice. A mainnet raise needs a signed agreement prepared by counsel.
+
+1. License. The founder grants the raise and its token holders a non exclusive license to use the project name, brand, product, and demo materials while the raise is active and while milestone payouts continue.
+
+2. Retention. If all four milestone tranches pass, the founder keeps the project IP and the brand, subject to the token and pool terms.
+
+3. Forfeiture on liquidation. If the dead man's switch triggers after two consecutive rejected milestones or a 30 day idle deadline, the founder license to the brand and the project IP ends for treasury wind down purposes. The treasury may keep a copy of the live build, the demo recordings, the commit history, and the invoice manifest to finish an orderly wind down.
+
+4. No transfer of third party rights. Nothing here assigns rights the founder does not own. The founder confirms the demo and the brand do not infringe another party.
+
+5. Testnet. On Base Sepolia no real value changes hands and this template is a demonstration of the metadata commitment, not an enforceable contract.
+
+6. Version. This text is the template for hash version 1.

@@ -7,8 +7,8 @@ import {
   createWalletClient,
   formatEther,
   http,
-  parseEther,
   parseEventLogs,
+  parseUnits,
   type Address
 } from "viem";
 import { baseSepolia } from "viem/chains";
@@ -37,7 +37,7 @@ type Draft = {
   hardCap: string;
   days: string;
   quorum: string;
-  milestones: [string, string, string];
+  milestones: [string, string, string, string];
 };
 
 type Result = {
@@ -60,14 +60,14 @@ const EMPTY: Draft = {
   hardCap: "",
   days: "14",
   quorum: "30",
-  milestones: ["", "", ""]
+  milestones: ["", "", "", ""]
 };
 
 const SUPPLY = 1_000_000;
 const ALLOCATION = [
   { label: "Founder", value: 30, color: "var(--terra)", note: "Locked, milestone gated" },
   { label: "Investors", value: 50, color: "var(--s3)", note: "Released on claim" },
-  { label: "Liquidity", value: 15, color: "var(--s4)", note: "Paired with NVDAc" },
+  { label: "Liquidity", value: 15, color: "var(--s4)", note: "Paired with USDC" },
   { label: "Treasury", value: 5, color: "var(--allocation-treasury, var(--ink))", note: "Protocol reserve" }
 ];
 
@@ -116,8 +116,8 @@ export function TokenStudio({ user }: { user: SessionUser }) {
         ...parsed,
         founderX: savedFounderX,
         milestones:
-          Array.isArray(parsed.milestones) && parsed.milestones.length === 3
-            ? (parsed.milestones as [string, string, string])
+          Array.isArray(parsed.milestones) && parsed.milestones.length === 4
+            ? (parsed.milestones as [string, string, string, string])
             : EMPTY.milestones
       });
     } catch {
@@ -150,7 +150,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
 
   function setMilestone(index: number, value: string) {
     setForm((current) => {
-      const milestones = [...current.milestones] as [string, string, string];
+      const milestones = [...current.milestones] as [string, string, string, string];
       milestones[index] = value;
       return { ...current, milestones };
     });
@@ -198,7 +198,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
       return "Set the vote quorum between 1 and 100 percent.";
     }
     if (form.milestones.some((milestone) => !milestone.trim())) {
-      return "Name all three milestones.";
+      return "Name all four milestones.";
     }
     if (form.liveUrl.trim() && !/^https?:\/\//i.test(form.liveUrl.trim())) {
       return "The live build link must start with http:// or https://.";
@@ -241,12 +241,13 @@ export function TokenStudio({ user }: { user: SessionUser }) {
         args: [
           form.name.trim(),
           symbol,
-          parseEther(form.softCap),
-          parseEther(form.hardCap),
+          parseUnits(form.softCap, 6),
+          parseUnits(form.hardCap, 6),
           deadline,
-          parseEther("1000"),
           BigInt(3 * 86400),
-          quorumBps
+          quorumBps,
+          BigInt(30 * 86400),
+          "0x65b3a1ef4375481990e9ecff571c0e5ecea38e7b68bf1681a9c108e4394f0995"
         ]
       });
       const receipt = await publicClient.waitForTransactionReceipt({ hash });
@@ -513,9 +514,9 @@ export function TokenStudio({ user }: { user: SessionUser }) {
               </div>
             </div>
             <p className="ts-note">
-              Founder tokens stay locked for a 12 month cliff, then release linearly over 36 months. The raise
-              closes the first cash tranche at 10 percent, with 10 percent after M1 and 10 percent after M2. The
-              remaining 70 percent is project treasury.
+              Founder tokens stay locked for a 12 month cliff, then release linearly over 36 months. Founder cash
+              starts at zero. Four proof gated tranches release only after passing milestone votes tied to a live demo,
+              a commit hash, a live URL, and an invoice manifest.
             </p>
           </section>
 
@@ -526,7 +527,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
             </div>
             <div className="ts-fields">
               <label className="ts-field">
-                <span>Minimum raise (ETH)</span>
+                <span>Minimum raise (USDC)</span>
                 <input
                   value={form.softCap}
                   onChange={(event) => setField("softCap", event.target.value)}
@@ -535,7 +536,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
                 />
               </label>
               <label className="ts-field">
-                <span>Target raise (ETH)</span>
+                <span>Target raise (USDC)</span>
                 <input
                   value={form.hardCap}
                   onChange={(event) => setField("hardCap", event.target.value)}
@@ -563,7 +564,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
               </label>
               <label className="ts-field">
                 <span>Pair</span>
-                <input value="NVDAc test stock" readOnly aria-readonly="true" />
+                <input value="USDC settlement asset" readOnly aria-readonly="true" />
               </label>
               <label className="ts-field">
                 <span>Vote window</span>
@@ -589,7 +590,9 @@ export function TokenStudio({ user }: { user: SessionUser }) {
                         ? "The first working release"
                         : index === 1
                           ? "The next proof of demand"
-                          : "The scale gate"
+                          : index === 2
+                            ? "The next proof gate"
+                            : "The scale gate"
                     }
                     autoComplete="off"
                   />
@@ -617,7 +620,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
             </div>
             <div className="ts-token-mark serif">{(form.name || "P").trim().charAt(0).toUpperCase()}</div>
             <h2 className="serif">{form.name.trim() || "Your token"}</h2>
-            <div className="ts-ticker">{form.symbol.trim() || "TICKER"} / NVDAc</div>
+            <div className="ts-ticker">{form.symbol.trim() || "TICKER"} / USDC</div>
             <p>{form.oneLine.trim() || "The one line that makes the room lean in."}</p>
             <div className="ts-preview-supply">
               <span>Fixed supply</span>
@@ -639,11 +642,11 @@ export function TokenStudio({ user }: { user: SessionUser }) {
               </div>
               <div>
                 <span>Founder allocation</span>
-                <b>30% / locked</b>
+                <b>12m cliff / 36m linear</b>
               </div>
               <div>
                 <span>Target raise</span>
-                <b>{form.hardCap.trim() ? `${form.hardCap} ETH` : "Not set"}</b>
+                <b>{form.hardCap.trim() ? `${form.hardCap} USDC` : "Not set"}</b>
               </div>
               <div>
                 <span>Window</span>
@@ -662,8 +665,8 @@ export function TokenStudio({ user }: { user: SessionUser }) {
             <div className="ts-preview-arch" aria-hidden="true" />
           </div>
           <p className="ts-aside-note">
-            Deploys a project token, a raise, and the stock liquidity on Base Sepolia. The pool opens after a successful
-            raise. No KYC. Testnet only.
+            Deploys a project token and a USDC paired raise on Base Sepolia. The pool opens after a successful raise.
+            No KYC. Testnet only. Stock pairing is a V2 preview concept behind a compliance adapter.
           </p>
         </aside>
       </div>

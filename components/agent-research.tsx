@@ -179,7 +179,7 @@ export function AgentResearch({ initialHandle = "" }: { initialHandle?: string }
       },
       {
         label: "Base Sepolia",
-        value: raise ? `${raise.committed} of ${raise.target} ETH` : "Reading",
+        value: raise ? `${raise.committed} of ${raise.target} ${raise.currency}` : "Reading",
         note: raise ? `${raise.stateLabel} / ${raise.daysLeft} days left` : "The raise is not in the snapshot yet",
         tone: raise ? ("pass" as const) : ("pending" as const),
         href: raise ? `/raise/${raise.address}` : undefined

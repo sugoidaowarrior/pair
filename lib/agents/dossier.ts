@@ -277,7 +277,7 @@ export function buildInvestorDossier(snapshot: AgentSnapshot): Dossier {
       },
       {
         label: "Base Sepolia",
-        value: snapshot.raise ? `${snapshot.raise.committed} of ${snapshot.raise.target} ETH` : "Not read",
+        value: snapshot.raise ? `${snapshot.raise.committed} of ${snapshot.raise.target} ${snapshot.raise.currency}` : "Not read",
         url: snapshot.raise ? `https://sepolia.basescan.org/address/${snapshot.raise.address}` : null,
         tone: snapshot.raise ? "pass" : "pending"
       },

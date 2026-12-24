@@ -10,6 +10,7 @@ export type RoomProject = {
   stateLabel: string;
   committed: string;
   target: string;
+  currency: string;
   progress: number;
   daysLeft: number;
   deadline: number;

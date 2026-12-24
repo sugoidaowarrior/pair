@@ -14,6 +14,7 @@ export default async function NearHrPage() {
   const [session, room] = await Promise.all([getSession(), readRoomProject(LIVE_PROJECT.token)]);
   const progress = room ? Math.round(room.progress) : 0;
   const target = room?.target ?? "800";
+  const currency = room?.currency ?? "USDC";
   const daysLeft = room?.daysLeft ?? 0;
 
   return (
@@ -79,7 +80,7 @@ export default async function NearHrPage() {
               <span className="label">
                 NearHr / <span className="ticker">{LIVE_PROJECT.stock}</span>
               </span>
-              <span className="tiny">Stock paired / Base Sepolia</span>
+              <span className="tiny">USDC paired / Base Sepolia</span>
             </div>
             <div className="pair-big">Not priced yet</div>
             <div className="pair-usd">The pool opens when the raise finalizes.</div>
@@ -96,7 +97,7 @@ export default async function NearHrPage() {
               </div>
               <div>
                 <b>{target}</b>
-                <span>Target ETH</span>
+                <span>Target {currency}</span>
               </div>
               <div>
                 <b>{daysLeft}</b>
@@ -104,8 +105,8 @@ export default async function NearHrPage() {
               </div>
             </div>
             <div className="pair-note">
-              The stock is a test asset on Base Sepolia. It is not a claim on NVDA. The pair is a market, not a
-              promise.
+              V1 raises pair the token with USDC. Stock paired raises stay behind the V2 compliance adapter roadmap.
+              The NVDAc reference is a V2 preview concept, not the live pair.
             </div>
           </div>
         </section>
@@ -114,6 +115,7 @@ export default async function NearHrPage() {
           signedIn={Boolean(session)}
           xHandle={session?.xHandle ?? LIVE_PROJECT.founderX}
           token={LIVE_PROJECT.token}
+          currency={currency}
         />
       </main>
       <SiteFooter />

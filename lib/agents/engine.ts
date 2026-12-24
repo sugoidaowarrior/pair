@@ -8,7 +8,7 @@ import {
   type PublicClient
 } from "viem";
 import { baseSepolia } from "viem/chains";
-import { poolAbi, raiseAbi, raiseStateLabel, tokenAbi } from "@/lib/contracts";
+import { poolAbi, raiseAbi, raiseAbiV1 as legacyRaiseAbi, raiseStateLabel, tokenAbi } from "@/lib/contracts";
 import { assertPairChain } from "@/lib/chain-guard";
 import { readEthos } from "./ethos";
 import { readTrends } from "./trends";
@@ -123,6 +123,12 @@ async function readRaise(): Promise<AgentRaise> {
   if (!isAddress(RAISE_ADDRESS)) throw new Error("The live raise address is not configured.");
   const read = publicClient();
   await assertPairChain(read);
+  let usdc: Address | null = null;
+  try {
+    usdc = await read.readContract({ address: RAISE_ADDRESS, abi: raiseAbi, functionName: "usdc" });
+  } catch {
+    usdc = null;
+  }
   const [
     founder,
     totalRaised,
@@ -131,7 +137,6 @@ async function readRaise(): Promise<AgentRaise> {
     state,
     pool,
     projectToken,
-    stockToken,
     voteOpen
   ] = await Promise.all([
     read.readContract({ address: RAISE_ADDRESS, abi: raiseAbi, functionName: "founder" }),
@@ -141,9 +146,15 @@ async function readRaise(): Promise<AgentRaise> {
     read.readContract({ address: RAISE_ADDRESS, abi: raiseAbi, functionName: "state" }),
     read.readContract({ address: RAISE_ADDRESS, abi: raiseAbi, functionName: "pool" }),
     read.readContract({ address: RAISE_ADDRESS, abi: raiseAbi, functionName: "projectToken" }),
-    read.readContract({ address: RAISE_ADDRESS, abi: raiseAbi, functionName: "stockToken" }),
     read.readContract({ address: RAISE_ADDRESS, abi: raiseAbi, functionName: "voteOpen" })
   ]);
+  const pairAsset: string = usdc
+    ? usdc
+    : await read.readContract({
+        address: RAISE_ADDRESS,
+        abi: legacyRaiseAbi,
+        functionName: "stockToken"
+      });
 
   const progress = hardCap > BigInt(0) ? Number((totalRaised * BigInt(10000)) / hardCap) / 100 : 0;
   const daysLeft = Math.max(0, Math.ceil((Number(deadline) * 1000 - Date.now()) / 86_400_000));
@@ -180,8 +191,8 @@ async function readRaise(): Promise<AgentRaise> {
     founder,
     state: Number(state),
     stateLabel: raiseStateLabel(Number(state)),
-    committed: formatEther(totalRaised),
-    target: formatEther(hardCap),
+    committed: usdc ? formatUnits(totalRaised, 6) : formatEther(totalRaised),
+    target: usdc ? formatUnits(hardCap, 6) : formatEther(hardCap),
     progress: Math.min(100, Math.max(0, progress)),
     daysLeft,
     deadline: Number(deadline),
@@ -189,7 +200,8 @@ async function readRaise(): Promise<AgentRaise> {
     price,
     voteOpen: Boolean(voteOpen),
     projectToken,
-    stockToken
+    stockToken: pairAsset,
+    currency: usdc ? "USDC" : "ETH"
   };
 }
 

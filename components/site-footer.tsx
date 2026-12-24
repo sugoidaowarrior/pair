@@ -8,7 +8,7 @@ export function SiteFooter() {
           <div>
             <div className="foot-brand">PAIR</div>
             <p className="foot-note">
-              Fund the build. Price it in equity. A stock paired launchpad for products that already work.
+              Fund the build. Price it in equity. A USDC paired launchpad for products that already work.
             </p>
           </div>
           <div className="foot-col">
@@ -39,8 +39,7 @@ export function SiteFooter() {
         </div>
         <div className="foot-bottom">
           <span>
-            Testnet demo. Not an offer to sell securities. Tokenized stocks are restricted to eligible jurisdictions
-            outside the US.
+            Testnet demo. Not an offer to sell securities. Raises settle in test USDC. Stock pairing is roadmap work.
           </span>
           <span>Base Sepolia / 2026 / Research by Obadaini Philip</span>
         </div>

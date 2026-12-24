@@ -89,7 +89,7 @@ export const founderView = {
       label: "Target",
       value: 800,
       prefix: "",
-      suffix: " ETH",
+      suffix: " USDC",
       decimals: 0,
       delta: "Base Sepolia",
       deltaMuted: true,
@@ -129,10 +129,10 @@ export const founderView = {
     ]
   },
   tranches: [
-    { roman: "I", pct: 10, fill: 0, state: "At close" },
-    { roman: "II", pct: 10, fill: 0, state: "Locked" },
-    { roman: "III", pct: 10, fill: 0, state: "Locked" },
-    { roman: "IV", pct: 70, fill: 0, state: "Treasury" }
+    { roman: "I", pct: 25, fill: 0, state: "Proof gate" },
+    { roman: "II", pct: 25, fill: 0, state: "Proof gate" },
+    { roman: "III", pct: 25, fill: 0, state: "Proof gate" },
+    { roman: "IV", pct: 25, fill: 0, state: "Proof gate" }
   ] satisfies Tranche[],
   pair: {
     series: [
@@ -143,7 +143,7 @@ export const founderView = {
         area: true
       },
       {
-        name: "NVDAc",
+        name: "USDC",
         values: pairStock,
         color: "var(--ink)"
       }
@@ -177,10 +177,10 @@ export const investorView = {
     chart: portfolio,
     labels: labels(portfolio.length)
   },
-  allocation: [{ name: "NearHr / NVDAc", value: 1, color: "var(--terra)" }],
+  allocation: [{ name: "NearHr / USDC", value: 1, color: "var(--terra)" }],
   positions: [
     {
-      pair: "NearHr / NVDAc",
+      pair: "NearHr / USDC",
       invested: "$0",
       value: "$0",
       pl: "Open",

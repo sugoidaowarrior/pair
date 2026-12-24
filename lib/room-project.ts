@@ -1,6 +1,7 @@
 import {
   createPublicClient,
   formatEther,
+  formatUnits,
   http,
   isAddress,
   type Address
@@ -45,12 +46,20 @@ async function readProject(token: Address, raise: Address | null): Promise<RoomP
         stateLabel: "Room",
         committed: "0",
         target: "0",
+        currency: "USDC",
         progress: 0,
         daysLeft: 0,
         deadline: 0,
         voteOpen: false,
         pool: null
       };
+    }
+
+    let usdc: Address | null = null;
+    try {
+      usdc = await read.readContract({ address: raise, abi: raiseAbi, functionName: "usdc" });
+    } catch {
+      usdc = null;
     }
 
     const [founder, totalRaised, hardCap, deadline, state, voteOpen, pool] = await Promise.all([
@@ -73,8 +82,9 @@ async function readProject(token: Address, raise: Address | null): Promise<RoomP
       founder,
       state: Number(state),
       stateLabel: raiseStateLabel(Number(state)),
-      committed: formatEther(totalRaised),
-      target: formatEther(hardCap),
+      committed: usdc ? formatUnits(totalRaised, 6) : formatEther(totalRaised),
+      target: usdc ? formatUnits(hardCap, 6) : formatEther(hardCap),
+      currency: usdc ? "USDC" : "ETH",
       progress: Math.min(100, Math.max(0, progress)),
       daysLeft: Math.max(0, Math.ceil((Number(deadline) * 1000 - Date.now()) / 86_400_000)),
       deadline: Number(deadline),

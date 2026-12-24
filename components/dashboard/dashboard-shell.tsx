@@ -294,6 +294,7 @@ function FounderView({
   const committed = liveRaise ? Number(liveRaise.committed) : founderView.committed;
   const target = liveRaise ? Number(liveRaise.target) : founderView.target;
   const progress = liveRaise ? liveRaise.progress : founderView.progress;
+  const currency = liveRaise?.currency ?? "USDC";
   const agentHref = agentSnapshot?.handle ? `/agents?x=${encodeURIComponent(agentSnapshot.handle)}` : "/agents";
 
   async function shareRaise() {
@@ -334,10 +335,10 @@ function FounderView({
           />
           <div className="da-hero-content">
             <div className="da-hero-copy">
-              <div className="da-hero-label">Committed / ETH</div>
+              <div className="da-hero-label">Committed / {currency}</div>
               <div className="da-hero-value">
                 <CountUp value={committed} />
-                <small> {" "}of {target} ETH target</small>
+                <small> {" "}of {target} {currency} target</small>
               </div>
               <div className="da-progress-row">
                 <div
@@ -451,20 +452,20 @@ function FounderView({
 
         <section className="da-card da-s5" id="da-tranches" style={stagger(7)}>
           <h3>
-            Founder cash and treasury <span className="da-delta is-muted">10 / 10 / 10 / 70</span>
+            Founder cash and treasury <span className="da-delta is-muted">0 upfront / four proof gates</span>
           </h3>
           <TrancheBars items={founderView.tranches} />
         </section>
 
         <section className="da-card da-s7" id="da-pair" style={stagger(8)}>
           <div className="da-card-head">
-            <h3>NearHr vs NVDAc, rebased 100</h3>
+            <h3>NearHr vs USDC, rebased 100</h3>
             <div className="da-legend-inline">
               <span>
                 <i style={{ background: "var(--terra)" }} /> NHR
               </span>
               <span>
-                <i style={{ background: "var(--ink)" }} /> NVDAc
+                <i style={{ background: "var(--ink)" }} /> USDC
               </span>
             </div>
           </div>
@@ -473,7 +474,7 @@ function FounderView({
             labels={founderView.pair.labels}
             format={decimal}
             axisFormat={(value) => Math.round(value).toString()}
-            title="NearHr against NVDAc"
+            title="NearHr against USDC"
             height={250}
           />
         </section>

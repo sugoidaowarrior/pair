@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { createPublicClient, formatEther, http, type Address } from "viem";
+import { createPublicClient, formatUnits, http, type Address } from "viem";
 import { baseSepolia } from "viem/chains";
 import {
   PAIR_FACTORY,
@@ -23,6 +23,7 @@ type LiveBuild = {
   cap: bigint;
   deadline: bigint;
   state: number;
+  currency: string;
 };
 
 export function LiveBuilds({ category = "All" }: { category?: string }) {
@@ -44,6 +45,14 @@ export function LiveBuilds({ category = "All" }: { category?: string }) {
 
     async function load() {
       try {
+        let isV2 = true;
+        try {
+          await publicClient.readContract({ address: factoryAddress, abi: factoryAbi, functionName: "usdc" });
+        } catch {
+          isV2 = false;
+        }
+        const decimals = isV2 ? 6 : 18;
+        const currency = isV2 ? "USDC" : "ETH";
         const count = await publicClient.readContract({
           address: factoryAddress,
           abi: factoryAbi,
@@ -88,7 +97,7 @@ export function LiveBuilds({ category = "All" }: { category?: string }) {
             publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "name" }),
             publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "symbol" })
           ]);
-          list.push({ address: raiseAddress, projectToken, name, symbol, total, cap, deadline, state });
+          list.push({ address: raiseAddress, projectToken, name, symbol, total, cap, deadline, state, currency });
         }
         const onlyLive = list.filter(
           (item) =>
@@ -200,10 +209,14 @@ export function LiveBuilds({ category = "All" }: { category?: string }) {
               <span className="tiny">{new Date(Number(item.deadline) * 1000).toLocaleDateString()}</span>
             </div>
             <h3>{liveProjectName(item.name)}</h3>
-            <p>{item.symbol} / paired with NVDAc test stock</p>
+            <p>{item.symbol} / paired with {item.currency}</p>
             <div className="live-build-meta">
-              <b>{formatEther(item.total)} ETH</b>
-              <span>of {formatEther(item.cap)} ETH</span>
+              <b>
+                {formatUnits(item.total, item.currency === "USDC" ? 6 : 18)} {item.currency}
+              </b>
+              <span>
+                of {formatUnits(item.cap, item.currency === "USDC" ? 6 : 18)} {item.currency}
+              </span>
             </div>
             <span className="link-btn">
               Open the build <span aria-hidden="true">→</span>

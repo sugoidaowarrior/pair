@@ -3,7 +3,7 @@ export function Brand({ href = "/" }: { href?: string }) {
     <a href={href} className="brand" aria-label="PAIR home">
       <span className="brand-word">PAIR</span>
       <span className="brand-rule" />
-      <span className="brand-sub">stock paired</span>
+      <span className="brand-sub">USDC paired</span>
     </a>
   );
 }

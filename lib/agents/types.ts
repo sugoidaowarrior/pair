@@ -83,6 +83,7 @@ export type AgentRaise = {
   voteOpen: boolean;
   projectToken: string;
   stockToken: string;
+  currency: string;
 };
 
 export type AgentSite = {

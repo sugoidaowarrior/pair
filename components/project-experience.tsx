@@ -19,11 +19,13 @@ const tabs: { key: TabKey; label: string }[] = [
 export function ProjectExperience({
   signedIn,
   xHandle,
-  token
+  token,
+  currency = "USDC"
 }: {
   signedIn: boolean;
   xHandle?: string | null;
   token: string;
+  currency?: string;
 }) {
   const [tab, setTab] = useState<TabKey>("overview");
   const { snapshot: agents } = useAgentLive(xHandle || LIVE_PROJECT.founderX);
@@ -137,14 +139,14 @@ export function ProjectExperience({
 
             <section className="block">
               <div className="eyebrow">The pair</div>
-              <h2>Priced against a real stock.</h2>
+              <h2>Priced against USDC.</h2>
               <p>
-                The token is paired against NVDAc at launch. The pool holds the stock and the token. The stock
-                belongs to the liquidity providers. The token does not.
+                V1 raises pair the token with USDC at launch. The pool holds USDC and the token. The stock tier is a
+                V2 preview concept behind an ERC-3643 compatible compliance adapter, not a live testnet pair.
               </p>
               <p>
-                This gives the market a unit with a real reference. It does not give the token a claim on NVDA. The
-                pair is a market, not a promise.
+                This gives the market a stable reference. It does not give the token a claim on NVDA or any stock.
+                The pair is a market, not a promise.
               </p>
             </section>
 
@@ -165,7 +167,7 @@ export function ProjectExperience({
               </div>
               <div className="cap-note">
                 Founder tokens have a 12 month cliff, then a 36 month linear release. No founder tokens at close.
-                Investor tokens release on claim. Liquidity is paired with NVDAc.
+                Investor tokens release on claim. Liquidity is paired with USDC.
               </div>
             </section>
 
@@ -180,7 +182,7 @@ export function ProjectExperience({
                   <b>Payroll compliance.</b> Every new market brings a different set of employment rules.
                 </li>
                 <li>
-                  <b>No stock claim.</b> The token is not a claim on NVDA or on the pool stock.
+                  <b>No stock in V1.</b> The token is not a claim on NVDA or any stock. Stock pairing is a V2 preview concept.
                 </li>
               </ul>
             </section>
@@ -341,62 +343,62 @@ export function ProjectExperience({
               <div className="eyebrow">Tranches</div>
               <h2>Capital unlocks on evidence.</h2>
               <p>
-                Founder cash is capped at 30 percent of the raise: 10 percent at close, 10 percent after M1, and 10
-                percent after M2. The other 70 percent stays in the project treasury and needs a milestone budget
-                vote.
+                Founder cash starts at zero. Four proof gated tranches release only after a passing milestone vote with
+                quorum. Nothing unlocks on a calendar timer. Two rejected milestones or a 30 day idle deadline trigger
+                the dead man&apos;s switch and freeze payouts forever.
               </p>
             </section>
             <div className="milestone">
-              <span className="m">Close / 10%</span>
+              <span className="m">Close / 0%</span>
               <div>
-                <h3>Ship the payroll console</h3>
-                <p>Released when the raise closes. The live desk is already open.</p>
+                <h3>No upfront founder cash</h3>
+                <p>The close funds liquidity and the milestone treasury. The founder wallet receives nothing at close.</p>
               </div>
               <span className="amt">
-                <b>80 ETH</b>Released
+                <b>0 {currency}</b>No upfront
               </span>
             </div>
             <div className="milestone">
-              <span className="m">M1 / 10%</span>
+              <span className="m">M1 / 25%</span>
               <div>
-                <h3>First payroll cycle and ten workspaces</h3>
-                <p>Vote opens after close. Evidence is the payroll run and the customer record.</p>
+                <h3>First proof packet and vote</h3>
+                <p>Demo recording, commit hash, live URL, and invoice manifest are required before a vote can open.</p>
               </div>
               <span className="amt">
-                <b>80 ETH</b>Voting
+                <b>25% of treasury</b>Proof gate
               </span>
             </div>
             <div className="milestone">
-              <span className="m">M2 / 10%</span>
+              <span className="m">M2 / 25%</span>
               <div>
-                <h3>Invoice factoring and more payout rails</h3>
-                <p>Locked until M1 passes.</p>
+                <h3>Voting weight follows tokens</h3>
+                <p>Capped 30 day TWAB voting blocks sold out voters and flash buyers. Quorum is enforced on chain.</p>
               </div>
               <span className="amt">
-                <b>80 ETH</b>Locked
+                <b>25% of treasury</b>Proof gate
               </span>
             </div>
             <div className="milestone">
-              <span className="m">M3 / 0%</span>
+              <span className="m">M3 / 25%</span>
               <div>
-                <h3>New markets and a second payroll rail</h3>
-                <p>The final milestone releases no founder cash. Founder tokens follow the time vest, not a vote.</p>
+                <h3>Ragequit is armed from block zero</h3>
+                <p>If the switch triggers, eligible holders burn tokens for a pro rata share of the remaining treasury.</p>
               </div>
               <span className="amt">
-                <b>0 ETH</b>Final gate
+                <b>25% of treasury</b>Proof gate
               </span>
             </div>
             <div className="milestone">
-              <span className="m">Treasury / 70%</span>
+              <span className="m">M4 / 25%</span>
               <div>
-                <h3>Project budget</h3>
-                <p>Vendors and project costs are paid from the treasury by milestone budget votes.</p>
+                <h3>Final gate</h3>
+                <p>The last tranche releases only after the final proof packet passes.</p>
               </div>
               <span className="amt">
-                <b>560 ETH</b>Budget votes
+                <b>25% of treasury</b>Proof gate
               </span>
             </div>
-            <p className="fine">The founder may buy unsold supply at the same price with investor approval.</p>
+            <p className="fine">Supply is fixed at 1,000,000. Founder tokens have a 12 month cliff, then a 36 month linear release. The founder wallet cannot open a vote without all four evidence fields.</p>
           </div>
 
           <div
@@ -447,9 +449,9 @@ export function ProjectExperience({
                 Live
               </span>
             </div>
-            <div className="raise-amount">{committed} ETH</div>
+            <div className="raise-amount">{committed} {currency}</div>
             <div className="raise-sub">
-              of {target} ETH target / {progress.toFixed(1)}%
+              of {target} {currency} target / {progress.toFixed(1)}%
             </div>
             <div
               className="progress"
@@ -462,7 +464,7 @@ export function ProjectExperience({
               <i style={{ width: `${progress}%` }} />
             </div>
             <Link className="btn btn-primary btn-block" href={commitHref}>
-              {signedIn ? "Back NearHr with ETH" : "Sign in to back NearHr with ETH"}
+              {signedIn ? `Back NearHr with ${currency}` : `Sign in to back NearHr with ${currency}`}
             </Link>
             <div className="rail-stats">
               <div>
@@ -471,7 +473,7 @@ export function ProjectExperience({
               </div>
               <div>
                 <span>Target</span>
-                <b>{target} ETH</b>
+                <b>{target} {currency}</b>
               </div>
               <div>
                 <span>Days left</span>
@@ -483,8 +485,9 @@ export function ProjectExperience({
               </div>
             </div>
             <div className="rail-note">
-              Raise currency is testnet ETH. USDC is the NearHr payroll payout rail, not the raise currency. The
-              token has no financial rights on testnet.
+              {currency === "USDC"
+                ? "Raise currency is testnet USDC. The treasury is held in USDC. The token has no financial rights on testnet."
+                : "This live raise is the v1 ETH reference. V2 raises settle in USDC with zero upfront founder cash. The token has no financial rights on testnet."}
             </div>
           </div>
 

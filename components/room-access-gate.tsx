@@ -53,7 +53,7 @@ export function RoomAccessGate({ user, project }: { user: SessionUser; project: 
       <div className="room-gate-meta">
         <span>{project.stateLabel}</span>
         <span>
-          {project.committed} of {project.target} ETH committed
+          {project.committed} of {project.target} {project.currency} committed
         </span>
         <span>{project.progress.toFixed(0)}% funded</span>
       </div>

@@ -234,7 +234,7 @@ export function AgentsConsole() {
         </div>
         <div className="agents-raise-progress">
           <div>
-            <span>{raise ? `${raise.committed} of ${raise.target} ETH` : "No chain snapshot yet"}</span>
+            <span>{raise ? `${raise.committed} of ${raise.target} ${raise.currency}` : "No chain snapshot yet"}</span>
             <em>{raise ? `${raise.progress.toFixed(1)}% of target` : "Awaiting the chain"}</em>
           </div>
           <div className="agents-raise-bar" aria-hidden="true">

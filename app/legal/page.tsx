@@ -22,8 +22,21 @@ export default function LegalPage() {
           revenue, or governance rights. Do not send real funds. The platform does not take custody of real assets.
         </p>
         <p>
-          No KYC on testnet. The mainnet product will require eligibility checks and counsel. The token is not a claim on
-          the stock. The pair is a market in two assets, and the platform may be deemed an exchange.
+          No KYC on testnet. The mainnet product will require eligibility checks and counsel. The PAIR v2 launch tier V1
+          pairs the project token with test USDC. Stock pairing is tier V2 roadmap work. It needs a production ERC 3643
+          compatible compliance adapter, transfer restrictions, and a regulated issuer. Nothing here claims stock
+          compliance.
+        </p>
+
+        <h2 id="ip-fallback">IP fallback</h2>
+        <p>
+          Every raise stores a bytes32 <code>ipFallbackHash</code> at creation. It commits to the upfront IP and brand
+          retention and forfeiture template. Version 1 of the template hashes to
+          <code>0x65b3a1ef4375481990e9ecff571c0e5ecea38e7b68bf1681a9c108e4394f0995</code>. The template is a testnet
+          placeholder and it is not legal advice.
+        </p>
+        <p>
+          <a href="/ip-fallback-template.txt">Read the IP and brand fallback template</a>
         </p>
 
         <h2 id="terms">Terms</h2>
@@ -41,7 +54,7 @@ export default function LegalPage() {
           cookie, save your role, and show your identity in the room. We do not sell this data.
         </p>
         <p>
-          The session cookie is signed and expires after 7 days. Signing out clears it. Google handles authentication. We
+          The session cookie is signed and expires after 12 hours. Signing out clears it. Google handles authentication. We
           do not receive your password. We do not use analytics.
         </p>
 

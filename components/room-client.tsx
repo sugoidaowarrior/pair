@@ -38,7 +38,7 @@ function seedPosts(project: RoomProject): Post[] {
       role: "System",
       time: "Now",
       text: project.raise
-        ? `The raise is ${project.stateLabel.toLowerCase()}. ${project.committed} of ${project.target} ETH has been committed.`
+        ? `The raise is ${project.stateLabel.toLowerCase()}. ${project.committed} of ${project.target} ${project.currency} has been committed.`
         : "The token is live. The raise is not attached yet.",
       system: true
     }
@@ -219,7 +219,7 @@ export function RoomClient({ user, project }: { user: SessionUser; project: Room
             </h3>
             <p>
               {project.raise
-                ? `${project.committed} of ${project.target} ETH committed / ${
+                ? `${project.committed} of ${project.target} ${project.currency} committed / ${
                     project.daysLeft === 0 ? "closing today" : `${project.daysLeft} days left`
                   }.`
                 : "The token is onchain. The raise is not attached yet."}
@@ -325,10 +325,12 @@ export function RoomClient({ user, project }: { user: SessionUser; project: Room
         <div className="side-card">
           <div className="label">The pair</div>
           <div className="pair-mini">
-            {project.symbol} / NVDAc
+            {project.symbol} / {project.currency}
           </div>
           <div className="pair-empty">
-            {project.pool ? "The stock pair is live." : "The stock pair opens when the raise finalizes."}
+            {project.pool
+              ? `The ${project.currency} pair is live.`
+              : `The ${project.currency} pair opens when the raise finalizes.`}
           </div>
         </div>
         {agents?.proof.ethos && agents.proof.ethos.score !== null && (

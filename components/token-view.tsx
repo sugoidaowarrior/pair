@@ -30,7 +30,7 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 const ALLOCATION = [
   { label: "Founder", value: 30, color: "var(--terra)", note: "Locked, milestone gated" },
   { label: "Investors", value: 50, color: "var(--s3)", note: "Released on claim" },
-  { label: "Liquidity", value: 15, color: "var(--s4)", note: "Paired with NVDAc" },
+  { label: "Liquidity", value: 15, color: "var(--s4)", note: "Paired with USDC" },
   { label: "Treasury", value: 5, color: "var(--ink)", note: "Protocol reserve" }
 ];
 
@@ -122,7 +122,7 @@ export function TokenView({ address }: { address: Address }) {
           <div>
             <div className="eyebrow">Project token / Base Sepolia</div>
             <h1>{data.name}</h1>
-            <div className="tv-ticker">{data.symbol} / paired with NVDAc test stock</div>
+            <div className="tv-ticker">{data.symbol} / paired with USDC</div>
           </div>
         </div>
         <div className="tv-head-side">

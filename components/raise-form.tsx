@@ -7,8 +7,8 @@ import {
   createWalletClient,
   formatEther,
   http,
-  parseEther,
   parseEventLogs,
+  parseUnits,
   type Address
 } from "viem";
 import { baseSepolia } from "viem/chains";
@@ -28,7 +28,7 @@ type RaiseDraft = {
   softCap: string;
   hardCap: string;
   days: string;
-  milestones: [string, string, string];
+  milestones: [string, string, string, string];
   pair: string;
 };
 
@@ -50,8 +50,8 @@ const EMPTY: RaiseDraft = {
   softCap: "",
   hardCap: "",
   days: "7",
-  milestones: ["", "", ""],
-  pair: "NVDAc"
+  milestones: ["", "", "", ""],
+  pair: "USDC"
 };
 
 export function RaiseForm({ user }: { user: SessionUser }) {
@@ -80,8 +80,8 @@ export function RaiseForm({ user }: { user: SessionUser }) {
           ...EMPTY,
           ...parsed,
           milestones:
-            Array.isArray(parsed.milestones) && parsed.milestones.length === 3
-              ? (parsed.milestones as [string, string, string])
+            Array.isArray(parsed.milestones) && parsed.milestones.length === 4
+              ? (parsed.milestones as [string, string, string, string])
               : EMPTY.milestones
         });
       }
@@ -110,7 +110,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
 
   function setMilestone(index: number, value: string) {
     setForm((current) => {
-      const milestones = [...current.milestones] as [string, string, string];
+      const milestones = [...current.milestones] as [string, string, string, string];
       milestones[index] = value;
       return { ...current, milestones };
     });
@@ -141,7 +141,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
     const soft = Number(form.softCap);
     const hard = Number(form.hardCap);
     if (!form.softCap.trim() || !form.hardCap.trim() || !Number.isFinite(soft) || !Number.isFinite(hard)) {
-      return "Add the minimum raise and the target raise in ETH.";
+      return "Add the minimum raise and the target raise in USDC.";
     }
     if (soft <= 0 || hard <= soft) {
       return "The target raise must be larger than the minimum raise.";
@@ -182,12 +182,13 @@ export function RaiseForm({ user }: { user: SessionUser }) {
         args: [
           form.name.trim(),
           symbol,
-          parseEther(form.softCap),
-          parseEther(form.hardCap),
+          parseUnits(form.softCap, 6),
+          parseUnits(form.hardCap, 6),
           deadline,
-          parseEther("1000"),
           BigInt(86400),
-          3000
+          3000,
+          BigInt(30 * 86400),
+          "0x65b3a1ef4375481990e9ecff571c0e5ecea38e7b68bf1681a9c108e4394f0995"
         ]
       });
       const receipt = await publicClient.waitForTransactionReceipt({ hash });
@@ -288,7 +289,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
       <div className="notice raise-notice">
         <b>{isPairConfigured() ? "Live testnet raise." : "Demo intake."}</b>{" "}
         {isPairConfigured()
-          ? "This form deploys a project token, opens a raise, and mints the test stock liquidity on Base Sepolia. The pool opens when the raise is finalized. No real funds."
+          ? "This form deploys a project token and opens a USDC paired raise on Base Sepolia. The pool opens when the raise is finalized. No real funds."
           : "The factory is not configured in this environment, so the form saves the idea in this browser. No raise or token is created."}
       </div>
 
@@ -393,20 +394,20 @@ export function RaiseForm({ user }: { user: SessionUser }) {
           </div>
           <div className="form-grid">
             <label className="form-field">
-              <span>Minimum raise (ETH)</span>
+              <span>Minimum raise (USDC)</span>
               <input
                 value={form.softCap}
                 onChange={(event) => setField("softCap", event.target.value)}
-                placeholder="0.01"
+                placeholder="100"
                 inputMode="decimal"
               />
             </label>
             <label className="form-field">
-              <span>Target raise (ETH)</span>
+              <span>Target raise (USDC)</span>
               <input
                 value={form.hardCap}
                 onChange={(event) => setField("hardCap", event.target.value)}
-                placeholder="0.05"
+                placeholder="200"
                 inputMode="decimal"
               />
             </label>
@@ -425,7 +426,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
             </label>
             <label className="form-field">
               <span>Founder allocation</span>
-              <input value="30% / locked until milestone votes" readOnly aria-readonly="true" />
+              <input value="0% upfront / 12m cliff then 36m linear" readOnly aria-readonly="true" />
             </label>
           </div>
           <div className="form-grid">
@@ -453,6 +454,15 @@ export function RaiseForm({ user }: { user: SessionUser }) {
                 value={form.milestones[2]}
                 onChange={(event) => setMilestone(2, event.target.value)}
                 placeholder="What unlocks the third tranche?"
+                autoComplete="off"
+              />
+            </label>
+            <label className="form-field">
+              <span>Milestone 4</span>
+              <input
+                value={form.milestones[3]}
+                onChange={(event) => setMilestone(3, event.target.value)}
+                placeholder="What unlocks the fourth tranche?"
                 autoComplete="off"
               />
             </label>

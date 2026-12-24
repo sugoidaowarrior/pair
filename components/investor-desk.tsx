@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { createPublicClient, formatEther, http, type Address } from "viem";
+import { createPublicClient, formatEther, formatUnits, http, type Address } from "viem";
 import { baseSepolia } from "viem/chains";
 import {
   PAIR_FACTORY,
@@ -30,6 +30,7 @@ export function InvestorDesk({ sub }: { sub: string }) {
   const [positions, setPositions] = useState<Position[]>([]);
   const [openCount, setOpenCount] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error" | "unconfigured">("loading");
+  const [currency, setCurrency] = useState("USDC");
   const rpcUrl = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC;
   const client = useMemo(
     () => createPublicClient({ chain: baseSepolia, transport: http(rpcUrl || undefined) }),
@@ -56,6 +57,13 @@ export function InvestorDesk({ sub }: { sub: string }) {
 
     async function load() {
       try {
+        let isV2 = true;
+        try {
+          await client.readContract({ address: factoryAddress, abi: factoryAbi, functionName: "usdc" });
+        } catch {
+          isV2 = false;
+        }
+        const nextCurrency = isV2 ? "USDC" : "ETH";
         const count = await client.readContract({
           address: factoryAddress,
           abi: factoryAbi,
@@ -112,6 +120,7 @@ export function InvestorDesk({ sub }: { sub: string }) {
           setPositions(list);
           setBalance(nextBalance);
           setOpenCount(openRaiseCount);
+          setCurrency(nextCurrency);
           setStatus("ready");
         }
       } catch {
@@ -126,6 +135,7 @@ export function InvestorDesk({ sub }: { sub: string }) {
   }, [client, sub]);
 
   const committedTotal = positions.reduce((sum, position) => sum + position.committed, BigInt(0));
+  const amount = (value: bigint) => formatUnits(value, currency === "USDC" ? 6 : 18);
 
   return (
     <>
@@ -144,7 +154,7 @@ export function InvestorDesk({ sub }: { sub: string }) {
           <div className="n">{positions.length}</div>
           <div className="l">Positions</div>
           <div className="d">
-            {committedTotal > BigInt(0) ? `${formatEther(committedTotal)} ETH committed` : "No commitments yet"}
+            {committedTotal > BigInt(0) ? `${amount(committedTotal)} ${currency} committed` : "No commitments yet"}
           </div>
         </div>
         <div className="stat-card">
@@ -176,15 +186,15 @@ export function InvestorDesk({ sub }: { sub: string }) {
               <Link key={position.address} href={`/raise/${position.address}`} className="position-row">
                 <div>
                   <div className="position-name">{position.name}</div>
-                  <div className="position-symbol">{position.symbol} / paired with NVDAc test stock</div>
+                  <div className="position-symbol">{position.symbol} / paired with {currency}</div>
                 </div>
                 <div className="position-meta">
-                  <b>{formatEther(position.committed)} ETH</b>
+                  <b>{amount(position.committed)} {currency}</b>
                   <span>Committed</span>
                 </div>
                 <div className="position-meta">
                   <b>
-                    {formatEther(position.total)} / {formatEther(position.cap)} ETH
+                    {amount(position.total)} / {amount(position.cap)} {currency}
                   </b>
                   <span>Raised</span>
                 </div>
