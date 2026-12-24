@@ -666,7 +666,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
           </div>
           <p className="ts-aside-note">
             Deploys a project token and a USDC paired raise on Base Sepolia. The pool opens after a successful raise.
-            No KYC. Testnet only. Stock pairing is a V2 preview concept behind a compliance adapter.
+            No KYC. Testnet only. Stock pairing is roadmap work behind a compliance adapter.
           </p>
         </aside>
       </div>

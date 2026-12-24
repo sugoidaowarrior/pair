@@ -80,7 +80,7 @@ export default async function NearHrPage() {
               <span className="label">
                 NearHr / <span className="ticker">{LIVE_PROJECT.stock}</span>
               </span>
-              <span className="tiny">USDC paired / Base Sepolia</span>
+              <span className="tiny">USDC settlement / Base Sepolia</span>
             </div>
             <div className="pair-big">Not priced yet</div>
             <div className="pair-usd">The pool opens when the raise finalizes.</div>
@@ -105,8 +105,7 @@ export default async function NearHrPage() {
               </div>
             </div>
             <div className="pair-note">
-              V1 raises pair the token with USDC. Stock paired raises stay behind the V2 compliance adapter roadmap.
-              The NVDAc reference is a V2 preview concept, not the live pair.
+              Live raises pair the token with USDC. Stock paired raises stay behind the compliance adapter roadmap.
             </div>
           </div>
         </section>

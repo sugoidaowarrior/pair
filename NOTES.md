@@ -13,9 +13,9 @@ An unrelated RWA launchpad called Pair Protocol uses the PAIR ticker on Robinhoo
 
 ## Not done on purpose
 
-1. No Base Sepolia transaction was broadcast. The V2 redeploy is a manual step. Commands are in `README.md` and `contracts/README.md`.
-2. No V2 raise was clicked in a browser, because no V2 factory is deployed yet. Typecheck, production build, and app tests pass.
-3. The live NearHr page is still the v1 ETH reference. It is labeled that way. Its NVDAc reference is labeled a V2 preview concept.
+1. The V2 redeploy ran on Dec 24, 2026 after explicit approval. The factory and the NearHr raise are live on Base Sepolia. Commands remain in `README.md` and `contracts/README.md` for a fresh deploy.
+2. The live V2 raise has not been clicked through in a browser. Typecheck, production build, and app tests pass.
+3. The live NearHr page now reads the PAIR v2 USDC raise. The v1 reference deployment remains in `contracts/deployments/base-sepolia.json`.
 4. No repo, package, or URL rename.
 
 ## Trade offs to remember

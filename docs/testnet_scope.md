@@ -30,8 +30,8 @@ The demo is the loop, not the platform. Every feature that does not serve the lo
 
 ## App
 
-1. Project page: product, Proof report, Signal report, evidence, raise terms, cap table, room, and the V2 preview labels.
-2. Raise page: the router probes `usdc()`. V2 raises show USDC commitments, pro rata excess refunds, token claims, the four evidence fields, capped TWAB voting weight, quorum progress, the dead man's switch panel, and the ragequit action. The v1 reference raise renders through the legacy ETH component.
+1. Project page: product, Proof report, Signal report, evidence, raise terms, cap table, room, and the live PAIR v2 labels.
+2. Raise page: the router probes `usdc()`. PAIR v2 raises show USDC commitments, pro rata excess refunds, token claims, the four evidence fields, capped TWAB voting weight, quorum progress, the dead man's switch panel, and the ragequit action. A legacy v1 raise still renders through the legacy ETH component.
 3. Room: one per project. Investors only. Server side position check. The room is the mandatory evidence source for milestone proposals.
 4. Dashboard: the founder sees the raise, four tranches, the room, and the pair chart.
 5. Documentation: the whole loop, V1 vs V2, roadmap, limits, and the V2 redeploy commands.
@@ -60,7 +60,7 @@ The agent output must show sources and a confidence label. No generic LLM summar
 
 1. A production ERC 3643 compliance adapter. The stub returns `TESTNET_ONLY`.
 2. An audited ERC 4626 vault. The hook stays off until one is selected.
-3. The PAIR v2 redeploy to Base Sepolia. The contracts pass 32 Foundry tests on branch, and no live transaction was broadcast by the upgrade.
+3. An external audit and a mainnet deployment.
 4. A real issuer and a regulated stock leg.
 
 Research by Obadaini Philip.

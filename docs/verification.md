@@ -1,6 +1,6 @@
 # Verification
 
-Run against the local production build on Base Sepolia read paths. No transaction was broadcast during the V2 upgrade.
+Run against the local production build on Base Sepolia read paths. The PAIR v2 suite was deployed after the test pass.
 
 ## Automated
 
@@ -16,7 +16,7 @@ Current result: `tsc --noEmit` exits 0, the production build succeeds, 9 app tes
 
 ## App suite coverage (9 tests)
 
-1. Public routes and NearHr positioning: home, builds, the NearHr project page, proof research, documentation, sign in, and legal. The documentation assertion checks `The whole loop`, `V1 vs V2`, the MetaDAO correction, `ERC 3643`, `Base Sepolia`, `The room is wired to the money`, and `Research by Obadaini Philip`. The NearHr page still renders the v1 ETH reference.
+1. Public routes and NearHr positioning: home, builds, the NearHr project page, proof research, documentation, sign in, and legal. The documentation assertion checks `The whole loop`, `V1 vs V2`, the MetaDAO correction, `ERC 3643`, `Base Sepolia`, `The room is wired to the money`, and `Research by Obadaini Philip`. The NearHr page renders the live PAIR v2 USDC raise.
 2. Protected routes: dashboard, investor desk, room, token studio, wallet, and the raise page redirect without a session and open with one.
 3. The live agents: project, handle, proof checks, signal checks, raise target, Ethos profile, and the server sent event stream.
 4. The X binding API: anonymous and investor requests are rejected; a founder receives a challenge code.
@@ -24,7 +24,7 @@ Current result: `tsc --noEmit` exits 0, the production build succeeds, 9 app tes
 6. The investor dossier: every gate has a source, threshold, reason, detail, weight, and action; the Ethos source is a live link.
 7. The agent refresh is not a public endpoint.
 8. A room post written by one signed in user is readable by a second signed in user once both have a room access cookie. The room page shows the position gate without an access cookie and the full room with one.
-9. The deployed v1 reference reads on Base Sepolia: factory mapping, token name, symbol, fixed supply, project token, hard cap, committed total bounded by the hard cap, state, founder, and a nonzero deadline.
+9. The deployed PAIR v2 NearHr reads on Base Sepolia: factory mapping, token name, symbol, fixed supply, project token, hard cap of 800 test USDC, committed total bounded by the hard cap, state, founder, and a nonzero deadline.
 
 The CSP header and frame denial are asserted in the public routes test.
 
@@ -53,7 +53,7 @@ The 4 policy tests cover an allowed pool, a blocked pool receiver, a blocked poo
 
 ## Not covered by automation
 
-1. A live V2 raise has not been deployed or clicked in a browser. The V2 raise screen is verified by typecheck, production build, and app tests only. A live click test needs the redeploy.
+1. The live V2 NearHr raise is deployed, but the V2 raise screen has not been clicked through in a browser. It is verified by typecheck, production build, and app tests.
 2. The full Google OAuth callback in production is still unproven.
 3. `npm audit` reports high severity findings through `@vercel/blob`. They are not triaged.
 4. The Base Sepolia public RPC is flaky. Reads use a retry count and a 15 second timeout.
@@ -71,12 +71,16 @@ These checks were run on the v1 screens before the V2 upgrade and remain relevan
 
 ## Onchain state
 
-No transaction was broadcast during this upgrade. The v1 reference deployment remains:
+The PAIR v2 suite was deployed on Base Sepolia on Dec 24, 2026 after the test pass.
 
-1. Factory: `0xAf1a697229f4626CEfB75C5fe7151498c5935E05`.
-2. Live raise: `0x235b5B842A944527376eF57206bf11FF2C039efe`.
-3. Project token: `0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B`.
-4. Test stock: `0x0F1Ce13781C556c8E1bA6DbA2295e7F5c34496c4`.
-5. The live raise deadline has passed and the raise is a v1 read path. The app renders it through the legacy component.
+1. Factory: `0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989`.
+2. USDC: `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`.
+3. Pool factory: `0x7b169f953Ec3137EB69Ae6BC9120AAb42ffEB4E5`.
+4. Raise implementation: `0x5953fCE7e62F17a1495ea1F18431438D25F69e98`.
+5. Compliance adapter: `0x40b06A738D46988e1079474f473727e541BFE3E9`.
+6. Live NearHr raise: `0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C`.
+7. Live NearHr token: `0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5`.
+
+The v1 reference deployment is recorded under `v1` in `contracts/deployments/base-sepolia.json`. The deploy transactions and the NearHr raise creation transaction are recorded in the same file.
 
 Research by Obadaini Philip.

@@ -10,16 +10,20 @@ export const metadata = {
     "The PAIR v2 operating manual: USDC settlement, zero upfront founder cash, proof gated tranches, capped TWAB voting, the dead man's switch, and the test evidence."
 };
 
-const factory = "0xAf1a697229f4626CEfB75C5fe7151498c5935E05";
-const stock = "0x0F1Ce13781C556c8E1bA6DbA2295e7F5c34496c4";
-const poolFactory = "0x9b80B3F1F196FB4b46dD203f07d327771fe7f899";
+const factory = "0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989";
+const usdc = "0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302";
+const compliance = "0x40b06A738D46988e1079474f473727e541BFE3E9";
+const poolFactory = "0x7b169f953Ec3137EB69Ae6BC9120AAb42ffEB4E5";
+const raiseImplementation = "0x5953fCE7e62F17a1495ea1F18431438D25F69e98";
 
 const contracts = [
-  { label: "Factory", value: factory, note: "V1 reference factory. V2 redeploy is pending." },
-  { label: "Test stock", value: stock, note: "NVDAc test stock, V2 preview concept only." },
-  { label: "Pool factory", value: poolFactory, note: "Opens the pair pool at finalize." },
-  { label: "NearHr raise", value: LIVE_PROJECT.raise, note: "The live v1 reference raise on this site." },
-  { label: "NearHr token", value: LIVE_PROJECT.token, note: "The NHR project token." }
+  { label: "Factory", value: factory, note: "PAIR v2 factory, live on Base Sepolia." },
+  { label: "USDC", value: usdc, note: "Test USDC with 6 decimals and a public faucet." },
+  { label: "Compliance adapter", value: compliance, note: "Stub. Returns TESTNET_ONLY." },
+  { label: "Pool factory", value: poolFactory, note: "Opens the USDC pair pool at finalize." },
+  { label: "Raise implementation", value: raiseImplementation, note: "Clone target for each raise." },
+  { label: "NearHr raise", value: LIVE_PROJECT.raise, note: "The live PAIR v2 raise on this site." },
+  { label: "NearHr token", value: LIVE_PROJECT.token, note: "The NHR project token, fixed 1,000,000 supply." }
 ];
 
 const toc = [
@@ -111,11 +115,10 @@ export default function DocsPage() {
                 </div>
               </div>
               <div className="docs-callout">
-                <b>V2 is on branch, not yet redeployed.</b>
+                <b>PAIR v2 is live on Base Sepolia.</b>
                 <p>
-                  The V2 contracts pass 32 Foundry tests. The Base Sepolia addresses on this page are the v1 reference
-                  deployment. The redeploy commands are in the pull request, and no live transaction was broadcast
-                  during this upgrade.
+                  The PAIR v2 factory, USDC, and NearHr raise are deployed and read by this site. The contracts pass 32
+                  Foundry tests and the app passes 9 tests on a production build. No mainnet claim is made.
                 </p>
               </div>
             </section>
@@ -149,12 +152,11 @@ export default function DocsPage() {
                 . Raise commitments are USDC. The test USDC contract has a public faucet so testers need no bridge.
               </p>
               <p className="docs-note">
-                V1 raises pair the project token with USDC. The stock paired tier is V2 roadmap work behind an
-                ERC 3643 compatible compliance adapter. The NVDAc reference on this site is a V2 preview concept, not a
-                live testnet pair.
+                Live raises pair the project token with USDC. The stock paired tier is roadmap work behind an ERC 3643
+                compatible compliance adapter. It is not a live testnet pair.
               </p>
               <p className="docs-note">
-                The live NearHr project on this site is the v1 reference loop. A test raise from the app is a real
+                The NearHr project on this site is the live PAIR v2 raise. A test raise from the app is a real
                 Base Sepolia transaction and never appears on `/builds`.
               </p>
             </section>
@@ -290,10 +292,10 @@ export default function DocsPage() {
 
             <section className="docs-section" id="contracts">
               <div className="docs-kicker">06 / The contracts</div>
-              <h2>The V1 reference deployment.</h2>
+              <h2>The PAIR v2 deployment.</h2>
               <p className="docs-intro">
-                Base Sepolia chain id 84532. These addresses are the v1 reference deployment used by the live NearHr
-                page and the agents. V2 redeploy commands are in the pull request. No V2 mainnet claim is made.
+                Base Sepolia chain id 84532. These are the live PAIR v2 contracts read by the NearHr page, the raise
+                screen, and the agents. No mainnet claim is made.
               </p>
               <div className="docs-contract-list">
                 {contracts.map((item) => (
@@ -375,7 +377,7 @@ export default function DocsPage() {
                 <p>No KYC is a testnet choice. It is not a mainnet compliance plan.</p>
                 <p>No real funds. The test USDC, the test stock, and the project tokens have no value.</p>
                 <p>Not audited. The ERC 4626 yield hook is opt in and disabled by default on testnet.</p>
-                <p>V2 is not redeployed on Base Sepolia yet. The live addresses are the v1 reference.</p>
+                <p>The deployed suite is testnet only. Do not send real funds.</p>
                 <p>The stock paired tier is roadmap work, not a live product.</p>
                 <p>Research by Obadaini Philip.</p>
               </div>

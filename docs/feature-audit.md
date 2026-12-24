@@ -6,11 +6,11 @@ This compares the research monograph, the v1 testnet launch, and the PAIR v2 arc
 
 1. The home page links to `/docs` and to the live NearHr build.
 2. The builds page has one live build, NearHr.
-3. The NearHr project page has Overview, Signal, Proof, Milestones, and Room tabs. It is labeled as the v1 ETH reference, and the NVDAc reference is a V2 preview concept.
+3. The NearHr project page has Overview, Signal, Proof, Milestones, and Room tabs. It reads the live PAIR v2 USDC raise and labels the stock tier as roadmap work.
 4. The raise page reads the live Base Sepolia v1 raise. A v1 raise renders through the legacy component. A v2 raise renders through the USDC component.
 5. The founder dashboard, investor desk, token studio, wallet, agents desk, legal page, and docs page load.
 6. The room feed is shared through Vercel Blob. The private room is gated by a wallet signature and an onchain position.
-7. No V2 transaction was broadcast. The V2 contracts and app are tested locally.
+7. The PAIR v2 factory and NearHr raise are live on Base Sepolia. The contracts pass 32 Foundry tests and the app passes 9 tests.
 
 ## V1 reference versus the PAIR v2 upgrade
 
@@ -42,7 +42,7 @@ This compares the research monograph, the v1 testnet launch, and the PAIR v2 arc
 
 ## What remains roadmap
 
-1. A live V2 redeploy to Base Sepolia. No transaction was broadcast.
+1. An external audit and a mainnet deployment.
 2. A production ERC 3643 compatible compliance adapter for stock paired raises. The stub returns `TESTNET_ONLY`.
 3. An audited ERC 4626 vault. The hook stays off.
 4. A legal wrapper, KYC at the edge, transfer restrictions, a real issuer, and counsel for mainnet.

@@ -1,20 +1,21 @@
 export const LIVE_PROJECT = {
   name: "NearHr",
   symbol: "NHR",
-  token: "0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B",
-  raise: "0x235b5B842A944527376eF57206bf11FF2C039efe",
-  stock: "NVDAc",
+  token: "0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5",
+  raise: "0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C",
+  stock: "USDC",
   founder: "Obadaini Philip",
   founderX: "SugoiDaowarrior",
   buildHref: "/builds/nearhr",
-  roomHref: "/room?token=0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B",
-  tokenHref: "/token/0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B",
-  raiseHref: "/raise/0x235b5B842A944527376eF57206bf11FF2C039efe",
+  roomHref: "/room?token=0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5",
+  tokenHref: "/token/0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5",
+  raiseHref: "/raise/0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C",
   ethosHref: "https://app.ethos.network/profile/x/SugoiDaowarrior"
 } as const;
 
 /// Prior factory raises remain readable. The app factory is the new cash capped suite.
 export const LEGACY_RAISES: Record<string, string> = {
+  "0x33123d13a4ee156c3a3346f40727ca733eaa0b8b": "0x235b5b842a944527376ef57206bf11ff2c039efe",
   "0x4609eb313eb340ca9b0af06a8eef83c5ab1f1101": "0x3f437368fecb4c57dd970a3f9c8b1b5bcfe6b46b",
   "0x9d91281b34d7afc83d52b7d46cefe732afa4a584": "0x683af637178fd7dc15d00e39ecb682d59322a202",
   "0xcf7b7ce0b2f4a71e11f3de9856401baa3fd71e47": "0x269ab61dcc2b58a70944b56563f9efca401f4019",

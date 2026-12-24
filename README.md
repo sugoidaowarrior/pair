@@ -14,13 +14,13 @@ Testnet first. Base Sepolia. No KYC on testnet. The mainnet path is documented b
 
 Version names: this upgrade is PAIR v2. The launch tiers are tier V1, USDC paired and the live target, and tier V2, stock paired and roadmap only.
 
-The V2 contract architecture is complete on branch `feat/pair-v2-architecture`: USDC settlement, zero upfront founder cash, four proof gated tranches, capped 30 day TWAB voting, a permissionless dead man's switch, and an atomic pro rata ragequit. The V2 contracts pass 32 Foundry tests and the app passes 9 tests on a production build.
+The PAIR v2 contract architecture is complete and deployed on Base Sepolia: USDC settlement, zero upfront founder cash, four proof gated tranches, capped 30 day TWAB voting, a permissionless dead man's switch, and an atomic pro rata ragequit. The V2 contracts pass 32 Foundry tests and the app passes 9 tests on a production build.
 
-The public site and the Base Sepolia addresses it reads are still the v1 reference deployment. No V2 transaction was broadcast during this upgrade. The redeploy commands are in this README. The live NearHr page is labeled as the v1 ETH reference, and its NVDAc reference is a V2 preview concept.
+The PAIR v2 suite is deployed on Base Sepolia. The factory is `0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989`, the settlement asset is `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`, and the live NearHr raise is `0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C` with token `0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5`. The hard cap is 800 test USDC. The v1 reference deployment is preserved in `contracts/deployments/base-sepolia.json`.
 
 ## Screens
 
-All screens are from the v1 Base Sepolia deployment. Test assets only. Live site: https://pair-gilt.vercel.app
+All screens are from Base Sepolia. Test assets only. Live site: https://pair-gilt.vercel.app
 
 <table>
   <tr>
@@ -122,7 +122,7 @@ Contract constants:
 
 ### Redeploy V2 on Base Sepolia
 
-The human runs these commands. They were not run during the upgrade and no transaction was broadcast. The deployer needs Base Sepolia ETH for gas. Keep the deployer key in `contracts/.env`, never in git.
+This is the command used for the current deployment. Use it for a fresh redeploy. The deployer needs Base Sepolia ETH for gas. Keep the deployer key in `contracts/.env`, never in git.
 
 ```bash
 cd contracts
@@ -178,7 +178,7 @@ That prints a development session token signed with the separate development sec
 4. The app sends a Content Security Policy, frame denial, a permissions policy for camera and microphone, and nosniff headers.
 5. Room calls accept a TURN relay through `NEXT_PUBLIC_TURN_URL`, `NEXT_PUBLIC_TURN_USERNAME`, and `NEXT_PUBLIC_TURN_CREDENTIAL` so calls survive strict NATs.
 6. The agent heartbeat runs on a Vercel Cron daily schedule with `CRON_SECRET`; the GitHub workflow is manual and uses `AGENT_TICK_SECRET`.
-7. The V2 raise screen routes on `usdc()`: v2 raises use the USDC interface and the v1 reference raise renders through the legacy ETH component.
+7. The raise screen routes on `usdc()`: PAIR v2 raises use the USDC interface and any legacy v1 raise renders through the legacy ETH component.
 
 The browser wallet remains a testnet development wallet. Its key is in the browser, and the service does not custody it. A production wallet needs an injected wallet or a smart account with a passkey. The token and stock have no value.
 

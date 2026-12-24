@@ -118,7 +118,7 @@ export const raiseAbi = parseAbi([
   "function twab30d(address) view returns (uint256)"
 ]);
 
-/// The previous ETH raise ABI. Used only for the live v1 reference page.
+/// The legacy ETH raise ABI. Used for old v1 raises.
 export const raiseAbiV1 = parseAbi([
   "function commit() payable",
   "function finalize()",

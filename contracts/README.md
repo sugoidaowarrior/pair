@@ -1,6 +1,6 @@
 # PAIR contracts
 
-The Base Sepolia contract layer for PAIR. This branch is the PAIR v2 architecture upgrade. Version names: the upgrade is PAIR v2. The launch tiers are tier V1, USDC paired and the live target, and tier V2, stock paired and roadmap only. No transaction was broadcast during the upgrade.
+The Base Sepolia contract layer for PAIR. This branch is the PAIR v2 architecture upgrade. Version names: the upgrade is PAIR v2. The launch tiers are tier V1, USDC paired and the live target, and tier V2, stock paired and roadmap only. The PAIR v2 suite is deployed on Base Sepolia.
 
 ## Model
 
@@ -66,14 +66,26 @@ The script deploys `MockUSDC` when `USDC` is empty, `ComplianceAdapterStub` when
 
 ## Deployed on Base Sepolia
 
-The branch was not redeployed. The current app reads the v1 reference deployment:
+The current app reads the PAIR v2 deployment:
+
+```text
+Factory              0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989
+USDC                 0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302
+Compliance adapter   0x40b06A738D46988e1079474f473727e541BFE3E9
+Yield vault          0x0000000000000000000000000000000000000000
+Pool factory         0x7b169f953Ec3137EB69Ae6BC9120AAb42ffEB4E5
+Raise implementation 0x5953fCE7e62F17a1495ea1F18431438D25F69e98
+Live NearHr raise    0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C
+Live NearHr token    0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5
+```
+
+The deployment transactions are recorded in `deployments/base-sepolia.json`. The v1 reference deployment is preserved under `v1` in the same file:
 
 ```text
 Factory              0xAf1a697229f4626CEfB75C5fe7151498c5935E05
 Stock                0x0F1Ce13781C556c8E1bA6DbA2295e7F5c34496c4
 Pool factory         0x9b80B3F1F196FB4b46dD203f07d327771fe7f899
 Raise implementation 0x260038CD031c9D91ed2cA991b5BA966F89B32df5
-Policy registry      0x52D8def569965d6b7CB4D5C6EB46E2CAA28aAe18
 Live NearHr raise    0x235b5B842A944527376eF57206bf11FF2C039efe
 Live NearHr token    0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B
 ```

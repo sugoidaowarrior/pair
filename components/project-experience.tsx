@@ -141,8 +141,8 @@ export function ProjectExperience({
               <div className="eyebrow">The pair</div>
               <h2>Priced against USDC.</h2>
               <p>
-                V1 raises pair the token with USDC at launch. The pool holds USDC and the token. The stock tier is a
-                V2 preview concept behind an ERC-3643 compatible compliance adapter, not a live testnet pair.
+                Live raises pair the token with USDC at launch. The pool holds USDC and the token. The stock tier is
+                roadmap work behind an ERC 3643 compatible compliance adapter, not a live testnet pair.
               </p>
               <p>
                 This gives the market a stable reference. It does not give the token a claim on NVDA or any stock.
@@ -182,7 +182,7 @@ export function ProjectExperience({
                   <b>Payroll compliance.</b> Every new market brings a different set of employment rules.
                 </li>
                 <li>
-                  <b>No stock in V1.</b> The token is not a claim on NVDA or any stock. Stock pairing is a V2 preview concept.
+                  <b>No stock in this tier.</b> The token is not a claim on NVDA or any stock. Stock pairing is roadmap work.
                 </li>
               </ul>
             </section>

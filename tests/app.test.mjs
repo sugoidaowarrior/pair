@@ -97,7 +97,7 @@ test("public routes and NearHr positioning", { timeout: 60_000 }, async () => {
   assert.match(projectText, /Proof report/);
   assert.match(projectText, /Signal report/);
   assert.match(projectText, /Capital unlocks on evidence/);
-  assert.match(projectText, /back NearHr with ETH/i);
+  assert.match(projectText, /back NearHr with USDC/i);
   assert.doesNotMatch(projectText, /Commit test USDC/);
   assert.doesNotMatch(projectText, /Helio/);
 
@@ -360,8 +360,8 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
     return;
   }
 
-  const token = "0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B";
-  const raise = "0x235b5B842A944527376eF57206bf11FF2C039efe";
+  const token = "0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5";
+  const raise = "0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C";
   const rpc = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC || undefined;
   const client = createPublicClient({ chain: baseSepolia, transport: http(rpc) });
 
@@ -414,7 +414,7 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
     client.readContract({ address: raise, abi: raiseAbi, functionName: "founder" })
   ]);
   assert.equal(projectToken.toLowerCase(), token.toLowerCase());
-  assert.equal(hardCap, 800n * 10n ** 18n);
+  assert.equal(hardCap, 800n * 10n ** 6n);
   assert.ok(totalRaised <= hardCap);
   assert.equal(state, 0);
   assert.equal(founder.toLowerCase(), "0x509f19cd0ca81fa748ad6489a6e0bb4720b11a91");

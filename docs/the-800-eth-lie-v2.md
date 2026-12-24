@@ -81,7 +81,7 @@ Most launchpads optimize the sale. PAIR optimizes what happens after the money l
 
 ## What is not solved
 
-PAIR is a testnet build on Base Sepolia. The first live build is NearHr. The contracts pass 32 Foundry tests: 28 raise and factory tests and 4 policy tests. The app passes 9 tests on a production build. The V2 contracts are on branch and have not been redeployed. The live site still reads the V1 reference raise.
+PAIR is a testnet build on Base Sepolia. The first live build is NearHr. The contracts pass 32 Foundry tests: 28 raise and factory tests and 4 policy tests. The app passes 9 tests on a production build. The PAIR v2 factory and the NearHr raise are live on Base Sepolia, with a hard cap of 800 test USDC.
 
 The yield hook is opt in and off. The compliance adapter is a stub. The stock tier is a roadmap item. There are no external users. I am not claiming mainnet. I am claiming the model is real enough to test.
 
@@ -123,7 +123,7 @@ Community should be the product.
 
 That is PAIR.
 
-The testnet is live. The first build is NearHr. The V2 branch is public. Read the docs, then tell me what breaks.
+The testnet is live. The first build is NearHr. The V2 code is public. Read the docs, then tell me what breaks.
 
 ## Caption for X
 
