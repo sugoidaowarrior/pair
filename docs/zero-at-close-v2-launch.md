@@ -6,6 +6,44 @@ PAIR version two is live on Base Sepolia. The founder takes 0 percent at close. 
 
 I did not ship a new promise. I changed where the money sits and what has to happen before it moves.
 
+I have never written the version one story. So before the new rules, here is what version one was, why I built it, and why I decided to rebuild it.
+
+## What version one was
+
+Version one was PAIR as a stock paired launchpad. The promise was simple: fund the build, price it in equity. A founder raised in testnet ETH on Base Sepolia. The project token did not pair with ETH. It paired with a stock token, a test asset modeled on NVDAc. At finalize, the pool held 150,000 project tokens and the stock leg, and LpLocker locked the LP for a 12 month cliff and a 12 month linear release. The raise money did not buy pool liquidity. Thirty percent was earmarked for the founder, and seventy percent formed the project treasury.
+
+Supply was fixed at 1,000,000 tokens. Founder 30 percent, investors 50 percent, liquidity 15 percent, treasury 5 percent. Founder tokens had a 12 month cliff and a 36 month linear release. Founder cash was capped at 30 percent of the raise for life: 10 percent at close, 10 percent after milestone one, and 10 percent after milestone two. The rest stayed in an ETH treasury. The founder opened a milestone vote with a recipient, an amount, and a memo of up to 180 characters. Holders voted with the size of their original ETH contribution. Three milestone votes existed. The founder could not vote or receive a budget himself. Backers and the founder shared a token gated room. NearHr was the first build, and its test raise ran on that version too.
+
+The contracts were live on Base Sepolia, with a browser wallet, a founder dashboard, an investor desk, and no platform KYC. It was a real testnet product. It was not the final design.
+
+## Why I built version one
+
+I built version one because I thought launchpads were pricing the wrong thing. A normal launch gives the founder ETH at close and gives the buyer a token whose only backing is the same founder's story. The token has no asset behind it except attention. If the founder sells, the buyer holds the story alone.
+
+Stock pairing was my answer. Put a productive asset on the other side of the pool. Make the token trade against a stock instead of another volatile token or idle cash. Then add rules that force the founder to build: fixed supply, vesting, a 30 percent cash cap, milestone votes, and a room where backers can watch the work.
+
+I still think the diagnosis was right. The first version made a launch feel closer to a company and further from a memecoin. It gave the founder a reason to show up in the room and gave holders a vote over spend. Version one started as a hackathon sprint. The scope was tight on purpose: one founder, one build, one raise, one room. I shipped it on Base Sepolia because a testnet build is the only honest way to test a model with no legal wrapper and no real stock. I wrote the contracts and the app. Then I went quiet about it.
+
+## Why I rebuilt it as version two
+
+I rebuilt PAIR after living with version one long enough to stop defending it. The parts I liked held up in the demo. The parts I had not solved were sitting in the contract.
+
+Six problems mattered.
+
+First, ten percent at close is still cash for nothing. A founder could call `withdrawFounder` the day the raise finalized and take 10 percent before shipping anything. The lifetime cap of 30 percent was better than an open wallet, but it still paid the founder to finish the raise, not to build. I do not want a version of PAIR where the raise itself is the product.
+
+Second, a milestone vote is only as good as the evidence in front of the voter. Version one let the founder propose a recipient, an amount, and 180 characters of memo. The holder voted on a story. There was no demo recording, no commit hash, no live URL, and no invoice manifest attached to the release. A founder with a friendly holder group could pass a vague milestone and unlock another 10 percent. I can call that governance. I cannot call it proof.
+
+Third, voting weight was the original ETH contribution forever. A holder could sell every token and keep the same vote. The person with the least skin in the game still controlled the treasury. That is the exact failure I wanted PAIR to avoid. I needed voting weight to fall when a holder sells, and I needed a flash loan or a short borrow not to spike it.
+
+Fourth, the treasury was ETH. ETH is volatile, and the budget was denominated in ETH. A vendor invoice in dollars could move against the treasury before the vote closed. The pool leg was stock, not cash, so it could not act as a stable reserve. If a founder raised 800 ETH and spent six months building, the second tranche could be worth half the first in dollar terms for no reason connected to the work.
+
+Fifth, there was no exit. If the founder stopped shipping, or if a vote failed, the ETH stayed in the contract. Holders could vote. They could not leave with their share. The only exit was to sell the token into the pool. The contract did not give them a refund button. In a system built to stop founder extraction, the holder had no automatic protection from a founder who simply stopped.
+
+Sixth, the stock pair itself. On testnet it was a mock. On mainnet a stock pair is a securities question before it is a code question. It needs a regulated issuer, transfer restrictions, KYC, and counsel. Version one treated the pair as the identity of the product before those pieces existed. I was selling the most regulated part of the idea as the default. Version two does not pretend that is solved. The live tier pairs with USDC. The stock tier moves to tier V2, behind an ERC 3643 compatible compliance adapter, and the adapter is a stub on testnet.
+
+Version one was a good sketch and a real testnet build. It was not the contract I want holding real money. Version two keeps the fixed supply, the founder vest, the LP lock, the room, and the idea of a launch against a real asset. It removes the upfront founder payment, moves the raise and treasury to USDC, turns milestones into proof gates, makes voting follow skin in the game, and builds the exit into block zero.
+
 ## Six rules now live in the contracts
 
 1. Founder cash at close is 0 percent. There is no founder withdraw function.
@@ -19,9 +57,7 @@ Every one of those is contract code, not a policy page.
 
 ## The founder takes zero at close
 
-Version one capped founder cash at 30 percent of the raise. Ten percent landed at close. Two more payments followed milestone votes. That cap was better than handing over the whole raise, but ten percent at close is still cash for nothing.
-
-Version two removes the first payment and the cap logic around it. The founder wallet receives nothing at close. At finalize, 20 percent of accepted USDC is reserved for the pool and 80 percent becomes the milestone treasury. On a full 800 USDC NearHr raise, that is 160 USDC for liquidity and 640 USDC in treasury, split into four 160 USDC tranches.
+Version two removes the first payment and all founder cash withdrawal logic. The founder wallet receives nothing at close. At finalize, 20 percent of accepted USDC is reserved for the pool and 80 percent becomes the milestone treasury. On a full 800 USDC NearHr raise, that is 160 USDC for liquidity and 640 USDC in treasury, split into four 160 USDC tranches.
 
 The treasury is USDC, not ETH and not the project token. The vendor reimbursement cap constant is 0 bps in this deployment. If a later version enables it, reimbursement would pay approved vendors directly and never the founder wallet.
 
@@ -65,7 +101,9 @@ The room is not a community perk. It is where the founder posts the demo that un
 
 ## A note on names
 
-The upgrade is PAIR v2. The live launch tier is tier V1, the USDC paired tier. The stock paired tier is tier V2 and it is roadmap only, behind an ERC 3643 compatible compliance adapter. The current adapter is a testnet stub and returns `USDC_ONLY_V1` and `TESTNET_ONLY`.
+The old testnet build was PAIR v1. It was stock paired, settled in ETH, and paid founder cash at close. The rebuild is PAIR v2.
+
+The v2 architecture also names the launch tiers. The live launch tier is tier V1, the USDC paired tier. The stock paired tier is tier V2 and it is roadmap only, behind an ERC 3643 compatible compliance adapter. The tier names are not the same as the version names. The current adapter is a testnet stub and returns `USDC_ONLY_V1` and `TESTNET_ONLY`.
 
 ## What is live right now
 
@@ -118,6 +156,8 @@ The testnet is live. The first build is NearHr. The code is public. Read it, the
 ## Caption for X
 
 PAIR v2 is live on Base Sepolia.
+
+Version one was a stock paired launchpad that raised ETH and capped founder cash at 30 percent. I never wrote it up. This piece does, and it explains the six problems that led to version two.
 
 The founder takes 0 percent at close. 80 percent of accepted USDC becomes a treasury split into four proof gated tranches. A tranche unlocks only after a demo recording, a commit hash, a live URL, an invoice manifest, and a holder vote.
 
