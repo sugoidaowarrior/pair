@@ -3,12 +3,11 @@ pragma solidity 0.8.24;
 
 import {Clones} from "@openzeppelin/contracts/proxy/Clones.sol";
 
-import {MockStock} from "./MockStock.sol";
 import {ProjectRaise} from "./ProjectRaise.sol";
 import {ProjectToken} from "./ProjectToken.sol";
 
-/// @notice Creates a project token, a raise clone, and the test stock liquidity.
-/// @dev The founder is msg.sender. The treasury receives the 5% share and the pool LP.
+/// @notice Creates a fixed supply project token and a PAIR v2 raise clone.
+/// @dev V1 raises are USDC paired. Stock paired raises stay behind a separate compliance adapter.
 contract PairFactory {
     using Clones for address;
 
@@ -17,7 +16,9 @@ contract PairFactory {
     address public immutable implementation;
     address public immutable poolFactory;
     address public immutable treasury;
-    MockStock public immutable stockToken;
+    address public immutable usdc;
+    address public immutable yieldVault;
+    address public immutable complianceAdapter;
 
     address[] public raises;
     address[] public projectTokens;
@@ -26,20 +27,31 @@ contract PairFactory {
     event RaiseCreated(
         address indexed raise,
         address indexed projectToken,
-        address indexed stockToken,
+        address indexed usdc,
         address founder,
         string name,
         string symbol
     );
 
-    constructor(address implementation_, address poolFactory_, address treasury_) {
+    constructor(
+        address implementation_,
+        address poolFactory_,
+        address treasury_,
+        address usdc_,
+        address yieldVault_,
+        address complianceAdapter_
+    ) {
         require(implementation_ != address(0), "implementation zero");
         require(poolFactory_ != address(0), "pool factory zero");
         require(treasury_ != address(0), "treasury zero");
+        require(usdc_ != address(0), "usdc zero");
+        require(complianceAdapter_ != address(0), "compliance zero");
         implementation = implementation_;
         poolFactory = poolFactory_;
         treasury = treasury_;
-        stockToken = new MockStock();
+        usdc = usdc_;
+        yieldVault = yieldVault_;
+        complianceAdapter = complianceAdapter_;
     }
 
     function createRaise(
@@ -48,9 +60,10 @@ contract PairFactory {
         uint256 softCap,
         uint256 hardCap,
         uint256 deadline,
-        uint256 stockLiquidity,
         uint256 votePeriod,
-        uint16 quorumBps
+        uint16 quorumBps,
+        uint256 milestoneInterval,
+        bytes32 ipFallbackHash
     ) external returns (address raise, address projectToken) {
         require(bytes(name_).length > 0, "name");
         require(bytes(symbol_).length > 0, "symbol");
@@ -61,23 +74,25 @@ contract PairFactory {
             msg.sender,
             treasury,
             address(token),
-            address(stockToken),
+            usdc,
+            yieldVault,
             softCap,
             hardCap,
             deadline,
-            stockLiquidity,
             votePeriod,
             quorumBps,
+            milestoneInterval,
+            ipFallbackHash,
             poolFactory
         );
         token.transfer(raise, TOTAL_SUPPLY);
-        stockToken.mint(raise, stockLiquidity);
+        token.setRaiseContract(raise);
 
         raises.push(raise);
         projectTokens.push(address(token));
         raiseForToken[address(token)] = raise;
 
-        emit RaiseCreated(raise, address(token), address(stockToken), msg.sender, name_, symbol_);
+        emit RaiseCreated(raise, address(token), usdc, msg.sender, name_, symbol_);
         return (raise, address(token));
     }
 

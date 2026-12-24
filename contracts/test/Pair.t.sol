@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {Test, console2} from "forge-std/Test.sol";
+import {Test} from "forge-std/Test.sol";
 
-import {MockStock} from "../src/MockStock.sol";
+import {ComplianceAdapterStub} from "../src/ComplianceAdapterStub.sol";
+import {MockERC4626Vault} from "../src/MockERC4626Vault.sol";
+import {MockUSDC} from "../src/MockUSDC.sol";
 import {LpLocker} from "../src/LpLocker.sol";
 import {PairFactory} from "../src/PairFactory.sol";
 import {PairPool} from "../src/PairPool.sol";
@@ -12,10 +14,17 @@ import {ProjectRaise} from "../src/ProjectRaise.sol";
 import {ProjectToken} from "../src/ProjectToken.sol";
 
 contract PairTest is Test {
+    uint256 internal constant SOFT_CAP = 100e6;
+    uint256 internal constant HARD_CAP = 200e6;
+    uint256 internal constant VOTE_PERIOD = 1 days;
+    uint256 internal constant MILESTONE_INTERVAL = 30 days;
+    uint16 internal constant QUORUM_BPS = 3000;
+
     PairFactory internal factory;
     ProjectRaise internal implementation;
     PoolFactory internal poolFactory;
-    MockStock internal stock;
+    MockUSDC internal usdc;
+    ComplianceAdapterStub internal compliance;
     ProjectRaise internal raise;
     ProjectToken internal token;
 
@@ -33,151 +42,206 @@ contract PairTest is Test {
         bob = makeAddr("bob");
         carol = makeAddr("carol");
 
+        usdc = new MockUSDC();
+        compliance = new ComplianceAdapterStub();
         poolFactory = new PoolFactory(address(0));
         implementation = new ProjectRaise();
-        factory = new PairFactory(address(implementation), address(poolFactory), treasury);
-        stock = factory.stockToken();
+        factory = new PairFactory(
+            address(implementation),
+            address(poolFactory),
+            treasury,
+            address(usdc),
+            address(0),
+            address(compliance)
+        );
 
-        deadline = block.timestamp + 7 days;
-        vm.prank(founder);
-        (address raiseAddress, address tokenAddress) = factory.createRaise(
+        (raise, token) = _createRaise(
+            factory,
             "NearHr",
             "NHR",
-            1 ether,
-            2 ether,
-            deadline,
-            1000 ether,
-            1 days,
-            3000
+            SOFT_CAP,
+            HARD_CAP,
+            QUORUM_BPS,
+            MILESTONE_INTERVAL
         );
-        raise = ProjectRaise(raiseAddress);
-        token = ProjectToken(tokenAddress);
-
-        vm.deal(alice, 10 ether);
-        vm.deal(bob, 10 ether);
-        vm.deal(carol, 10 ether);
+        deadline = raise.deadline();
     }
 
-    function _fund() internal {
+    function _createRaise(
+        PairFactory target,
+        string memory name_,
+        string memory symbol_,
+        uint256 soft,
+        uint256 hard,
+        uint16 quorum,
+        uint256 interval
+    ) internal returns (ProjectRaise created, ProjectToken createdToken) {
+        vm.prank(founder);
+        (address raiseAddress, address tokenAddress) = target.createRaise(
+            name_,
+            symbol_,
+            soft,
+            hard,
+            block.timestamp + 7 days,
+            VOTE_PERIOD,
+            quorum,
+            interval,
+            bytes32(uint256(0x1234))
+        );
+        created = ProjectRaise(raiseAddress);
+        createdToken = ProjectToken(tokenAddress);
+    }
+
+    function _commit(ProjectRaise target, address investor, uint256 amount) internal {
+        usdc.mint(investor, amount);
+        vm.startPrank(investor);
+        usdc.approve(address(target), amount);
+        target.commit(amount);
+        vm.stopPrank();
+    }
+
+    function _fund(ProjectRaise target) internal {
+        _commit(target, alice, 100e6);
+        _commit(target, bob, 50e6);
+    }
+
+    function _finalize(ProjectRaise target) internal {
+        vm.warp(target.deadline() + 1);
+        target.finalize();
+    }
+
+    function _open(ProjectRaise target) internal {
+        vm.prank(founder);
+        target.openMilestoneVote(
+            "ipfs://demo-recording",
+            "abc123commit",
+            "https://pair-gilt.vercel.app/builds/nearhr",
+            "ipfs://invoice-manifest"
+        );
+    }
+
+    function _passNext(ProjectRaise target) internal {
+        _open(target);
         vm.prank(alice);
-        raise.commit{value: 1 ether}();
+        target.vote(true);
         vm.prank(bob);
-        raise.commit{value: 0.5 ether}();
+        target.vote(true);
+        vm.warp(block.timestamp + target.votePeriod() + 1);
+        target.finalizeMilestone();
     }
 
-    function _finalize() internal {
-        vm.warp(deadline + 1);
-        raise.finalize();
-    }
-
-    function testFactoryWiring() public view {
+    function testFactoryWiringAndZeroUpfront() public {
         assertEq(factory.raiseCount(), 1);
         assertEq(factory.raises(0), address(raise));
         assertEq(factory.raiseForToken(address(token)), address(raise));
-        assertEq(address(factory.stockToken()), address(stock));
-        assertEq(stock.owner(), address(factory));
+        assertEq(factory.usdc(), address(usdc));
+        assertEq(factory.yieldVault(), address(0));
+        assertEq(factory.complianceAdapter(), address(compliance));
+        assertEq(factory.treasury(), treasury);
         assertEq(raise.founder(), founder);
         assertEq(raise.treasury(), treasury);
+        assertEq(raise.usdc(), address(usdc));
+        assertEq(raise.yieldVault(), address(0));
         assertEq(address(raise.projectToken()), address(token));
-        assertEq(address(raise.stockToken()), address(stock));
+        assertEq(raise.quorumBps(), QUORUM_BPS);
+        assertEq(raise.milestoneInterval(), MILESTONE_INTERVAL);
         assertEq(token.totalSupply(), 1_000_000 ether);
         assertEq(token.balanceOf(address(raise)), 1_000_000 ether);
-        assertEq(stock.balanceOf(address(raise)), 1000 ether);
+        assertEq(token.factory(), address(factory));
+        assertEq(token.raiseContract(), address(raise));
+        assertEq(raise.LIQUIDITY_USDC_BPS(), 2_000);
+        assertEq(raise.VENDOR_REIMBURSEMENT_CAP_BPS(), 0);
+        assertEq(raise.ipFallbackHash(), bytes32(uint256(0x1234)));
+
+        _fund(raise);
+        _finalize(raise);
+
+        assertEq(usdc.balanceOf(founder), 0);
+        assertEq(raise.projectTreasury(), 120e6);
+        assertEq(raise.nextTranche(), 30e6);
+        assertEq(uint256(raise.state()), uint256(ProjectRaise.State.Success));
     }
 
-    function testRaiseLifecycle() public {
-        _fund();
-        assertEq(raise.totalRaised(), 1.5 ether);
-        assertEq(raise.contributions(alice), 1 ether);
-        assertEq(raise.contributions(bob), 0.5 ether);
+    function testNoFounderWithdrawFunction() public {
+        _fund(raise);
+        _finalize(raise);
+        (bool ok, ) = address(raise).call(abi.encodeWithSignature("withdrawFounder()"));
+        assertFalse(ok);
+        assertEq(usdc.balanceOf(founder), 0);
+        assertEq(raise.VENDOR_REIMBURSEMENT_CAP_BPS(), 0);
+    }
 
-        _finalize();
+    function testRaiseLifecycleAndMilestoneTranches() public {
+        _fund(raise);
+        _finalize(raise);
+
         assertEq(uint256(raise.state()), uint256(ProjectRaise.State.Success));
-        assertEq(raise.founderClaimable(), 0.15 ether);
-        assertEq(raise.projectTreasury(), 1.05 ether);
-        assertEq(raise.founderTokensUnlocked(), 0);
+        assertEq(raise.totalRaised(), 150e6);
+        assertEq(raise.totalCommitted(), 150e6);
+        assertFalse(raise.oversubscribed());
+        assertEq(raise.refundLiability(), 0);
+        assertEq(raise.vaultShares(), 0);
+        assertEq(raise.projectTreasury(), 120e6);
         assertTrue(raise.pool() != address(0));
 
         PairPool pairPool = PairPool(raise.pool());
         assertEq(token.balanceOf(treasury), 50_000 ether);
         assertEq(token.balanceOf(address(pairPool)), 150_000 ether);
+        assertEq(usdc.balanceOf(address(pairPool)), 30e6);
         assertEq(token.balanceOf(address(raise)), 800_000 ether);
         assertEq(token.balanceOf(founder), 0);
-        assertEq(stock.balanceOf(address(pairPool)), 1000 ether);
-        assertEq(pairPool.balanceOf(treasury), 0);
+
         LpLocker locker = LpLocker(address(raise.lpLocker()));
         assertGt(pairPool.balanceOf(address(locker)), 0);
         assertEq(locker.beneficiary(), treasury);
 
-        // Investor claims
         vm.prank(alice);
         raise.claimTokens();
         vm.prank(bob);
         raise.claimTokens();
         assertApproxEqAbs(token.balanceOf(alice), 333_333.333333333333333333 ether, 1e6);
         assertApproxEqAbs(token.balanceOf(bob), 166_666.666666666666666666 ether, 1e6);
-        assertApproxEqAbs(token.balanceOf(address(raise)), 300_000 ether, 10);
 
-        // Close tranche
-        vm.prank(founder);
-        raise.withdrawFounder();
-        assertEq(founder.balance, 0.15 ether);
-
-        // Milestone 1
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
-        vm.prank(alice);
-        raise.vote(true);
-        vm.prank(bob);
-        raise.vote(true);
-        vm.warp(block.timestamp + 1 days + 1);
-        raise.finalizeMilestone();
-        assertTrue(raise.milestonePassed(1));
-        assertEq(raise.nextMilestone(), 2);
-        assertEq(raise.founderClaimable(), 0.15 ether);
+        uint256 founderBefore = usdc.balanceOf(founder);
+        for (uint8 m = 1; m <= 4; m++) {
+            _passNext(raise);
+            assertTrue(raise.milestonePassed(m));
+            if (m < 4) {
+                assertEq(raise.nextMilestone(), m + 1);
+                assertEq(raise.projectTreasury(), (4 - m) * 30e6);
+            }
+        }
+        assertEq(usdc.balanceOf(founder) - founderBefore, 120e6);
+        assertEq(raise.projectTreasury(), 0);
+        assertEq(raise.nextMilestone(), 5);
         assertEq(token.balanceOf(founder), 0);
         assertEq(raise.founderTokensUnlocked(), 0);
-        vm.prank(founder);
-        raise.withdrawFounder();
-        assertEq(founder.balance, 0.3 ether);
+    }
 
-        // Milestone 2
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
-        vm.prank(alice);
-        raise.vote(true);
-        vm.prank(bob);
-        raise.vote(true);
-        vm.warp(block.timestamp + 1 days + 1);
-        raise.finalizeMilestone();
-        assertEq(raise.nextMilestone(), 3);
-        assertEq(raise.founderClaimable(), 0.15 ether);
-        assertEq(token.balanceOf(founder), 0);
-        vm.prank(founder);
-        raise.withdrawFounder();
-        assertEq(founder.balance, 0.45 ether);
+    function testMilestoneRequiresEvidence() public {
+        _fund(raise);
+        _finalize(raise);
+        vm.startPrank(founder);
+        vm.expectRevert("demo evidence");
+        raise.openMilestoneVote("", "abc", "https://live", "ipfs://invoice");
+        vm.expectRevert("commit evidence");
+        raise.openMilestoneVote("ipfs://demo", "", "https://live", "ipfs://invoice");
+        vm.expectRevert("live evidence");
+        raise.openMilestoneVote("ipfs://demo", "abc", "", "ipfs://invoice");
+        vm.expectRevert("invoice evidence");
+        raise.openMilestoneVote("ipfs://demo", "abc", "https://live", "");
+        vm.stopPrank();
 
-        // Milestone 3
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
-        vm.prank(alice);
-        raise.vote(true);
-        vm.prank(bob);
-        raise.vote(true);
-        vm.warp(block.timestamp + 1 days + 1);
-        raise.finalizeMilestone();
-        assertEq(raise.nextMilestone(), 4);
-        assertEq(raise.founderClaimable(), 0);
-        assertEq(token.balanceOf(founder), 0);
-        assertEq(raise.founderTokensUnlocked(), 0);
-        assertEq(raise.projectTreasury(), 1.05 ether);
-        assertEq(founder.balance, 0.45 ether);
-        assertEq(address(raise).balance, 1.05 ether);
+        _open(raise);
+        assertEq(raise.demoRecordingURI(), "ipfs://demo-recording");
+        assertEq(raise.commitHash(), "abc123commit");
+        assertEq(raise.liveURL(), "https://pair-gilt.vercel.app/builds/nearhr");
+        assertEq(raise.invoiceManifestURI(), "ipfs://invoice-manifest");
     }
 
     function testFounderTokenCliffAndVest() public {
-        _fund();
-        _finalize();
+        _fund(raise);
+        _finalize(raise);
         uint256 cliffEnd = raise.founderTokenCliffEnd();
         uint256 vestEnd = raise.founderTokenVestEnd();
 
@@ -189,6 +253,9 @@ contract PairTest is Test {
 
         vm.warp(cliffEnd);
         assertEq(raise.founderTokensUnlocked(), 0);
+        vm.prank(founder);
+        vm.expectRevert("nothing");
+        raise.claimFounderTokens();
 
         uint256 halfWay = cliffEnd + (vestEnd - cliffEnd) / 2;
         vm.warp(halfWay);
@@ -204,65 +271,287 @@ contract PairTest is Test {
         assertEq(raise.founderTokensUnlocked(), 0);
     }
 
-    function testProjectTreasuryBudget() public {
-        _fund();
-        _finalize();
-        address vendor = makeAddr("vendor");
-        assertEq(raise.projectTreasury(), 1.05 ether);
-        assertEq(raise.founderClaimable(), 0.15 ether);
-        vm.prank(founder);
-        raise.withdrawFounder();
+    function testVotingWeightCapsAndExclusions() public {
+        _fund(raise);
+        _finalize(raise);
 
+        assertApproxEqAbs(raise.votingWeight(alice), 100e6, 1);
+        assertApproxEqAbs(raise.votingWeight(bob), 50e6, 1);
+        assertEq(raise.votingWeight(founder), 0);
+        assertEq(raise.votingWeight(treasury), 0);
+        assertEq(raise.twab30d(founder), 0);
+        assertEq(raise.twab30d(treasury), 0);
+
+        vm.warp(raise.founderTokenCliffEnd() + 1 days);
         vm.prank(founder);
-        raise.openMilestoneVote(vendor, 0.3 ether, "security audit");
-        assertEq(raise.budgetRecipient(), vendor);
-        assertEq(raise.budgetAmount(), 0.3 ether);
-        assertEq(raise.budgetMemo(), "security audit");
+        raise.claimFounderTokens();
+        assertGt(token.balanceOf(founder), 0);
+        assertEq(raise.votingWeight(founder), 0);
+        assertEq(raise.twab30d(founder), 0);
+    }
+
+    function testSoldOutVoterLosesWeightAndFlashBuyCannotSpike() public {
+        _fund(raise);
+        _finalize(raise);
+        vm.prank(alice);
+        raise.claimTokens();
+        uint256 aliceTokens = token.balanceOf(alice);
+
+        vm.warp(raise.finalizeTime() + 1 days);
+        vm.prank(alice);
+        token.transfer(carol, aliceTokens);
+        assertEq(token.balanceOf(alice), 0);
+
+        vm.warp(raise.finalizeTime() + 31 days);
+        assertEq(raise.twab30d(alice), 0);
+        assertEq(raise.votingWeight(alice), 0);
+        assertEq(raise.votingWeight(carol), 0);
+
+        _open(raise);
+        vm.prank(alice);
+        vm.expectRevert("no weight");
+        raise.vote(true);
+        vm.prank(carol);
+        vm.expectRevert("no weight");
+        raise.vote(true);
+
+        vm.prank(carol);
+        token.transfer(alice, aliceTokens);
+        assertEq(raise.twab30d(alice), 0);
+        assertEq(raise.votingWeight(alice), 0);
+        vm.prank(alice);
+        vm.expectRevert("no weight");
+        raise.vote(true);
+    }
+
+    function testQuorumRequired() public {
+        (ProjectRaise r, ) = _createRaise(
+            factory,
+            "Quorum",
+            "QRM",
+            SOFT_CAP,
+            HARD_CAP,
+            9000,
+            MILESTONE_INTERVAL
+        );
+        _fund(r);
+        _finalize(r);
+        _open(r);
+        vm.prank(bob);
+        r.vote(true);
+        vm.warp(block.timestamp + r.votePeriod() + 1);
+        r.finalizeMilestone();
+        assertFalse(r.milestonePassed(1));
+        assertEq(r.consecutiveRejections(), 1);
+        assertEq(r.nextMilestone(), 1);
+    }
+
+    function testDeadmanTriggersOnTwoRejectionsAndRagequit() public {
+        _fund(raise);
+        _finalize(raise);
+
+        for (uint256 i = 0; i < 2; i++) {
+            _open(raise);
+            vm.prank(alice);
+            raise.vote(false);
+            vm.warp(block.timestamp + raise.votePeriod() + 1);
+            raise.finalizeMilestone();
+        }
+        assertEq(raise.consecutiveRejections(), 2);
+        assertEq(raise.deadmanReason(), 1);
+        assertTrue(raise.canTriggerDeadman());
+        assertEq(usdc.balanceOf(founder), 0);
+
+        vm.prank(carol);
+        raise.triggerDeadman();
+        assertEq(uint256(raise.state()), uint256(ProjectRaise.State.Liquidated));
+        assertEq(raise.projectTreasury(), 120e6);
 
         vm.prank(alice);
-        raise.vote(true);
+        raise.claimTokens();
+        uint256 aliceTokens = token.balanceOf(alice);
+        vm.prank(alice);
+        token.transfer(carol, aliceTokens);
+        assertEq(raise.eligibleTokens(alice), 0);
+        assertEq(raise.eligibleTokens(carol), aliceTokens);
+        assertEq(raise.eligibleTokens(bob), 0);
+        assertEq(raise.totalEligibleOutstanding(), 500_000 ether);
+
+        vm.prank(alice);
+        vm.expectRevert("no eligible tokens");
+        raise.ragequit();
+
+        uint256 carolBefore = usdc.balanceOf(carol);
+        vm.prank(carol);
+        raise.ragequit();
+        uint256 carolPayout = usdc.balanceOf(carol) - carolBefore;
+        assertApproxEqAbs(carolPayout, 80e6, 2);
+        assertEq(raise.totalEligibleOutstanding(), 500_000 ether - aliceTokens);
+
+        vm.prank(carol);
+        vm.expectRevert("no eligible tokens");
+        raise.ragequit();
+
+        vm.prank(founder);
+        vm.expectRevert("excluded");
+        raise.ragequit();
+        vm.prank(treasury);
+        vm.expectRevert("excluded");
+        raise.ragequit();
+
         vm.prank(bob);
-        raise.vote(true);
-        vm.warp(block.timestamp + 1 days + 1);
-        raise.finalizeMilestone();
+        raise.claimTokens();
+        assertEq(raise.eligibleTokens(bob), raise.tokenAllocation(bob));
+        assertEq(raise.totalEligibleOutstanding(), 500_000 ether - aliceTokens);
 
-        assertEq(vendor.balance, 0.3 ether);
-        assertEq(raise.projectTreasury(), 0.75 ether);
-        assertEq(raise.founderClaimable(), 0.15 ether);
-        assertEq(raise.nextMilestone(), 2);
-        assertEq(raise.budgetAmount(), 0);
+        uint256 bobBefore = usdc.balanceOf(bob);
+        vm.prank(bob);
+        raise.ragequit();
+        uint256 bobPayout = usdc.balanceOf(bob) - bobBefore;
+        assertApproxEqAbs(bobPayout, 40e6, 2);
+        assertApproxEqAbs(carolPayout + bobPayout, 120e6, 2);
+        assertEq(raise.totalEligibleOutstanding(), 1);
+        assertEq(raise.treasuryAssets(), 1);
+        assertEq(usdc.balanceOf(founder), 0);
     }
 
-    function testBudgetCannotConsumeFounderReserve() public {
-        _fund();
-        _finalize();
-        address vendor = makeAddr("vendor");
-        vm.prank(founder);
-        vm.expectRevert("budget");
-        raise.openMilestoneVote(vendor, 1.2 ether, "too much");
+    function testDeadmanTriggersOnOverdueDeadline() public {
+        _fund(raise);
+        _finalize(raise);
+        uint256 deadlineAt = raise.milestoneDeadline();
+        vm.warp(deadlineAt + 30 days);
+        assertEq(raise.deadmanReason(), 0);
+        vm.expectRevert("not triggered");
+        raise.triggerDeadman();
+        vm.warp(deadlineAt + 30 days + 1);
+        assertEq(raise.deadmanReason(), 2);
+        assertTrue(raise.canTriggerDeadman());
+        raise.triggerDeadman();
+        assertEq(uint256(raise.state()), uint256(ProjectRaise.State.Liquidated));
     }
 
-    function testBudgetCannotPayFounder() public {
-        _fund();
-        _finalize();
-        vm.prank(founder);
-        vm.expectRevert("founder recipient");
-        raise.openMilestoneVote(founder, 0.3 ether, "salary");
+    function testRagequitBeforeLiquidationReverts() public {
+        _fund(raise);
+        _finalize(raise);
+        vm.prank(alice);
+        raise.claimTokens();
+        vm.prank(alice);
+        vm.expectRevert("not liquidated");
+        raise.ragequit();
     }
 
-    function testFounderCannotVote() public {
-        _fund();
-        _finalize();
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
-        vm.prank(founder);
-        vm.expectRevert("founder cannot vote");
-        raise.vote(true);
+    function testOversubscriptionRefundsExactExcess() public {
+        (ProjectRaise r, ProjectToken t) = _createRaise(
+            factory,
+            "Oversub",
+            "OVER",
+            SOFT_CAP,
+            HARD_CAP,
+            QUORUM_BPS,
+            MILESTONE_INTERVAL
+        );
+        _commit(r, alice, 150e6);
+        _commit(r, bob, 100e6);
+        assertEq(r.totalCommitted(), 250e6);
+        assertEq(r.totalRaised(), 200e6);
+
+        vm.warp(r.deadline() + 1);
+        r.finalize();
+        assertTrue(r.oversubscribed());
+        assertEq(r.refundLiability(), 50e6);
+        assertEq(r.totalRaised(), 200e6);
+        assertEq(r.acceptedContribution(alice), 120e6);
+        assertEq(r.acceptedContribution(bob), 80e6);
+        assertEq(r.refundDue(alice), 30e6);
+        assertEq(r.refundDue(bob), 20e6);
+        assertEq(r.tokenAllocation(alice), 300_000 ether);
+        assertEq(r.tokenAllocation(bob), 200_000 ether);
+        assertEq(t.balanceOf(address(r)), 800_000 ether);
+        assertEq(t.balanceOf(treasury), 50_000 ether);
+        assertEq(t.balanceOf(r.pool()), 150_000 ether);
+        assertEq(r.projectTreasury(), 160e6);
+
+        uint256 aliceBefore = usdc.balanceOf(alice);
+        vm.prank(alice);
+        r.refund();
+        assertEq(usdc.balanceOf(alice) - aliceBefore, 30e6);
+        uint256 bobBefore = usdc.balanceOf(bob);
+        vm.prank(bob);
+        r.refund();
+        assertEq(usdc.balanceOf(bob) - bobBefore, 20e6);
+        assertEq(r.refundLiability(), 0);
+        assertEq(r.projectTreasury(), 160e6);
+
+        vm.prank(alice);
+        vm.expectRevert("refunded");
+        r.refund();
+    }
+
+    function testSoftCapFailureRefund() public {
+        (ProjectRaise r, ) = _createRaise(
+            factory,
+            "Fail",
+            "FAIL",
+            SOFT_CAP,
+            HARD_CAP,
+            QUORUM_BPS,
+            MILESTONE_INTERVAL
+        );
+        _commit(r, alice, 50e6);
+        vm.warp(r.deadline() + 1);
+        r.finalize();
+        assertEq(uint256(r.state()), uint256(ProjectRaise.State.Failed));
+        assertEq(r.projectTreasury(), 0);
+        uint256 before = usdc.balanceOf(alice);
+        vm.prank(alice);
+        r.refund();
+        assertEq(usdc.balanceOf(alice) - before, 50e6);
+        vm.prank(alice);
+        vm.expectRevert("refunded");
+        r.refund();
+        assertEq(usdc.balanceOf(address(r)), 0);
+    }
+
+    function testYieldVaultToggleAndYieldRouting() public {
+        MockERC4626Vault vault = new MockERC4626Vault(usdc);
+        PairFactory yieldFactory = new PairFactory(
+            address(implementation),
+            address(poolFactory),
+            treasury,
+            address(usdc),
+            address(vault),
+            address(compliance)
+        );
+        (ProjectRaise r, ) = _createRaise(
+            yieldFactory,
+            "Yield",
+            "YLD",
+            SOFT_CAP,
+            HARD_CAP,
+            QUORUM_BPS,
+            MILESTONE_INTERVAL
+        );
+        assertEq(r.yieldVault(), address(vault));
+        _fund(r);
+        _finalize(r);
+        assertGt(r.vaultShares(), 0);
+        assertEq(r.projectTreasury(), 120e6);
+        assertEq(usdc.balanceOf(address(r)), 0);
+
+        usdc.mint(address(vault), 12e6);
+        assertApproxEqAbs(r.projectTreasury(), 132e6, 2);
+        assertApproxEqAbs(r.nextTranche(), 33e6, 2);
+
+        uint256 founderBefore = usdc.balanceOf(founder);
+        _passNext(r);
+        assertApproxEqAbs(usdc.balanceOf(founder) - founderBefore, 33e6, 2);
+        assertEq(r.vaultShares(), 0);
+        assertApproxEqAbs(r.projectTreasury(), 99e6, 3);
     }
 
     function testLpCliffAndLinearRelease() public {
-        _fund();
-        _finalize();
+        _fund(raise);
+        _finalize(raise);
         PairPool pairPool = PairPool(raise.pool());
         LpLocker locker = LpLocker(address(raise.lpLocker()));
         uint256 total = pairPool.balanceOf(address(locker));
@@ -292,9 +581,9 @@ contract PairTest is Test {
         assertEq(pairPool.balanceOf(address(locker)), 0);
     }
 
-    function testPoolSwap() public {
-        _fund();
-        _finalize();
+    function testPoolSwapToUSDC() public {
+        _fund(raise);
+        _finalize(raise);
         PairPool pairPool = PairPool(raise.pool());
         vm.prank(alice);
         raise.claimTokens();
@@ -303,185 +592,17 @@ contract PairTest is Test {
         vm.prank(alice);
         token.approve(address(pairPool), amountIn);
         uint256 quoted = pairPool.getAmountOut(address(token), amountIn);
-        uint256 balanceBefore = stock.balanceOf(alice);
+        assertGt(quoted, 0);
+        uint256 before = usdc.balanceOf(alice);
         vm.prank(alice);
         uint256 out = pairPool.swapExactIn(address(token), amountIn, quoted, alice);
         assertEq(out, quoted);
-        assertEq(stock.balanceOf(alice) - balanceBefore, quoted);
-    }
-
-    function testRefundWhenRaiseFails() public {
-        vm.prank(founder);
-        (address failedAddress,) = factory.createRaise(
-            "Failed",
-            "FAIL",
-            1 ether,
-            2 ether,
-            block.timestamp + 7 days,
-            1000 ether,
-            1 days,
-            3000
-        );
-        ProjectRaise failed = ProjectRaise(failedAddress);
-        vm.prank(alice);
-        failed.commit{value: 0.5 ether}();
-        vm.warp(block.timestamp + 7 days + 1);
-        failed.finalize();
-        assertEq(uint256(failed.state()), uint256(ProjectRaise.State.Failed));
-
-        uint256 before = alice.balance;
-        vm.prank(alice);
-        failed.refund();
-        assertEq(alice.balance - before, 0.5 ether);
-        assertEq(address(failed).balance, 0);
-    }
-
-    function testQuorumRequired() public {
-        _fund();
-        _finalize();
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
-        vm.warp(block.timestamp + 1 days + 1);
-        vm.expectRevert("quorum");
-        raise.finalizeMilestone();
-    }
-
-    function testVoteCanRetryAfterRejection() public {
-        _fund();
-        _finalize();
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
-        vm.prank(alice);
-        raise.vote(false);
-        vm.prank(bob);
-        raise.vote(false);
-        vm.warp(block.timestamp + 1 days + 1);
-        raise.finalizeMilestone();
-        assertFalse(raise.milestonePassed(1));
-        assertEq(raise.nextMilestone(), 1);
-        assertEq(raise.founderTokensUnlocked(), 0);
-
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
-        vm.prank(alice);
-        raise.vote(true);
-        vm.prank(bob);
-        raise.vote(true);
-        vm.warp(block.timestamp + 1 days + 1);
-        raise.finalizeMilestone();
-        assertTrue(raise.milestonePassed(1));
-        assertEq(raise.nextMilestone(), 2);
-        assertEq(token.balanceOf(founder), 0);
-        assertEq(raise.founderTokensUnlocked(), 0);
-    }
-
-    function testFounderOnlyVoteOpen() public {
-        _fund();
-        _finalize();
-        vm.prank(alice);
-        vm.expectRevert("founder only");
-        raise.openMilestoneVote(address(0), 0, "");
-    }
-
-    function testNonInvestorCannotVote() public {
-        _fund();
-        _finalize();
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
-        vm.prank(carol);
-        vm.expectRevert("not investor");
-        raise.vote(true);
-    }
-
-    function testNoDoubleVote() public {
-        _fund();
-        _finalize();
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
-        vm.prank(alice);
-        raise.vote(true);
-        vm.prank(alice);
-        vm.expectRevert("voted");
-        raise.vote(true);
-    }
-
-    function testCommitAfterDeadlineReverts() public {
-        vm.warp(deadline + 1);
-        vm.prank(alice);
-        vm.expectRevert("closed");
-        raise.commit{value: 1 ether}();
-    }
-
-    function testCommitAboveHardCapReverts() public {
-        _fund();
-        vm.prank(carol);
-        vm.expectRevert("hard cap");
-        raise.commit{value: 1 ether}();
-    }
-
-    function testFinalizeBeforeCloseReverts() public {
-        _fund();
-        vm.expectRevert("not closed");
-        raise.finalize();
-    }
-
-    function testClaimBeforeSuccessReverts() public {
-        _fund();
-        vm.prank(alice);
-        vm.expectRevert("not success");
-        raise.claimTokens();
-    }
-
-    function testRefundOnSuccessReverts() public {
-        _fund();
-        _finalize();
-        vm.prank(alice);
-        vm.expectRevert("not failed");
-        raise.refund();
-    }
-
-    function testFounderWithdrawOnly() public {
-        _fund();
-        _finalize();
-        vm.prank(alice);
-        vm.expectRevert("founder only");
-        raise.withdrawFounder();
-    }
-
-    function testCreatePastDeadlineReverts() public {
-        vm.prank(founder);
-        vm.expectRevert("deadline");
-        factory.createRaise(
-            "Past",
-            "PAST",
-            1 ether,
-            2 ether,
-            block.timestamp - 1,
-            1000 ether,
-            1 days,
-            3000
-        );
-    }
-
-    function testZeroCommitReverts() public {
-        vm.prank(alice);
-        vm.expectRevert("amount zero");
-        raise.commit{value: 0}();
-    }
-
-    function testClaimTwiceReverts() public {
-        _fund();
-        _finalize();
-        vm.startPrank(alice);
-        raise.claimTokens();
-        vm.expectRevert("claimed");
-        raise.claimTokens();
-        vm.stopPrank();
+        assertEq(usdc.balanceOf(alice) - before, quoted);
     }
 
     function testSlippageReverts() public {
-        _fund();
-        _finalize();
+        _fund(raise);
+        _finalize(raise);
         PairPool pairPool = PairPool(raise.pool());
         vm.prank(alice);
         raise.claimTokens();
@@ -494,20 +615,104 @@ contract PairTest is Test {
         pairPool.swapExactIn(address(token), amountIn, quoted + 1, alice);
     }
 
-    function testFounderWithdrawBeforeSuccessReverts() public {
-        _fund();
-        vm.prank(founder);
-        vm.expectRevert("nothing");
-        raise.withdrawFounder();
+    function testFixedSupplyAndNoMint() public {
+        assertEq(token.totalSupply(), 1_000_000 ether);
+        (bool ok, ) = address(token).call(
+            abi.encodeWithSignature("mint(address,uint256)", alice, 1 ether)
+        );
+        assertFalse(ok);
+        assertEq(token.totalSupply(), 1_000_000 ether);
+    }
+
+    function testCommitAndCloseGuards() public {
+        _commit(raise, alice, 10e6);
+        vm.warp(deadline + 1);
+        vm.prank(alice);
+        vm.expectRevert("closed");
+        raise.commit(1e6);
+        vm.prank(alice);
+        vm.expectRevert("not refundable");
+        raise.refund();
+    }
+
+    function testFinalizeBeforeCloseReverts() public {
+        _fund(raise);
+        vm.expectRevert("not closed");
+        raise.finalize();
+    }
+
+    function testClaimBeforeSuccessReverts() public {
+        _fund(raise);
+        vm.prank(alice);
+        vm.expectRevert("not success");
+        raise.claimTokens();
+    }
+
+    function testClaimTwiceReverts() public {
+        _fund(raise);
+        _finalize(raise);
+        vm.startPrank(alice);
+        raise.claimTokens();
+        vm.expectRevert("claimed");
+        raise.claimTokens();
+        vm.stopPrank();
+    }
+
+    function testRefundOnSuccessWithoutExcessReverts() public {
+        _fund(raise);
+        _finalize(raise);
+        vm.prank(alice);
+        vm.expectRevert("no refund");
+        raise.refund();
+    }
+
+    function testFounderOnlyVoteOpen() public {
+        _fund(raise);
+        _finalize(raise);
+        vm.prank(alice);
+        vm.expectRevert("founder only");
+        raise.openMilestoneVote("ipfs://demo", "abc", "https://live", "ipfs://invoice");
     }
 
     function testVoteOpenTwiceReverts() public {
-        _fund();
-        _finalize();
-        vm.prank(founder);
-        raise.openMilestoneVote(address(0), 0, "");
+        _fund(raise);
+        _finalize(raise);
+        _open(raise);
         vm.prank(founder);
         vm.expectRevert("vote open");
-        raise.openMilestoneVote(address(0), 0, "");
+        raise.openMilestoneVote("ipfs://demo", "abc", "https://live", "ipfs://invoice");
+    }
+
+    function testNoDoubleVote() public {
+        _fund(raise);
+        _finalize(raise);
+        _open(raise);
+        vm.prank(alice);
+        raise.vote(true);
+        vm.prank(alice);
+        vm.expectRevert("voted");
+        raise.vote(true);
+    }
+
+    function testZeroCommitReverts() public {
+        vm.prank(alice);
+        vm.expectRevert("amount zero");
+        raise.commit(0);
+    }
+
+    function testCreatePastDeadlineReverts() public {
+        vm.prank(founder);
+        vm.expectRevert("deadline");
+        factory.createRaise(
+            "Past",
+            "PAST",
+            SOFT_CAP,
+            HARD_CAP,
+            block.timestamp - 1,
+            VOTE_PERIOD,
+            QUORUM_BPS,
+            MILESTONE_INTERVAL,
+            bytes32(uint256(0x1234))
+        );
     }
 }
