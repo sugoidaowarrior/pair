@@ -1,38 +1,50 @@
 # PAIR contracts
 
-The Base Sepolia contract layer for PAIR.
+The Base Sepolia contract layer for PAIR. This branch is the PAIR v2 architecture upgrade. Version names: the upgrade is PAIR v2. The launch tiers are tier V1, USDC paired and the live target, and tier V2, stock paired and roadmap only. No transaction was broadcast during the upgrade.
 
 ## Model
 
-Each raise deploys a project token with a fixed supply of 1,000,000. The split is founder 30%, investors 50%, liquidity 15%, and treasury 5%.
+Each raise deploys a project token with a fixed supply of 1,000,000. The split is founder 30%, investors 50%, liquidity 15%, and treasury 5%. There is no admin mint and no emissions.
 
-Founder tokens stay in the raise. They have a 12 month cliff, then a 36 month linear release. No founder tokens unlock at close. Milestone votes control founder cash and project budgets, not the token vest.
+Founder tokens stay in the raise. They have a 12 month cliff, then a 36 month linear release. No founder tokens unlock at close.
 
-Founder cash is capped at 30% of the raise: 10% at close, 10% after milestone 1, and 10% after milestone 2. The other 70% stays in the project treasury. Each milestone vote can attach a vendor budget and memo. The budget can only be paid to a vendor or project wallet, never to the founder wallet. Investors vote with the weight of their contribution, the quorum is 30% of the raise, and a milestone passes when yes beats no.
+Founder cash starts at 0 percent. There is no founder withdraw function and `VENDOR_REIMBURSEMENT_CAP_BPS` is 0. The treasury is 80 percent of accepted USDC. It unlocks in four proof gated tranches, each released only after a passed milestone vote. Voting weight is `min(accepted USDC contribution, 30 day token TWAB at the final raise rate)`. The founder, treasury, raise, pool, and LP locker are excluded.
 
-The project token and the test stock token form a constant product pool at 0.30% fee. The pool is created when the raise finalizes. The LP is held by `LpLocker` for a 365 day cliff followed by a 365 day linear release. `PairPool` checks the B20 policy registry for the sender, receiver, and executor before value moves.
+A milestone proposal reverts unless the demo recording URI, commit hash, live URL, and invoice manifest URI are all present and at most 512 characters. Two consecutive rejected milestones, or 30 days past a milestone deadline with no proof, let anyone trigger the dead man's switch. Liquidation freezes payouts and opens an atomic pro rata ragequit.
+
+The project token and USDC form a constant product pool at 0.30% fee. 20 percent of accepted USDC forms the pool leg. The pool is created when the raise finalizes. The LP is held by `LpLocker` for a 12 month cliff followed by a 12 month linear release. `PairPool` checks the B20 policy registry for the sender, receiver, and executor before value moves. The registry path is legacy stock tier infrastructure and is not used by USDC raises.
 
 ## Contracts
 
-1. `PairFactory` deploys the project token, clones the raise, mints the test stock liquidity, and keeps the raise registry.
-2. `ProjectRaise` holds the commitments, the milestone votes, the founder tranches, the token claims, and the pool creation.
-3. `ProjectToken` is the fixed supply ERC20.
-4. `PairPool` is the project and stock pool with its own LP token.
-5. `PoolFactory` deploys the pool so the pool bytecode stays outside the raise.
-6. `MockStock` is the test NVDAc token. It is not real equity.
+1. `MockUSDC`: 6 decimals, public faucet. A test settlement asset, not real USDC.
+2. `MockERC4626Vault`: minimal ERC 4626 shaped mock for the optional yield hook. Not audited and not deployed by the default script.
+3. `ComplianceAdapterStub`: returns `USDC_ONLY_V1` and `TESTNET_ONLY`. Stock pairing is tier V2 roadmap work.
+4. `PairFactory`: deploys the project token, clones the raise, wires the pool factory, USDC, yield vault, and compliance adapter, and keeps the raise registry.
+5. `ProjectRaise`: holds the commitments, oversubscription refund liability, milestone votes, tranche payouts, capped TWAB voting, dead man's switch, ragequit, and pool creation.
+6. `ProjectToken`: the fixed supply ERC20 with the raise observer hook for TWAB checkpoints.
+7. `PairPool`: the project and USDC pool with its own LP token.
+8. `PoolFactory`: deploys the pool so the pool bytecode stays outside the raise.
+9. `LpLocker`: holds the LP and releases it on the cliff and linear schedule.
+10. `MockStock`, `TestnetPolicyRegistry`, `IB20`: stock tier infrastructure for the B20 policy tests.
 
 ## Tests
 
 ```bash
+forge build
 forge test
 ```
 
-The suite covers the factory, the raise lifecycle, the founder cash cap, the project treasury budget vote, the founder token cliff and linear vest, the pool swap, the refund path, the quorum, a rejected vote that can retry, the access controls, the past deadline check, the LP cliff and linear release, and four B20 policy paths. All 31 tests pass.
+Current result: 32 tests pass. 28 are in `test/Pair.t.sol` and 4 are in `test/B20Policy.t.sol`.
+
+The 28 raise and factory tests cover: factory wiring and the zero upfront close, no founder withdraw function, the four milestone lifecycle, the evidence gate, founder token cliff and vest, voting weight caps and exclusions, sold out voter weight and flash buy resistance, quorum, the dead man's switch on two rejections and on an overdue deadline, ragequit before liquidation, exact oversubscription refunds, soft cap failure refunds, the yield vault toggle and routing, LP cliff and release, the pool swap, slippage, fixed supply and no mint, commit and close guards, finalize and claim guards, founder only vote open, double vote and double open guards, zero commit, and past deadline creation.
+
+The 4 policy tests cover an allowed pool, a blocked pool receiver, a blocked pool executor, and a blocked unauthorized receiver.
 
 ## Deploy to Base Sepolia
 
 1. Put the deployer key in `contracts/.env`. The file is ignored.
-2. Source it:
+2. Fill `PRIVATE_KEY` and `TREASURY`. `TREASURY` is the protocol treasury, not the founder wallet. If it is unset the script defaults to the deployer. Optional values: `USDC`, `YIELD_VAULT`, `COMPLIANCE_ADAPTER`.
+3. Source it:
 
 ```bash
 set -a
@@ -40,18 +52,21 @@ set -a
 set +a
 ```
 
-3. Deploy:
+4. Deploy:
 
 ```bash
 forge script script/Deploy.s.sol:Deploy --rpc-url base_sepolia --broadcast
 ```
 
-4. Copy the `PAIR_FACTORY` address into the app as `NEXT_PUBLIC_PAIR_FACTORY`.
-5. Restart the app. The founder intake creates a real raise, the builds page lists it, and the raise page handles commitments, finalization, claims, votes, and the pool link.
+The script deploys `MockUSDC` when `USDC` is empty, `ComplianceAdapterStub` when `COMPLIANCE_ADAPTER` is empty, `PoolFactory(address(0))`, the `ProjectRaise` implementation, and `PairFactory(implementation, poolFactory, treasury, usdc, yieldVault, complianceAdapter)`. It does not deploy `MockERC4626Vault`. Leave `YIELD_VAULT` empty to keep the hook off. The script prints `USDC`, `POOL_FACTORY`, `RAISE_IMPLEMENTATION`, `PAIR_FACTORY`, `COMPLIANCE_ADAPTER`, `YIELD_VAULT`, and `TREASURY`.
+
+5. Copy the printed `PAIR_FACTORY` into the app as `NEXT_PUBLIC_PAIR_FACTORY` in `.env.local` and in Vercel. Redeploy the app.
+6. Set any new test raise addresses in `lib/live-project.ts`.
+7. Add `--verify` with a Basescan key if you want source verification.
 
 ## Deployed on Base Sepolia
 
-Current app suite:
+The branch was not redeployed. The current app reads the v1 reference deployment:
 
 ```text
 Factory              0xAf1a697229f4626CEfB75C5fe7151498c5935E05
@@ -63,7 +78,7 @@ Live NearHr raise    0x235b5B842A944527376eF57206bf11FF2C039efe
 Live NearHr token    0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B
 ```
 
-The old app suite is retained for the legacy links:
+Legacy links kept for older rooms:
 
 ```text
 Factory              0x2ddda54a4c993cfEbe432c7da33Ee44d8e7807C2
@@ -78,4 +93,6 @@ The machine readable record is in `deployments/base-sepolia.json`. The deployer 
 
 ## Notes
 
-The stock token is a test token on Base Sepolia. The real B20 stock is on Base mainnet. No real funds move on testnet, and the contracts have not had an external audit.
+The testnet assets have no value. The contracts have not had an external audit. The compliance adapter is a stub. The yield hook is off by default. Mainnet needs counsel, a legal wrapper, transfer restrictions, and a real issuer.
+
+Research by Obadaini Philip.

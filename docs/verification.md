@@ -1,102 +1,82 @@
 # Verification
 
+Run against the local production build on Base Sepolia read paths. No transaction was broadcast during the V2 upgrade.
+
 ## Automated
 
-Run against the local production build:
-
 ```bash
+npx tsc --noEmit
+npm run build
+npx next start -p 3002
 npm run test:app
 npm run test:contracts
 ```
 
-Current result: 9 app tests pass, 31 contract tests pass, and the production build passes.
+Current result: `tsc --noEmit` exits 0, the production build succeeds, 9 app tests pass, and 32 contract tests pass (28 raise and factory tests, 4 policy tests).
 
-The app suite covers:
+## App suite coverage (9 tests)
 
-1. Public routes: home, builds, the NearHr project page, proof research, documentation, sign in, and legal.
-2. NearHr only: the builds page, project page, dashboard, investor desk, room, and token studio contain NearHr and do not contain Helio.
-3. Protected routes: dashboard, investor desk, room, token studio, wallet, and the raise page redirect without a session and open with one.
-4. The chosen display name: the sign in page has the name field; the Google start route stores it in the OAuth state cookie and cleans dashes.
-5. The live agents: project, handle, proof checks, signal checks, raise target, Ethos profile, and the server sent event stream.
+1. Public routes and NearHr positioning: home, builds, the NearHr project page, proof research, documentation, sign in, and legal. The documentation assertion checks `The whole loop`, `V1 vs V2`, the MetaDAO correction, `ERC 3643`, `Base Sepolia`, `The room is wired to the money`, and `Research by Obadaini Philip`. The NearHr page still renders the v1 ETH reference.
+2. Protected routes: dashboard, investor desk, room, token studio, wallet, and the raise page redirect without a session and open with one.
+3. The live agents: project, handle, proof checks, signal checks, raise target, Ethos profile, and the server sent event stream.
+4. The X binding API: anonymous and investor requests are rejected; a founder receives a challenge code.
+5. The OAuth start route carries the chosen display name in the state cookie.
 6. The investor dossier: every gate has a source, threshold, reason, detail, weight, and action; the Ethos source is a live link.
-7. The X binding API: anonymous and investor requests are rejected; a founder receives a challenge code.
-8. The CSP header, frame denial, and the agent refresh gate.
-9. A room post written by one signed in user is readable by a second signed in user once both have a room access cookie.
-10. The room page shows the position gate without an access cookie and the full room with one.
-11. The deployed launchpad: factory mapping, token name, token symbol, fixed supply, project token, hard cap, committed total, state, founder, and deadline are read from Base Sepolia.
+7. The agent refresh is not a public endpoint.
+8. A room post written by one signed in user is readable by a second signed in user once both have a room access cookie. The room page shows the position gate without an access cookie and the full room with one.
+9. The deployed v1 reference reads on Base Sepolia: factory mapping, token name, symbol, fixed supply, project token, hard cap, committed total bounded by the hard cap, state, founder, and a nonzero deadline.
 
-The contract suite covers the launchpad lifecycle:
+The CSP header and frame denial are asserted in the public routes test.
 
-1. Factory wiring and stock custody.
-2. Raise, claim, refund, and milestone lifecycle.
-3. Pool swap and liquidity.
-4. Founder, investor, quorum, and deadline guards.
-5. Vote retry after rejection.
-6. Creation with a past deadline.
-7. A zero value commit is rejected.
-8. A second claim is rejected.
-9. A swap below the quoted output is rejected.
-10. A founder cannot withdraw before success.
-11. A second vote cannot open while one is already open.
-12. The LP is held by `LpLocker`, cannot be released before the 365 day cliff, and releases linearly over the next 365 days.
-13. An authorized B20 pool can add liquidity.
-14. A B20 policy denial blocks the pool receiver.
-15. A B20 policy denial blocks the pool executor.
-16. A B20 policy denial blocks an unauthorized swap receiver.
+## Contract suite coverage (32 tests)
 
-## Manual browser checks
+The 28 raise and factory tests cover:
+
+1. Factory wiring and the zero upfront close.
+2. The ABI has no founder withdraw function.
+3. The full raise lifecycle across four milestone tranches with founder cash starting at zero.
+4. The vendor reimbursement cap constant is 0 bps and no `withdrawFounder` function exists. The founder wallet holds 0 USDC at close.
+5. The evidence gate reverts a milestone proposal when any of the four fields is empty: demo recording URI, commit hash, live URL, invoice manifest URI.
+6. Voting weight is min(accepted contribution, 30 day TWAB) and excludes the founder, treasury, pool, and LP locker.
+7. A sold out voter loses weight over the window and a flash buy cannot spike weight.
+8. The 30 percent quorum requirement in the test deployment and consecutive rejection behavior.
+9. The yield vault toggle, share accounting, and yield routing back into the treasury and the ragequit pool, with the hook off by default.
+10. The dead man's switch trigger on two consecutive rejections.
+11. The dead man's switch trigger on a 30 day past due milestone deadline, and the revert on a premature trigger.
+12. The spend freeze after liquidation.
+13. The pro rata ragequit denominator using live eligible supply, no double claim, and dust safety.
+14. The invariant that after a full exit total eligible supply is 1 and treasury assets are 1 USDC base unit.
+15. Oversubscription pro rata refund liability and exact excess USDC refunds.
+16. Soft cap failure refunds, fixed 1,000,000 supply, no mint path, founder 12 month cliff and 36 month linear vesting, LP 12 month cliff and 12 month linear lock, and the compliance adapter stub.
+
+The 4 policy tests cover an allowed pool, a blocked pool receiver, a blocked pool executor, and a blocked swap receiver.
+
+## Not covered by automation
+
+1. A live V2 raise has not been deployed or clicked in a browser. The V2 raise screen is verified by typecheck, production build, and app tests only. A live click test needs the redeploy.
+2. The full Google OAuth callback in production is still unproven.
+3. `npm audit` reports high severity findings through `@vercel/blob`. They are not triaged.
+4. The Base Sepolia public RPC is flaky. Reads use a retry count and a 15 second timeout.
+5. The ERC 4626 yield path is tested against `MockERC4626Vault`, not an audited mainnet vault.
+
+## Prior manual browser checks
+
+These checks were run on the v1 screens before the V2 upgrade and remain relevant to the shared shell:
 
 1. A two person video room with synthetic media: camera tiles, shared screen stage, camera rail, and controls all rendered without collision.
-2. The dashboard hero art at 800 px and 1440 px: the image now occupies the right band and the action dock does not intersect it.
+2. The dashboard hero art at 800 px and 1440 px: the image occupies the right band and the action dock does not intersect it.
 3. The X action buttons compute to terracotta, never white.
 4. The documentation page at 1440 and 800: the hero, contents rail, tables, contracts, and track fit render without horizontal overflow.
 5. The account avatar is clipped to a circle inside the account pill and the name remains readable at 800.
 
-## Onchain smoke test
+## Onchain state
 
-The browser wallet `0x6B65883Abb27f3f621449Cc0Cd302A864C443a00` created a live test raise through the app form on Base Sepolia.
+No transaction was broadcast during this upgrade. The v1 reference deployment remains:
 
-1. Build: PAIR Gas Check / PGC.
-2. Raise: `0x8B0aD0D35e5a722e4b5a5305c22711Ec3b96f490`.
-3. Project token: `0x30C61CC0f82f94a8e9847469c926cb2f9292D406`.
-4. Create transaction: `0x0d3bb3234f50c9d72cd216fe01748639b9d5eec2fb379f910cac3b3ad72c045c`, status true, gas used 916,032.
-5. Commit: 0.00001 ETH through the live raise page. Transaction `0x1a821d33259a465cedd4b745c6becde3297ec3c66e4358a985c2a0e8c5cd6e4b`, status true, gas used 98,969.
-6. Readback: totalRaised 0.00002 ETH, browser contribution 0.00001 ETH, deployer contribution 0.00001 ETH, state Active, founder is the browser wallet, project token map is correct, fixed supply is 1,000,000.
-7. The old NearHr raise and the PGC gas check raise were not touched. The new factory has a new NearHr raise and a separate policy test raise. The old links stay readable through the legacy map.
-8. Wallet balance after the two transactions: 0.00016283 ETH. The test draft was cleared from the browser.
+1. Factory: `0xAf1a697229f4626CEfB75C5fe7151498c5935E05`.
+2. Live raise: `0x235b5B842A944527376eF57206bf11FF2C039efe`.
+3. Project token: `0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B`.
+4. Test stock: `0x0F1Ce13781C556c8E1bA6DbA2295e7F5c34496c4`.
+5. The live raise deadline has passed and the raise is a v1 read path. The app renders it through the legacy component.
 
-## New factory test
-
-The current app suite is live:
-
-```text
-Policy registry   0x52D8def569965d6b7CB4D5C6EB46E2CAA28aAe18
-Pool factory      0x9b80B3F1F196FB4b46dD203f07d327771fe7f899
-Raise impl        0x260038CD031c9D91ed2cA991b5BA966F89B32df5
-Pair factory      0xAf1a697229f4626CEfB75C5fe7151498c5935E05
-Mock stock        0x0F1Ce13781C556c8E1bA6DbA2295e7F5c34496c4
-Live NearHr raise 0x235b5B842A944527376eF57206bf11FF2C039efe
-Live NearHr token 0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B
-```
-
-An earlier test raise was created, committed, and finalized on the previous suite:
-
-```
-Raise             0x5DE05119509DF104315aEF8Cf099bf62CdF31da9
-Project token     0x5335864B871957fbe8241AdbB3B30050596FDDdb
-Pool              0xD2B3BdBeE5948b7cfde388432dc748b688fDF42e
-LP locker         0x0d31d201d5Bf478ED8C2151cA1e275B5CAbafDd3
-```
-
-The raise is in `Success`, total raised is 0.00002 test ETH, the pool holds 150,000 project tokens and 1 stock token, and the locker holds 387298334620741688517 LP tokens. `cliffEnd` is 1828541091 and `vestEnd` is 1860077091. The treasury release before the cliff reverts with `locked`. The stock returns policy id 1 for all four scopes and the policy registry authorizes the pool. This exercises the LP lock and B20 preflight on chain.
-
-The live app now points at the current factory. The previous cash capped factory and the old factory remain on chain and their token, raise, and room links stay readable through the legacy map. The app still needs a production check after the Vercel environment change.
-
-## Gaps
-
-1. The production OAuth start now reaches the Google account chooser with the production client. A full sign in was not completed because no credential was entered. The earlier `redirect_uri_mismatch` error is no longer reproduced at the consent entry.
-2. A full raise finalize, claim, and milestone vote was not run against the live test raise because its deadline is in the future. Those paths are covered by the 31 contract tests.
-
-## Scope comparison
-
-The project page, proof report, signal report, cap table, raise page, room, dashboard, agents, and testnet notice match the first loop in `docs/testnet_scope.md`. The old three project traction target is intentionally retired because NearHr is now the only live project.
+Research by Obadaini Philip.

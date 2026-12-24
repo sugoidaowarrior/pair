@@ -1,5 +1,7 @@
 # PAIR: Stocks Maxxing final submission
 
+> Historical record. This packet documents the v1 submission to Base Stocks Maxxing on Dec 12, 2026. It is kept for the record and is superseded by the PAIR v2 architecture. The v2 upgrade changed settlement to USDC, removed founder cash at close, added four proof gated tranches, capped 30 day TWAB voting, the dead man's switch, and the pro rata ragequit path, and moved stock pairing to the tier V2 roadmap. See the README and docs/the-800-eth-lie-v2.md. The test counts in this packet are the v1 counts. The current record is 32 contract tests and 9 app tests.
+
 ## Submit here
 
 Final submission form: https://docs.google.com/forms/d/e/1FAIpQLSfPGlNSUA9Lefkx5VyaX9rYDS1v3Ghw5h2_ZWOuYkyNr6f94g/viewform

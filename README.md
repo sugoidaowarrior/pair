@@ -2,19 +2,25 @@
 
 Fund the build. Price it in equity.
 
-PAIR is a stock paired fundraising platform on Base. Founders raise against a working product. Every project token is paired with a tokenized stock, capital releases in milestone tranches, and every investor gets a room with the founder.
+PAIR is a launchpad for products that already work. V2 raises settle in USDC, pay the founder zero cash at close, unlock four milestone tranches only after founder evidence and a holder vote, and arm a dead man's switch with a pro rata ragequit from block zero. Every investor gets a seat in the token gated room with the founder.
 
 Docs: https://pair-gilt.vercel.app/docs
+
+> MetaDAO locked the money on a calendar and asks traders to bet on whether to stop the spend. PAIR locks the money behind proof, puts the live demo inside the token gated room, caps supply forever, and builds the refund button into block zero.
 
 ## Status
 
 Testnet first. Base Sepolia. No KYC on testnet. The mainnet path is documented but not live.
 
-The web interface, Google sign in, the three sign in roles, the protected investor room, the founder dashboard, the founder intake, and the Foundry contract layer are in this repo. The live NearHr raise is active on Base Sepolia, the factory has a real test raise with a test commit, and the documentation page is at `/docs`. Testnet assets only. No real funds move.
+Version names: this upgrade is PAIR v2. The launch tiers are tier V1, USDC paired and the live target, and tier V2, stock paired and roadmap only.
+
+The V2 contract architecture is complete on branch `feat/pair-v2-architecture`: USDC settlement, zero upfront founder cash, four proof gated tranches, capped 30 day TWAB voting, a permissionless dead man's switch, and an atomic pro rata ragequit. The V2 contracts pass 32 Foundry tests and the app passes 9 tests on a production build.
+
+The public site and the Base Sepolia addresses it reads are still the v1 reference deployment. No V2 transaction was broadcast during this upgrade. The redeploy commands are in this README. The live NearHr page is labeled as the v1 ETH reference, and its NVDAc reference is a V2 preview concept.
 
 ## Screens
 
-All screens are from the live Base Sepolia deployment. Test assets only. Live site: https://pair-gilt.vercel.app
+All screens are from the v1 Base Sepolia deployment. Test assets only. Live site: https://pair-gilt.vercel.app
 
 <table>
   <tr>
@@ -43,16 +49,29 @@ All screens are from the live Base Sepolia deployment. Test assets only. Live si
   </tr>
 </table>
 
+## V1 vs V2
+
+| Area | V1 reference | V2 architecture |
+| --- | --- | --- |
+| Settlement | Testnet ETH | USDC with 6 decimals |
+| Founder cash | 10 percent at close, then two milestone tranches, 30 percent lifetime cap | 0 percent at close. Vendor reimbursement cap constant is 0 bps. Four proof gated tranches of the 80 percent treasury |
+| Milestones | Three gates with a recipient and amount budget vote | Four gates with mandatory demo URI, commit hash, live URL, and invoice manifest |
+| Voting | Original contribution weight | min(accepted USDC contribution, 30 day token TWAB converted at the final raise rate) |
+| Exit | No automatic exit | Permissionless dead man's switch after two rejections or a 30 day idle deadline, then atomic pro rata ragequit |
+| Treasury | ETH | USDC with an optional ERC 4626 yield hook, disabled by default on testnet |
+| Pair leg | Test stock NVDAc | USDC. Stock pairing moves behind the V2 compliance adapter roadmap |
+| Oversubscription | Cap enforcement only | Exact pro rata refund liability, claimable after finalize |
+| Supply | 1,000,000 fixed | 1,000,000 fixed. No admin mint, no emissions |
 
 ## What is in this repo
 
 1. `app/` is the Next.js app: landing, builds, the NearHr project, sign in, the role selection, the investor room, the founder dashboard, the founder intake, the documentation page, and the legal page.
-2. `components/` and `lib/` hold the interface, the signed session, the role model, and the Google OAuth route.
+2. `components/` and `lib/` hold the interface, the signed session, the role model, the raise router, the v2 raise screen, and the Google OAuth route.
 3. `design/` holds the light UI prototype and the screens.
-4. `research/` and `PAIR_Research_Monograph.pdf` hold the research monograph.
-5. `spikes/nvdac/` proves the NVDAc secondary transfer policy.
-6. `docs/testnet_scope.md` is the testnet scope.
-7. `contracts/` is the Foundry project: the factory, the project token, the raise, the pool, the test stock, the LP locker, the B20 policy adapter, and 31 tests.
+4. `research/` and `public/research/PAIR_Research_Monograph.pdf` hold the research monograph.
+5. `spikes/nvdac/` proves the NVDAc secondary transfer policy for the stock tier roadmap.
+6. `docs/` holds the testnet scope, the contract review, the feature audit, the verification record, the hackathon packet, and the essay.
+7. `contracts/` is the Foundry project: the USDC mock, the ERC 4626 mock vault, the compliance adapter stub, the project token, the raise, the factory, the pool, the test stock, the LP locker, the B20 policy adapter, and 32 tests.
 
 ## Stack
 
@@ -74,13 +93,56 @@ Then:
 npm run dev
 ```
 
-The landing is at `http://localhost:3000`. The builds page, the NearHr project, and the legal page are public. The investor room and the founder dashboard need a session.
+The landing is at `http://localhost:3000`. The builds page, the NearHr project, the docs page, and the legal page are public. The investor room, the token studio, and the founder dashboard need a session.
+
+To run the tests against a production build:
+
+```bash
+npm run build
+npx next start -p 3002
+npm run test:app
+npm run test:contracts
+```
+
+The app suite reads `SMOKE_BASE_URL` and defaults to `http://localhost:3002`. The contract suite uses Foundry. The current record is 9 app tests and 32 contract tests (28 raise and factory tests, 4 policy tests).
+
+## V2 contracts
+
+Contract constants:
+
+1. Total supply is fixed at 1,000,000. The founder cohort is 300,000 with a 12 month cliff and a 36 month linear release. Investors receive 500,000. Liquidity receives 150,000 with a 12 month cliff and a 12 month linear lock. The treasury receives 50,000.
+2. There is no founder withdraw function. Founder cash starts at 0 percent. `VENDOR_REIMBURSEMENT_CAP_BPS` is 0.
+3. `LIQUIDITY_USDC_BPS` is 2,000, so 20 percent of accepted USDC forms the pool leg and 80 percent becomes the milestone treasury.
+4. `MILESTONE_COUNT` is 4. Each tranche is `treasuryAssets / remaining tranches`, and a tranche only unlocks after a passed milestone vote.
+5. A milestone proposal reverts unless `demoRecordingURI`, `commitHash`, `liveURL`, and `invoiceManifestURI` are all non empty and at most 512 characters. The event carries every field so the room and the voting dashboard can render them.
+6. Voting weight is `min(acceptedContribution(account), twabUSDC)`. `twabUSDC` is the account's 30 day token balance integral scaled by the final raise rate. Founder, treasury, raise, pool, and LP locker are excluded.
+7. Two consecutive rejected milestones, or 30 days past a milestone deadline with no submitted proof, let anyone call the trigger. Liquidation freezes payouts permanently and opens ragequit.
+8. Ragequit burns eligible tokens and pays `remainingTreasuryUSDC * eligibleAmount / totalEligibleOutstanding`. The denominator is the live eligible supply. The mock vault hook is opt in and off by default on testnet.
+9. Compliance is a stub that returns `USDC_ONLY_V1` and `TESTNET_ONLY`. Stock paired raises are roadmap work behind an ERC 3643 compatible adapter.
+
+### Redeploy V2 on Base Sepolia
+
+The human runs these commands. They were not run during the upgrade and no transaction was broadcast. The deployer needs Base Sepolia ETH for gas. Keep the deployer key in `contracts/.env`, never in git.
+
+```bash
+cd contracts
+cp .env.example .env
+# Edit .env: PRIVATE_KEY and TREASURY.
+# Set TREASURY to the protocol treasury, not the founder wallet.
+# Optional: USDC, YIELD_VAULT, COMPLIANCE_ADAPTER. Leave YIELD_VAULT empty to keep the hook off.
+set -a
+. ./.env
+set +a
+forge script script/Deploy.s.sol:Deploy --rpc-url base_sepolia --broadcast
+```
+
+`Deploy.s.sol` reads `PRIVATE_KEY`, `TREASURY`, `USDC`, `YIELD_VAULT`, and `COMPLIANCE_ADAPTER`. `foundry.toml` defines the `base_sepolia` endpoint. Use `--rpc-url "$BASE_SEPOLIA_RPC_URL"` if you need a private RPC. If `USDC` is unset it deploys `MockUSDC`. If `COMPLIANCE_ADAPTER` is unset it deploys `ComplianceAdapterStub`. It deploys `PoolFactory(address(0))`, the `ProjectRaise` implementation, and `PairFactory(implementation, poolFactory, treasury, usdc, yieldVault, complianceAdapter)`. It does not deploy `MockERC4626Vault`. Keep `YIELD_VAULT` at zero on testnet. If `TREASURY` is unset the script defaults to the deployer address, so set it explicitly.
+
+The script prints `USDC`, `POOL_FACTORY`, `RAISE_IMPLEMENTATION`, `PAIR_FACTORY`, `COMPLIANCE_ADAPTER`, `YIELD_VAULT`, and `TREASURY`. Record the printed factory address. Then set `NEXT_PUBLIC_PAIR_FACTORY` in `.env.local` and in Vercel to the new factory, redeploy the app, and set any new test raise addresses in `lib/live-project.ts`. Do not enable a vault until an audited mainnet vault is selected. Add a Basescan key and `--verify` if you want source verification.
 
 ## Google sign in
 
 The sign in button reads the two provider values from the environment. Without them the sign in page shows a clear config notice. To complete the live flow:
-
-### Google
 
 1. Open the Google Cloud Console and create an OAuth client of type Web application.
 2. Add `http://localhost:3000/api/auth/google/callback` and `https://yourproject.vercel.app/api/auth/google/callback` as authorized redirect URIs.
@@ -116,6 +178,7 @@ That prints a development session token signed with the separate development sec
 4. The app sends a Content Security Policy, frame denial, a permissions policy for camera and microphone, and nosniff headers.
 5. Room calls accept a TURN relay through `NEXT_PUBLIC_TURN_URL`, `NEXT_PUBLIC_TURN_USERNAME`, and `NEXT_PUBLIC_TURN_CREDENTIAL` so calls survive strict NATs.
 6. The agent heartbeat runs on a Vercel Cron daily schedule with `CRON_SECRET`; the GitHub workflow is manual and uses `AGENT_TICK_SECRET`.
+7. The V2 raise screen routes on `usdc()`: v2 raises use the USDC interface and the v1 reference raise renders through the legacy ETH component.
 
 The browser wallet remains a testnet development wallet. Its key is in the browser, and the service does not custody it. A production wallet needs an injected wallet or a smart account with a passkey. The token and stock have no value.
 
@@ -123,7 +186,7 @@ The browser wallet remains a testnet development wallet. Its key is in the brows
 
 Every signed in account gets a testnet wallet on Base Sepolia. The wallet is created in the browser on first use. The private key is stored in `localStorage` for that account and is never sent to the server. The platform does not custody it.
 
-The wallet page shows the address, its QR code, the testnet ETH balance, a send form, and a receive address. It can send testnet ETH to any Base Sepolia address. Use a Base Sepolia faucet to fund it.
+The wallet page shows the address, its QR code, the testnet ETH balance, a send form, and a receive address. Gas is paid in testnet ETH. V2 raise commitments are paid in test USDC; the test USDC contract has a public faucet. Use a Base Sepolia faucet to fund gas.
 
 Clearing site data removes the key. Export the private key before you clear the browser or switch devices. The same account on another browser gets a new wallet. The wallet has no real value.
 
@@ -147,21 +210,21 @@ The build has no database and no native dependencies.
 
 ## What works now
 
-1. The landing, the builds page, the NearHr project, and the legal page.
+1. The landing, the builds page, the NearHr project, the docs page, and the legal page.
 2. Google OAuth with state and PKCE, a signed session with the founder, investor, and both roles, and protected routes.
 3. The investor room with a working shared composer, a live peer video call, and a room feed stored in Vercel Blob.
-4. The founder dashboard with a demo raise, tranche timeline, cap table, and questions.
-5. The commit flow against a live Base Sepolia raise.
+4. The founder dashboard with a raise view, tranche timeline, cap table, and questions.
+5. The commit flow against a live Base Sepolia raise. The v1 raise uses ETH; the v2 raise screen uses USDC with approvals and an evidence gate.
 6. The browser wallet with receive, send, QR, balance, and private key export.
 7. The founder intake form, which creates a live testnet raise when the factory is configured. Without a factory it saves a demo draft.
-8. The live raise page with commitments, finalization, token claims, milestone votes, founder withdrawals, and the pool links.
+8. The v2 raise page with USDC commitments, pro rata oversubscription refunds, token claims, the four evidence fields, capped TWAB voting, the dead man's switch panel, and the ragequit action.
 9. The investor room with a native peer video call, a live transcript, and a live agent card.
 10. The token studio at `/token/new` and the token page at `/token/[address]`.
 11. The proof and signal agents, the live agent console, and the scheduled heartbeat.
 12. The founder X ownership check with a posted code and a signed binding cookie.
-13. The public documentation page at `/docs`.
+13. The public documentation page at `/docs` with the V1 vs V2 table and the roadmap.
 
-The testnet contracts are tested with 31 Foundry tests. The deployment needs Base Sepolia ETH. The testnet token and stock have no value. No real funds move.
+The V2 contracts are tested with 32 Foundry tests and the app with 9 tests. The deployment needs Base Sepolia ETH for gas and test USDC for commitments. The testnet token, stock, and USDC have no value. No real funds move.
 
 The contract review and the PDF comparison are in `docs/contract-audit.md` and `docs/feature-audit.md`.
 
@@ -210,6 +273,11 @@ node find_holder.mjs
 
 The first script reads the NVDAc token and its policy slots. The second script finds a real holder and simulates a transfer to a fresh address.
 
+## Roadmap
+
+1. **V1, USDC paired launchpad.** USDC settlement, zero upfront, four proof gated tranches, capped TWAB voting, dead man's switch, ragequit, and an optional ERC 4626 hook disabled by default.
+2. **V2, stock paired tier.** Roadmap only. A production ERC 3643 compatible compliance adapter must replace the stub before any stock paired mainnet raise. That tier needs counsel, transfer restrictions, and a regulated stock leg. No KYC is faked on testnet.
+
 ## Guardrails
 
 1. The testnet tokens have no value and no financial rights.
@@ -217,5 +285,10 @@ The first script reads the NVDAc token and its policy slots. The second script f
 3. The mainnet product must not enable trading for US users.
 4. The project token is a financial governance token and is very likely a security in most markets. Mainnet needs a legal wrapper, KYC at the edge, and counsel.
 5. A token and stock pool is a secondary market in two securities. The platform may be deemed an exchange.
+6. The V2 contracts are not audited and the yield hook is off by default.
+
+## Brand note
+
+An unrelated RWA launchpad called Pair Protocol uses the PAIR ticker on Robinhood Chain. The human should decide the brand and ticker position before mainnet promotion. This upgrade did not rename the repo, package names, or URLs.
 
 Research by Obadaini Philip.
