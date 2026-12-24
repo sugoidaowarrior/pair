@@ -80,7 +80,7 @@ export default async function NearHrPage() {
               <span className="label">
                 NearHr / <span className="ticker">{LIVE_PROJECT.stock}</span>
               </span>
-              <span className="tiny">USDC settlement / Base Sepolia</span>
+              <span className="tiny">USDC + test stock / Base Sepolia</span>
             </div>
             <div className="pair-big">Not priced yet</div>
             <div className="pair-usd">The pool opens when the raise finalizes.</div>
@@ -105,7 +105,8 @@ export default async function NearHrPage() {
               </div>
             </div>
             <div className="pair-note">
-              Live raises pair the token with USDC. Stock paired raises stay behind the compliance adapter roadmap.
+              At finalize the raise seeds a USDC pool and a test stock pool. The test stock is a mock and carries no
+              claim on a real security. No KYC on testnet.
             </div>
           </div>
         </section>

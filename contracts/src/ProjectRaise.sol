@@ -24,7 +24,9 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     uint256 public constant TOTAL_SUPPLY = 1_000_000 ether;
     uint256 public constant FOUNDER_TOKENS = 300_000 ether;
     uint256 public constant INVESTOR_TOKENS = 500_000 ether;
-    uint256 public constant LIQUIDITY_TOKENS = 150_000 ether;
+    uint256 public constant USDC_POOL_TOKENS = 100_000 ether;
+    uint256 public constant STOCK_POOL_TOKENS = 50_000 ether;
+    uint256 public constant LIQUIDITY_TOKENS = USDC_POOL_TOKENS + STOCK_POOL_TOKENS;
     uint256 public constant TREASURY_TOKENS = 50_000 ether;
 
     uint256 public constant BPS = 10_000;
@@ -57,6 +59,8 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     address public usdc;
     address public yieldVault;
     IERC20 public projectToken;
+    IERC20 public stockToken;
+    uint256 public stockLiquidity;
 
     uint256 public softCap;
     uint256 public hardCap;
@@ -70,6 +74,8 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     State public state;
     address public pool;
     LpLocker public lpLocker;
+    address public stockPool;
+    LpLocker public stockLpLocker;
 
     uint256 public totalCommitted;
     uint256 public totalRaised;
@@ -114,7 +120,14 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
     event Committed(address indexed investor, uint256 amount, uint256 totalCommitted);
     event Finalized(bool success, uint256 totalRaised, uint256 totalCommitted);
     event PoolCreated(address indexed pool, uint256 projectLiquidity, uint256 usdcLiquidity);
+    event StockPoolCreated(
+        address indexed pool,
+        address indexed stockToken,
+        uint256 projectLiquidity,
+        uint256 stockLiquidity
+    );
     event LpLocked(address indexed locker, uint256 amount, uint256 cliffEnd, uint256 vestEnd);
+    event StockLpLocked(address indexed locker, uint256 amount, uint256 cliffEnd, uint256 vestEnd);
     event TokensClaimed(address indexed investor, uint256 amount);
     event Refunded(address indexed investor, uint256 amount);
     event FounderTokensClaimed(uint256 amount);
@@ -151,10 +164,12 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
         address treasury_,
         address projectToken_,
         address usdc_,
+        address stockToken_,
         address yieldVault_,
         uint256 softCap_,
         uint256 hardCap_,
         uint256 deadline_,
+        uint256 stockLiquidity_,
         uint256 votePeriod_,
         uint16 quorumBps_,
         uint256 milestoneInterval_,
@@ -165,6 +180,9 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
         require(treasury_ != address(0), "treasury zero");
         require(projectToken_ != address(0), "token zero");
         require(usdc_ != address(0), "usdc zero");
+        require(stockToken_ != address(0), "stock zero");
+        require(stockToken_ != projectToken_ && stockToken_ != usdc_, "stock token");
+        require(stockLiquidity_ > 0, "stock liquidity");
         require(softCap_ > 0 && hardCap_ > softCap_, "caps");
         require(deadline_ > block.timestamp, "deadline");
         require(votePeriod_ > 0, "vote period");
@@ -177,6 +195,8 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
         treasury = treasury_;
         projectToken = IERC20(projectToken_);
         usdc = usdc_;
+        stockToken = IERC20(stockToken_);
+        stockLiquidity = stockLiquidity_;
         yieldVault = yieldVault_;
         softCap = softCap_;
         hardCap = hardCap_;
@@ -233,35 +253,70 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
         finalizeTime = block.timestamp;
         milestoneDeadline = block.timestamp + milestoneInterval;
 
+        require(stockToken.balanceOf(address(this)) >= stockLiquidity, "stock balance");
         projectToken.safeTransfer(treasury, TREASURY_TOKENS);
 
-        PairPool pairPool = PairPool(
-            PoolFactory(poolFactory).createPool(address(projectToken), usdc)
-        );
-        pool = address(pairPool);
-        projectToken.forceApprove(address(pairPool), LIQUIDITY_TOKENS);
-        IERC20(usdc).forceApprove(address(pairPool), liquidityUSDC);
-        bool projectIsToken0 = address(pairPool.token0()) == address(projectToken);
-        uint256 amount0 = projectIsToken0 ? LIQUIDITY_TOKENS : liquidityUSDC;
-        uint256 amount1 = projectIsToken0 ? liquidityUSDC : LIQUIDITY_TOKENS;
-        pairPool.addLiquidity(amount0, amount1, address(this));
-
-        uint256 lpAmount = pairPool.balanceOf(address(this));
-        require(lpAmount > 0, "lp zero");
         uint256 cliffEnd = block.timestamp + LP_CLIFF_PERIOD;
         uint256 vestEnd = cliffEnd + LP_VEST_PERIOD;
-        LpLocker locker = new LpLocker(address(pairPool), treasury, lpAmount, cliffEnd, vestEnd);
-        lpLocker = locker;
-        IERC20(address(pairPool)).safeTransfer(address(locker), lpAmount);
-        emit LpLocked(address(locker), lpAmount, cliffEnd, vestEnd);
+
+        (address usdcPool, LpLocker usdcLocker, uint256 usdcLpAmount) = _createLockedPool(
+            usdc,
+            USDC_POOL_TOKENS,
+            liquidityUSDC,
+            cliffEnd,
+            vestEnd
+        );
+        pool = usdcPool;
+        lpLocker = usdcLocker;
+        emit LpLocked(address(usdcLocker), usdcLpAmount, cliffEnd, vestEnd);
+        emit PoolCreated(usdcPool, USDC_POOL_TOKENS, liquidityUSDC);
+
+        (address stockPoolAddress, LpLocker stockLocker, uint256 stockLpAmount) = _createLockedPool(
+            address(stockToken),
+            STOCK_POOL_TOKENS,
+            stockLiquidity,
+            cliffEnd,
+            vestEnd
+        );
+        stockPool = stockPoolAddress;
+        stockLpLocker = stockLocker;
+        emit StockLpLocked(address(stockLocker), stockLpAmount, cliffEnd, vestEnd);
+        emit StockPoolCreated(
+            stockPoolAddress,
+            address(stockToken),
+            STOCK_POOL_TOKENS,
+            stockLiquidity
+        );
 
         if (yieldVault != address(0) && treasuryAmount > 0) {
             IERC20(usdc).forceApprove(yieldVault, treasuryAmount);
             vaultShares = IERC4626(yieldVault).deposit(treasuryAmount, address(this));
         }
 
-        emit PoolCreated(address(pairPool), LIQUIDITY_TOKENS, liquidityUSDC);
         emit Finalized(true, totalRaised, totalCommitted);
+    }
+
+    function _createLockedPool(
+        address quoteToken,
+        uint256 projectAmount,
+        uint256 quoteAmount,
+        uint256 cliffEnd,
+        uint256 vestEnd
+    ) private returns (address poolAddress, LpLocker locker, uint256 lpAmount) {
+        PairPool newPool = PairPool(
+            PoolFactory(poolFactory).createPool(address(projectToken), quoteToken)
+        );
+        poolAddress = address(newPool);
+        projectToken.forceApprove(address(newPool), projectAmount);
+        IERC20(quoteToken).forceApprove(address(newPool), quoteAmount);
+        bool projectIsToken0 = address(newPool.token0()) == address(projectToken);
+        uint256 amount0 = projectIsToken0 ? projectAmount : quoteAmount;
+        uint256 amount1 = projectIsToken0 ? quoteAmount : projectAmount;
+        newPool.addLiquidity(amount0, amount1, address(this));
+        lpAmount = newPool.balanceOf(address(this));
+        require(lpAmount > 0, "lp zero");
+        locker = new LpLocker(address(newPool), treasury, lpAmount, cliffEnd, vestEnd);
+        IERC20(address(newPool)).safeTransfer(address(locker), lpAmount);
     }
 
     function acceptedContribution(address account) public view returns (uint256) {
@@ -575,7 +630,9 @@ contract ProjectRaise is Initializable, ReentrancyGuard {
             account == treasury ||
             account == address(this) ||
             account == pool ||
-            account == address(lpLocker);
+            account == address(lpLocker) ||
+            account == stockPool ||
+            account == address(stockLpLocker);
     }
 
     function _seedCheckpoint(address account) private {

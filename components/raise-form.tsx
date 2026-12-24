@@ -51,7 +51,7 @@ const EMPTY: RaiseDraft = {
   hardCap: "",
   days: "7",
   milestones: ["", "", "", ""],
-  pair: "USDC"
+  pair: "USDC + NVDAc"
 };
 
 export function RaiseForm({ user }: { user: SessionUser }) {
@@ -242,8 +242,8 @@ export function RaiseForm({ user }: { user: SessionUser }) {
         <div className="eyebrow">Base Sepolia</div>
         <h2>The raise is live.</h2>
         <p>
-          {live.name} / {live.symbol}. The project token and the raise are deployed. The pool opens when the raise is
-          finalized.
+          {live.name} / {live.symbol}. The project token and the raise are deployed. The USDC and test stock pools open
+          when the raise is finalized.
         </p>
         <div className="live-links">
           <Link className="btn btn-primary" href={`/raise/${live.raise}`}>
@@ -289,7 +289,7 @@ export function RaiseForm({ user }: { user: SessionUser }) {
       <div className="notice raise-notice">
         <b>{isPairConfigured() ? "Live testnet raise." : "Demo intake."}</b>{" "}
         {isPairConfigured()
-          ? "This form deploys a project token and opens a USDC paired raise on Base Sepolia. The pool opens when the raise is finalized. No real funds."
+          ? "This form deploys a project token and opens a raise on Base Sepolia. At finalize, liquidity seeds a USDC pool and a test stock pool. No real funds."
           : "The factory is not configured in this environment, so the form saves the idea in this browser. No raise or token is created."}
       </div>
 

@@ -209,7 +209,7 @@ export function LiveBuilds({ category = "All" }: { category?: string }) {
               <span className="tiny">{new Date(Number(item.deadline) * 1000).toLocaleDateString()}</span>
             </div>
             <h3>{liveProjectName(item.name)}</h3>
-            <p>{item.symbol} / paired with {item.currency}</p>
+            <p>{item.symbol} / paired with {item.currency === "USDC" ? "USDC + test stock" : item.currency}</p>
             <div className="live-build-meta">
               <b>
                 {formatUnits(item.total, item.currency === "USDC" ? 6 : 18)} {item.currency}

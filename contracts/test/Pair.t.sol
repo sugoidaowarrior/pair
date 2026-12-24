@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 
 import {ComplianceAdapterStub} from "../src/ComplianceAdapterStub.sol";
 import {MockERC4626Vault} from "../src/MockERC4626Vault.sol";
+import {MockStock} from "../src/MockStock.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 import {LpLocker} from "../src/LpLocker.sol";
 import {PairFactory} from "../src/PairFactory.sol";
@@ -12,6 +13,7 @@ import {PairPool} from "../src/PairPool.sol";
 import {PoolFactory} from "../src/PoolFactory.sol";
 import {ProjectRaise} from "../src/ProjectRaise.sol";
 import {ProjectToken} from "../src/ProjectToken.sol";
+import {TestnetPolicyRegistry} from "../src/TestnetPolicyRegistry.sol";
 
 contract PairTest is Test {
     uint256 internal constant SOFT_CAP = 100e6;
@@ -23,7 +25,9 @@ contract PairTest is Test {
     PairFactory internal factory;
     ProjectRaise internal implementation;
     PoolFactory internal poolFactory;
+    TestnetPolicyRegistry internal policyRegistry;
     MockUSDC internal usdc;
+    MockStock internal stock;
     ComplianceAdapterStub internal compliance;
     ProjectRaise internal raise;
     ProjectToken internal token;
@@ -44,7 +48,8 @@ contract PairTest is Test {
 
         usdc = new MockUSDC();
         compliance = new ComplianceAdapterStub();
-        poolFactory = new PoolFactory(address(0));
+        policyRegistry = new TestnetPolicyRegistry();
+        poolFactory = new PoolFactory(address(policyRegistry));
         implementation = new ProjectRaise();
         factory = new PairFactory(
             address(implementation),
@@ -54,6 +59,7 @@ contract PairTest is Test {
             address(0),
             address(compliance)
         );
+        stock = factory.stockToken();
 
         (raise, token) = _createRaise(
             factory,
@@ -137,10 +143,14 @@ contract PairTest is Test {
         assertEq(factory.usdc(), address(usdc));
         assertEq(factory.yieldVault(), address(0));
         assertEq(factory.complianceAdapter(), address(compliance));
+        assertEq(address(factory.stockToken()), address(stock));
+        assertEq(factory.STOCK_LIQUIDITY(), 50_000 ether);
         assertEq(factory.treasury(), treasury);
         assertEq(raise.founder(), founder);
         assertEq(raise.treasury(), treasury);
         assertEq(raise.usdc(), address(usdc));
+        assertEq(address(raise.stockToken()), address(stock));
+        assertEq(raise.stockLiquidity(), 50_000 ether);
         assertEq(raise.yieldVault(), address(0));
         assertEq(address(raise.projectToken()), address(token));
         assertEq(raise.quorumBps(), QUORUM_BPS);
@@ -150,8 +160,12 @@ contract PairTest is Test {
         assertEq(token.factory(), address(factory));
         assertEq(token.raiseContract(), address(raise));
         assertEq(raise.LIQUIDITY_USDC_BPS(), 2_000);
+        assertEq(raise.USDC_POOL_TOKENS(), 100_000 ether);
+        assertEq(raise.STOCK_POOL_TOKENS(), 50_000 ether);
+        assertEq(raise.LIQUIDITY_TOKENS(), 150_000 ether);
         assertEq(raise.VENDOR_REIMBURSEMENT_CAP_BPS(), 0);
         assertEq(raise.ipFallbackHash(), bytes32(uint256(0x1234)));
+        assertEq(stock.balanceOf(address(raise)), 50_000 ether);
 
         _fund(raise);
         _finalize(raise);
@@ -185,15 +199,23 @@ contract PairTest is Test {
         assertTrue(raise.pool() != address(0));
 
         PairPool pairPool = PairPool(raise.pool());
+        PairPool stockPool = PairPool(raise.stockPool());
+        assertTrue(address(stockPool) != address(0));
         assertEq(token.balanceOf(treasury), 50_000 ether);
-        assertEq(token.balanceOf(address(pairPool)), 150_000 ether);
+        assertEq(token.balanceOf(address(pairPool)), 100_000 ether);
         assertEq(usdc.balanceOf(address(pairPool)), 30e6);
+        assertEq(token.balanceOf(address(stockPool)), 50_000 ether);
+        assertEq(stock.balanceOf(address(stockPool)), 50_000 ether);
         assertEq(token.balanceOf(address(raise)), 800_000 ether);
+        assertEq(stock.balanceOf(address(raise)), 0);
         assertEq(token.balanceOf(founder), 0);
 
         LpLocker locker = LpLocker(address(raise.lpLocker()));
+        LpLocker stockLocker = LpLocker(address(raise.stockLpLocker()));
         assertGt(pairPool.balanceOf(address(locker)), 0);
         assertEq(locker.beneficiary(), treasury);
+        assertGt(stockPool.balanceOf(address(stockLocker)), 0);
+        assertEq(stockLocker.beneficiary(), treasury);
 
         vm.prank(alice);
         raise.claimTokens();
@@ -468,7 +490,9 @@ contract PairTest is Test {
         assertEq(r.tokenAllocation(bob), 200_000 ether);
         assertEq(t.balanceOf(address(r)), 800_000 ether);
         assertEq(t.balanceOf(treasury), 50_000 ether);
-        assertEq(t.balanceOf(r.pool()), 150_000 ether);
+        assertEq(t.balanceOf(r.pool()), 100_000 ether);
+        assertEq(t.balanceOf(r.stockPool()), 50_000 ether);
+        assertEq(stock.balanceOf(r.stockPool()), 50_000 ether);
         assertEq(r.projectTreasury(), 160e6);
 
         uint256 aliceBefore = usdc.balanceOf(alice);
@@ -714,5 +738,46 @@ contract PairTest is Test {
             MILESTONE_INTERVAL,
             bytes32(uint256(0x1234))
         );
+    }
+
+    function testStockPoolSwapAndLock() public {
+        _fund(raise);
+        _finalize(raise);
+        PairPool stockPool = PairPool(raise.stockPool());
+        LpLocker stockLocker = LpLocker(address(raise.stockLpLocker()));
+        uint256 total = stockPool.balanceOf(address(stockLocker));
+        assertGt(total, 0);
+        assertEq(stockLocker.beneficiary(), treasury);
+        assertEq(
+            address(stockPool.token0()) == address(token)
+                ? address(stockPool.token1())
+                : address(stockPool.token0()),
+            address(stock)
+        );
+
+        assertEq(raise.eligibleTokens(address(stockPool)), 0);
+        assertEq(raise.votingWeight(address(stockPool)), 0);
+        assertEq(raise.eligibleTokens(address(stockLocker)), 0);
+        assertEq(raise.votingWeight(address(stockLocker)), 0);
+
+        vm.prank(alice);
+        raise.claimTokens();
+        uint256 amountIn = 1000 ether;
+        vm.prank(alice);
+        token.approve(address(stockPool), amountIn);
+        uint256 quoted = stockPool.getAmountOut(address(token), amountIn);
+        assertGt(quoted, 0);
+        uint256 before = stock.balanceOf(alice);
+        vm.prank(alice);
+        uint256 out = stockPool.swapExactIn(address(token), amountIn, quoted, alice);
+        assertEq(out, quoted);
+        assertEq(stock.balanceOf(alice) - before, quoted);
+
+        vm.warp(stockLocker.cliffEnd() + (stockLocker.vestEnd() - stockLocker.cliffEnd()) / 2);
+        uint256 half = stockLocker.releasable();
+        assertApproxEqAbs(half, total / 2, 2);
+        vm.prank(treasury);
+        stockLocker.release();
+        assertEq(stockPool.balanceOf(treasury), half);
     }
 }

@@ -1,15 +1,15 @@
 export const LIVE_PROJECT = {
   name: "NearHr",
   symbol: "NHR",
-  token: "0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5",
-  raise: "0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C",
-  stock: "USDC",
+  token: "0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303",
+  raise: "0x44DAB76AA1f680207069D99EC5469617E8a8a839",
+  stock: "USDC + NVDAc",
   founder: "Obadaini Philip",
   founderX: "SugoiDaowarrior",
   buildHref: "/builds/nearhr",
-  roomHref: "/room?token=0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5",
-  tokenHref: "/token/0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5",
-  raiseHref: "/raise/0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C",
+  roomHref: "/room?token=0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303",
+  tokenHref: "/token/0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303",
+  raiseHref: "/raise/0x44DAB76AA1f680207069D99EC5469617E8a8a839",
   ethosHref: "https://app.ethos.network/profile/x/SugoiDaowarrior"
 } as const;
 

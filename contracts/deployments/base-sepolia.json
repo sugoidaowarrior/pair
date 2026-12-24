@@ -3,11 +3,11 @@
   "network": "Base Sepolia",
   "deployer": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
   "treasury": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
-  "factory": "0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989",
-  "poolFactory": "0x7b169f953Ec3137EB69Ae6BC9120AAb42ffEB4E5",
-  "raiseImplementation": "0x5953fCE7e62F17a1495ea1F18431438D25F69e98",
-  "liveRaise": "0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C",
-  "liveProjectToken": "0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5",
+  "factory": "0x45DF4f76d3f6A236523E542bA49b977603C94FBe",
+  "poolFactory": "0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660",
+  "raiseImplementation": "0xe212b00D741534067E26431c041270b0Ab12d6Ff",
+  "liveRaise": "0x44DAB76AA1f680207069D99EC5469617E8a8a839",
+  "liveProjectToken": "0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303",
   "previous": {
     "factory": "0x9aD36566DF9A2a550B868673EEc8b8acb05E8C1e",
     "stock": "0xA74fd4f4c46F090387Af45dCd313A9d81b7757dc",
@@ -48,15 +48,36 @@
     "liveProjectToken": "0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B"
   },
   "usdc": "0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302",
-  "complianceAdapter": "0x40b06A738D46988e1079474f473727e541BFE3E9",
+  "complianceAdapter": "0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2",
   "yieldVault": "0x0000000000000000000000000000000000000000",
   "redeployedAt": "2026-12-24",
   "deployTxs": {
-    "mockUsdc": "0xcde21b50b98ca6ceee8487d69172ae6936d0e007125b42825ab5024ec325ceb9",
-    "complianceAdapter": "0x0107f17938244d653a6fe6ddc626fb22250d8ea2b430032ecc90c53f900b0cae",
-    "poolFactory": "0xabcca758779b1b0c8e3ca1034793d3b0b252309f6572b95d5da7151995826ebc",
-    "raiseImplementation": "0x195e2098583909603f9ec27f83f6e001e870fa6e4708bbb3f4ee441328a0cf1b",
-    "pairFactory": "0x1bf20e039b05bc34befebb5de981b0e386564de1345d0c4b17089ac71523348b",
-    "nearHrRaise": "0x98b182cff12bf403de539d23e1ff69534b41ffe314e810528f09501835b50b74"
-  }
+    "complianceAdapter": "0xdc19a50d812b4101c7afe2b39448d8ffda31a1e7e58c0e992f777b99e3873294",
+    "testnetPolicyRegistry": "0xe5a222c64e33e68d0dda06de554a2149f8b82f19305dbd4880922a1c4ad902c5",
+    "poolFactory": "0x60601b6b2c94dd3a4091eaf3975705028cbb2f6df120442142ec152cb4bd247f",
+    "raiseImplementation": "0x6a0b4370e18afb1e592a6f47c597f7a23d50b77f7a4437b55f3beb93734421e6",
+    "pairFactory": "0x838551d1b47dc21df382364bf373162ada62fa8bf90276200b7d2f192ea0e6cc",
+    "nearHrRaise": "0x1d1a46c265dd28eb15d3873fbcd014a7ae0b2f10600bb69680f13c9448245040"
+  },
+  "previousV2": {
+    "factory": "0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989",
+    "poolFactory": "0x7b169f953Ec3137EB69Ae6BC9120AAb42ffEB4E5",
+    "raiseImplementation": "0x5953fCE7e62F17a1495ea1F18431438D25F69e98",
+    "liveRaise": "0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C",
+    "liveProjectToken": "0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5",
+    "usdc": "0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302",
+    "complianceAdapter": "0x40b06A738D46988e1079474f473727e541BFE3E9",
+    "yieldVault": "0x0000000000000000000000000000000000000000",
+    "redeployedAt": "2026-12-24",
+    "deployTxs": {
+      "mockUsdc": "0xcde21b50b98ca6ceee8487d69172ae6936d0e007125b42825ab5024ec325ceb9",
+      "complianceAdapter": "0x0107f17938244d653a6fe6ddc626fb22250d8ea2b430032ecc90c53f900b0cae",
+      "poolFactory": "0xabcca758779b1b0c8e3ca1034793d3b0b252309f6572b95d5da7151995826ebc",
+      "raiseImplementation": "0x195e2098583909603f9ec27f83f6e001e870fa6e4708bbb3f4ee441328a0cf1b",
+      "pairFactory": "0x1bf20e039b05bc34befebb5de981b0e386564de1345d0c4b17089ac71523348b",
+      "nearHrRaise": "0x98b182cff12bf403de539d23e1ff69534b41ffe314e810528f09501835b50b74"
+    }
+  },
+  "policyRegistry": "0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C",
+  "stockToken": "0x18d4C15EEbD158151f820209ac0347C8B537848e"
 }

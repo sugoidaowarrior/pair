@@ -7,21 +7,25 @@ import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
 export const metadata = {
   title: "Documentation / PAIR",
   description:
-    "The PAIR v2 operating manual: USDC settlement, zero upfront founder cash, proof gated tranches, capped TWAB voting, the dead man's switch, and the test evidence."
+    "The PAIR v2 operating manual: USDC settlement, dual USDC and test stock pools, zero upfront founder cash, proof gated tranches, capped TWAB voting, and the dead man's switch."
 };
 
-const factory = "0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989";
+const factory = "0x45DF4f76d3f6A236523E542bA49b977603C94FBe";
 const usdc = "0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302";
-const compliance = "0x40b06A738D46988e1079474f473727e541BFE3E9";
-const poolFactory = "0x7b169f953Ec3137EB69Ae6BC9120AAb42ffEB4E5";
-const raiseImplementation = "0x5953fCE7e62F17a1495ea1F18431438D25F69e98";
+const compliance = "0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2";
+const policyRegistry = "0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C";
+const poolFactory = "0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660";
+const raiseImplementation = "0xe212b00D741534067E26431c041270b0Ab12d6Ff";
+const stockToken = "0x18d4C15EEbD158151f820209ac0347C8B537848e";
 
 const contracts = [
   { label: "Factory", value: factory, note: "PAIR v2 factory, live on Base Sepolia." },
   { label: "USDC", value: usdc, note: "Test USDC with 6 decimals and a public faucet." },
-  { label: "Compliance adapter", value: compliance, note: "Stub. Returns TESTNET_ONLY." },
-  { label: "Pool factory", value: poolFactory, note: "Opens the USDC pair pool at finalize." },
+  { label: "Compliance adapter", value: compliance, note: "Stub. Returns STOCK_PAIRED_TESTNET." },
+  { label: "Policy registry", value: policyRegistry, note: "Testnet B20 policy registry for the stock side." },
+  { label: "Pool factory", value: poolFactory, note: "Opens the USDC pool and the test stock pool at finalize." },
   { label: "Raise implementation", value: raiseImplementation, note: "Clone target for each raise." },
+  { label: "Test stock", value: stockToken, note: "Mock NVDAc. No claim on any real security." },
   { label: "NearHr raise", value: LIVE_PROJECT.raise, note: "The live PAIR v2 raise on this site." },
   { label: "NearHr token", value: LIVE_PROJECT.token, note: "The NHR project token, fixed 1,000,000 supply." }
 ];
@@ -46,13 +50,14 @@ export default function DocsPage() {
           <div className="eyebrow">Documentation / Base Sepolia / V2</div>
           <h1>The whole loop.</h1>
           <p className="docs-lead">
-            PAIR is a launchpad for products that already work. V2 raises settle in USDC, pay the founder zero cash at
-            close, unlock four tranches only after founder evidence and a token holder vote, and arm a dead man&apos;s
-            switch with a ragequit button from block zero.
+            PAIR is a launchpad for products that already work. V2 raises settle in USDC, seed a USDC pool and a test
+            stock pool at finalize, pay the founder zero cash at close, unlock four tranches only after founder evidence
+            and a token holder vote, and arm a dead man&apos;s switch with a ragequit button from block zero.
           </p>
           <p className="docs-note">
-            Version names: this upgrade is PAIR v2. The launch tiers are tier V1, USDC paired and the live target, and
-            tier V2, stock paired and roadmap only.
+            Version names: this upgrade is PAIR v2. A live v2 raise settles in test USDC and seeds two pools at finalize:
+            one with test USDC and one with a mock test stock. The stock side is a testnet mock behind a compliance
+            adapter stub. It is not a compliant security offering.
           </p>
           <div className="docs-hero-links">
             <Link className="btn btn-primary" href={LIVE_PROJECT.buildHref}>
@@ -117,8 +122,8 @@ export default function DocsPage() {
               <div className="docs-callout">
                 <b>PAIR v2 is live on Base Sepolia.</b>
                 <p>
-                  The PAIR v2 factory, USDC, and NearHr raise are deployed and read by this site. The contracts pass 32
-                  Foundry tests and the app passes 9 tests on a production build. No mainnet claim is made.
+                  The PAIR v2 factory, USDC, test stock, and NearHr raise are deployed and read by this site. The contracts
+                  pass 33 Foundry tests and the app passes 9 tests on a production build. No mainnet claim is made.
                 </p>
               </div>
             </section>
@@ -131,9 +136,9 @@ export default function DocsPage() {
                   ["I", "Build", "Ship the product. Put the live URL, the evidence, and the founder X on the table."],
                   ["II", "Raise", "Commit testnet USDC between the soft cap and the hard cap. Excess USDC is refunded pro rata if the raise is oversubscribed."],
                   ["III", "Prove", "The proof agent reads the founder and the build. The signal agent reads the room around it. The dossier shows every gate."],
-                  ["IV", "Finalize", "The pool opens with a 20 percent USDC liquidity leg. The other 80 percent becomes the milestone treasury. The founder wallet gets zero at close."],
+                  ["IV", "Finalize", "Both pools open: 100,000 project tokens with the 20 percent USDC liquidity leg, and 50,000 project tokens with 50,000 test stock. The other 80 percent becomes the milestone treasury. The founder wallet gets zero at close."],
                   ["V", "Vote", "For each of four tranches the founder submits a live demo recording, a commit hash, a live URL, and an invoice manifest. Holders vote Approve or Reject with capped 30 day TWAB weight."],
-                  ["VI", "Exit", "Two consecutive rejected milestones or a 30 day idle deadline trigger the dead man's switch. Milestone payouts freeze and eligible holders ragequit for a pro rata share of the treasury."]
+                  ["VI", "Exit", "Two consecutive rejected milestones or 30 days past a milestone deadline trigger the dead man's switch. Milestone payouts freeze and eligible holders ragequit for a pro rata share of the treasury."]
                 ].map(([number, title, copy]) => (
                   <div className="docs-step" key={number}>
                     <span className="docs-step-number">{number}</span>
@@ -152,8 +157,8 @@ export default function DocsPage() {
                 . Raise commitments are USDC. The test USDC contract has a public faucet so testers need no bridge.
               </p>
               <p className="docs-note">
-                Live raises pair the project token with USDC. The stock paired tier is roadmap work behind an ERC 3643
-                compatible compliance adapter. It is not a live testnet pair.
+                Live raises seed a project token/USDC pool and a project token/test stock pool at finalize. The stock side
+                is a mock test asset behind a testnet compliance stub. It is not a compliant security offering.
               </p>
               <p className="docs-note">
                 The NearHr project on this site is the live PAIR v2 raise. A test raise from the app is a real
@@ -177,10 +182,10 @@ export default function DocsPage() {
                     <tr><td>Settlement</td><td>Testnet ETH</td><td>USDC with 6 decimals</td></tr>
                     <tr><td>Founder cash</td><td>10 percent at close, then two milestone tranches, 30 percent lifetime cap</td><td>0 percent at close. Vendor reimbursement cap constant is 0 bps. Four proof gated tranches of the 80 percent treasury</td></tr>
                     <tr><td>Milestones</td><td>Three gates with a recipient and amount budget vote</td><td>Four gates with mandatory demo URI, commit hash, live URL, and invoice manifest</td></tr>
-                    <tr><td>Voting</td><td>Original contribution weight, founder and treasury excluded</td><td>min(accepted USDC contribution, 30 day token TWAB converted at the final raise rate). Founder, treasury, pool, and LP locker excluded</td></tr>
-                    <tr><td>Exit</td><td>No automatic exit. A failed raise could refund</td><td>Permissionless dead man&apos;s switch after two rejections or a 30 day idle deadline, then atomic pro rata ragequit</td></tr>
+                    <tr><td>Voting</td><td>Original contribution weight, founder and treasury excluded</td><td>min(accepted USDC contribution, 30 day token TWAB converted at the final raise rate). Founder, treasury, USDC pool, test stock pool, and both LP lockers excluded</td></tr>
+                    <tr><td>Exit</td><td>No automatic exit. A failed raise could refund</td><td>Permissionless dead man&apos;s switch after two rejections or 30 days past a milestone deadline, then atomic pro rata ragequit</td></tr>
                     <tr><td>Treasury</td><td>ETH held by the raise</td><td>USDC held by the raise, with an optional ERC 4626 vault hook that is disabled by default on testnet</td></tr>
-                    <tr><td>Pair leg</td><td>Test stock NVDAc</td><td>USDC. Stock pairing moves behind the V2 compliance adapter roadmap</td></tr>
+                    <tr><td>Pair legs</td><td>Test stock NVDAc</td><td>Two pools: project token/USDC (100,000 tokens) and project token/test stock (50,000 tokens)</td></tr>
                     <tr><td>Oversubscription</td><td>Cap enforcement only</td><td>Exact pro rata refund liability. Excess USDC is claimable after finalize</td></tr>
                     <tr><td>Supply</td><td>1,000,000 fixed</td><td>1,000,000 fixed. No admin mint, no emissions</td></tr>
                   </tbody>
@@ -213,7 +218,7 @@ export default function DocsPage() {
                   <tbody>
                     <tr><td>Founder</td><td>30% / 300,000</td><td>12 month cliff, then 36 month linear release. No founder tokens at close.</td></tr>
                     <tr><td>Investors</td><td>50% / 500,000</td><td>Claimed after the raise succeeds. Pro rata allocation across all commitments.</td></tr>
-                    <tr><td>Liquidity</td><td>15% / 150,000</td><td>Paired with 20 percent of accepted USDC at finalize. LP lock is 12 month cliff then 12 month linear.</td></tr>
+                    <tr><td>Liquidity</td><td>15% / 150,000</td><td>Split at finalize: 100,000 tokens with 20 percent of accepted USDC, and 50,000 tokens with 50,000 test stock. Both LP locks are 12 month cliff then 12 month linear.</td></tr>
                     <tr><td>Treasury</td><td>5% / 50,000</td><td>Protocol reserve. Treasury tokens do not vote.</td></tr>
                   </tbody>
                 </table>
@@ -267,8 +272,8 @@ export default function DocsPage() {
                 <b>The ragequit denominator is the live eligible supply.</b>
                 <p>
                   It starts at 500,000 tokens at finalize. Claims add to an account&apos;s eligible balance. Transfers
-                  move eligibility with the tokens. Tokens sent to the founder, treasury, raise, pool, or LP locker
-                  leave the eligible supply. The payout is remaining treasury USDC multiplied by eligible tokens,
+                  move eligibility with the tokens. Tokens sent to the founder, treasury, raise, USDC pool, stock pool,
+                  USDC LP locker, or stock LP locker leave the eligible supply. The payout is remaining treasury USDC multiplied by eligible tokens,
                   divided by total eligible outstanding. Dust payouts revert. This is the trade off that lets a token
                   buyer inherit the exit right while excluded supply cannot dilute the pool.
                 </p>
@@ -284,7 +289,7 @@ export default function DocsPage() {
                   1. What is the founder upfront cash cap? 0 percent. 2. What asset holds the treasury, and who
                   controls it? USDC held by the raise, released only by passed milestone votes. 3. How is voting weight
                   protected from flash loans and sold out voters? Capped 30 day TWAB and the original contribution cap.
-                  4. What triggers the automatic exit? Two rejected milestones or a 30 day idle deadline. 5. What proof
+                  4. What triggers the automatic exit? Two rejected milestones or 30 days past a milestone deadline. 5. What proof
                   is required before one dollar moves? Demo recording, commit hash, live URL, and invoice manifest.
                 </p>
               </div>
@@ -313,29 +318,30 @@ export default function DocsPage() {
                 ))}
               </div>
               <p className="docs-note">
-                The contracts have 32 Foundry tests: 28 raise and factory tests, 4 policy tests. They are not audited.
+                The contracts have 33 Foundry tests: 29 raise and factory tests, 4 policy tests. They are not audited.
                 The testnet assets have no real value.
               </p>
             </section>
 
             <section className="docs-section" id="roadmap">
               <div className="docs-kicker">07 / Roadmap</div>
-              <h2>V1 ships the cash discipline. V2 adds the stock tier.</h2>
+              <h2>V2 ships the cash discipline and the dual pool.</h2>
               <div className="docs-columns">
                 <div>
-                  <h3>V1 / USDC paired launchpad</h3>
+                  <h3>Live on testnet</h3>
                   <p>
-                    The current target. USDC settlement, zero upfront, four proof gated tranches, capped TWAB voting,
-                    dead man&apos;s switch, ragequit, optional ERC 4626 yield hook disabled by default, and a
-                    compliance adapter stub that returns TESTNET_ONLY.
+                    USDC settlement, zero upfront, four proof gated tranches, capped TWAB voting, dead man&apos;s switch,
+                    ragequit, optional ERC 4626 yield hook disabled by default, and two pools seeded at finalize: a
+                    project token/USDC pool and a project token/test stock pool. The compliance adapter stub returns
+                    STOCK_PAIRED_TESTNET and the stock token is a mock.
                   </p>
                 </div>
                 <div>
-                  <h3>V2 / Stock paired tier</h3>
+                  <h3>Mainnet gate</h3>
                   <p>
-                    Roadmap only. A production ERC 3643 compatible compliance adapter must replace the stub before any
-                    stock paired mainnet raise. That tier needs counsel, transfer restrictions, and a regulated stock
-                    leg. No KYC is faked on testnet.
+                    A production ERC 3643 compatible compliance adapter must replace the stub before any stock paired
+                    mainnet raise. That needs counsel, transfer restrictions, and a regulated stock leg. No KYC is faked
+                    on testnet.
                   </p>
                 </div>
               </div>
@@ -365,7 +371,7 @@ export default function DocsPage() {
               </div>
               <p className="docs-note">
                 The app suite needs the production build running. The contract suite uses Foundry. The current record
-                is 9 app tests and 32 contract tests. The exact counts in this document come from the final local run
+                is 9 app tests and 33 contract tests. The exact counts in this document come from the final local run
                 before commit.
               </p>
             </section>
@@ -378,7 +384,7 @@ export default function DocsPage() {
                 <p>No real funds. The test USDC, the test stock, and the project tokens have no value.</p>
                 <p>Not audited. The ERC 4626 yield hook is opt in and disabled by default on testnet.</p>
                 <p>The deployed suite is testnet only. Do not send real funds.</p>
-                <p>The stock paired tier is roadmap work, not a live product.</p>
+                <p>The stock side is a testnet mock, not a compliant security offering.</p>
                 <p>Research by Obadaini Philip.</p>
               </div>
             </section>

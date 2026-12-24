@@ -8,6 +8,7 @@ import {MockUSDC} from "../src/MockUSDC.sol";
 import {PairFactory} from "../src/PairFactory.sol";
 import {PoolFactory} from "../src/PoolFactory.sol";
 import {ProjectRaise} from "../src/ProjectRaise.sol";
+import {TestnetPolicyRegistry} from "../src/TestnetPolicyRegistry.sol";
 
 contract Deploy is Script {
     function run() external {
@@ -24,7 +25,8 @@ contract Deploy is Script {
         if (compliance == address(0)) {
             compliance = address(new ComplianceAdapterStub());
         }
-        PoolFactory poolFactory = new PoolFactory(address(0));
+        TestnetPolicyRegistry policyRegistry = new TestnetPolicyRegistry();
+        PoolFactory poolFactory = new PoolFactory(address(policyRegistry));
         ProjectRaise implementation = new ProjectRaise();
         PairFactory factory = new PairFactory(
             address(implementation),
@@ -37,6 +39,8 @@ contract Deploy is Script {
         vm.stopBroadcast();
 
         console2.log("USDC", usdc);
+        console2.log("STOCK_TOKEN", address(factory.stockToken()));
+        console2.log("POLICY_REGISTRY", address(policyRegistry));
         console2.log("POOL_FACTORY", address(poolFactory));
         console2.log("RAISE_IMPLEMENTATION", address(implementation));
         console2.log("PAIR_FACTORY", address(factory));

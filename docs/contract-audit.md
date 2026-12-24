@@ -2,29 +2,30 @@
 
 Scope: `contracts/src` at the working tree on branch `feat/pair-v2-architecture`. This is an internal review, not an external audit. The PAIR v2 suite was deployed to Base Sepolia after the test pass. The testnet contracts hold no real funds.
 
-Version names: this upgrade is PAIR v2. The launch tiers are tier V1, USDC paired and the live target, and tier V2, stock paired and roadmap only.
+Version names: this upgrade is PAIR v2. Each v2 raise settles in test USDC and seeds a USDC pool and a test stock pool at finalize. The stock side is a mock test asset behind a permissive testnet compliance stub.
 
 ## Result
 
-`npm run test:contracts` passes 32 of 32 tests: 28 in `contracts/test/Pair.t.sol` and 4 in `contracts/test/B20Policy.t.sol`. `forge build` succeeds with Solidity 0.8.24, optimizer 200, `via_ir = true`, and OpenZeppelin 5.1.0. The only remaining Forge lint warnings are `unsafe-typecast` in `PairPool.sol` and `environment-read-across-mutation` in `Pair.t.sol`. The production app builds and the app suite passes 9 of 9 tests.
+`npm run test:contracts` passes 33 of 33 tests: 29 in `contracts/test/Pair.t.sol` and 4 in `contracts/test/B20Policy.t.sol`. `forge build` succeeds with Solidity 0.8.24, optimizer 200, `via_ir = true`, and OpenZeppelin 5.1.0. The only remaining Forge lint warnings are `unsafe-typecast` in `PairPool.sol` and `environment-read-across-mutation` in `Pair.t.sol`. The production app builds and the app suite passes 9 of 9 tests.
 
 ## PAIR v2 controls
 
 1. **Zero upfront founder cash.** There is no `withdrawFounder` function. At close the founder wallet receives 0 USDC. `VENDOR_REIMBURSEMENT_CAP_BPS` is 0. The vendor path is not enabled in this deployment.
-2. **Four proof gated tranches.** `MILESTONE_COUNT` is 4. The treasury is 80 percent of accepted USDC, since `LIQUIDITY_USDC_BPS` is 2,000. Each tranche is `treasuryAssets / remaining tranches` and unlocks only after a passed milestone vote.
+2. **Four proof gated tranches.** `MILESTONE_COUNT` is 4. The treasury is 80 percent of accepted USDC, since `LIQUIDITY_USDC_BPS` is 2,000. Each tranche is `treasuryAssets / remaining tranches` and unlocks only after a passed milestone vote. At finalize the liquidity tokens split into a 100,000 token USDC pool and a 50,000 token test stock pool.
 3. **Evidence gate.** `openMilestoneVote` reverts with `demo evidence`, `commit evidence`, `live evidence`, or `invoice evidence` when any of the four fields is empty or over 512 characters. `MilestoneProposed` carries every field.
-4. **Capped TWAB voting.** `votingWeight(account)` is the minimum of the accepted USDC contribution and the 30 day token TWAB scaled by the final raise rate. Founder, treasury, raise, pool, and LP locker are excluded. Checkpoints store a cumulative balance integral per account, fed by the token observer on every transfer.
+4. **Capped TWAB voting.** `votingWeight(account)` is the minimum of the accepted USDC contribution and the 30 day token TWAB scaled by the final raise rate. Founder, treasury, raise, USDC pool, test stock pool, and both LP lockers are excluded. Checkpoints store a cumulative balance integral per account, fed by the token observer on every transfer.
 5. **USDC treasury.** Settlement, refunds, tranche payouts, pool liquidity, and ragequit payouts are USDC with 6 decimals. The treasury is not denominated in ETH or in the project token.
 6. **Optional ERC 4626 hook.** `vaultShares` tracks an opt in position. `_ensureLiquid()` redeems before payouts. `_treasuryAssets()` counts `previewRedeem(vaultShares)`. The default testnet deployment leaves the vault address at zero.
 7. **Dead man's switch.** Two consecutive rejected milestones, or 30 days past a milestone deadline with no submitted proof, let anyone call the trigger. Liquidation freezes all later tranche payouts permanently.
 8. **Pro rata ragequit.** Eligible holders burn tokens and receive `treasuryAssets * eligibleTokens / totalEligibleOutstanding`. The denominator is the live eligible supply. Claims, transfers, and sends to excluded addresses move the denominator with the tokens.
 9. **Oversubscription.** `refundLiability` tracks excess commitments. `totalRaised` is capped at the hard cap. Excess USDC is claimable after finalize.
-10. **Fixed supply and vesting.** 1,000,000 tokens. No mint function. Founder 300,000 with a 12 month cliff and a 36 month linear release. LP 150,000 locked 12 months then linear over 12 months. Treasury 50,000. Liquidity 150,000. Investors 500,000.
-11. **Compliance boundary.** `ComplianceAdapterStub` returns `USDC_ONLY_V1` and `TESTNET_ONLY`. V1 raises never call it.
+10. **Fixed supply and vesting.** 1,000,000 tokens. No mint function. Founder 300,000 with a 12 month cliff and a 36 month linear release. Liquidity 150,000: 100,000 to the USDC pool and 50,000 to the test stock pool, each LP locked 12 months then linear over 12 months. Treasury 50,000. Investors 500,000.
+11. **Compliance boundary.** `ComplianceAdapterStub` has `mode()` returning `STOCK_PAIRED_TESTNET` and `jurisdiction()` returning `TESTNET_ONLY`. The raise does not call the adapter. Both pools check the permissive testnet policy registry, which is not a compliance system.
+12. **Dual liquidity pools.** At finalize the raise creates a project token/USDC pool with 100,000 project tokens and 20 percent of accepted USDC, and a project token/test stock pool with 50,000 project tokens and 50,000 mock stock. Each pool has its own `LpLocker`; both pools and both lockers are excluded from voting.
 
 ## Test coverage map
 
-The 28 raise and factory tests include:
+The 29 raise and factory tests include:
 
 1. `testFactoryWiringAndZeroUpfront`
 2. `testNoFounderWithdrawFunction`
@@ -54,6 +55,7 @@ The 28 raise and factory tests include:
 26. `testNoDoubleVote`
 27. `testZeroCommitReverts`
 28. `testCreatePastDeadlineReverts`
+29. `testStockPoolSwapAndLock`
 
 The 4 policy tests are `testAuthorizedPoolCanAddLiquidity`, `testPolicyBlocksThePoolAsExecutor`, `testPolicyBlocksThePoolAsReceiver`, and `testPolicyBlocksAnUnauthorizedReceiver`.
 
@@ -63,19 +65,21 @@ The 4 policy tests are `testAuthorizedPoolCanAddLiquidity`, `testPolicyBlocksThe
 2. **TWAB checkpointing.** Cumulative per account integrals cost more gas than a static contribution lookup. This is the price of making sold out voters lose weight while blocking flash bought weight. The contribution cap binds even if a flash buyer holds tokens across the window.
 3. **Vendor reimbursement stays at 0.** The brief allowed 0 percent with a documented constant. `VENDOR_REIMBURSEMENT_CAP_BPS` is 0 and no vendor path is wired. Enabling it later needs a verified vendor registry and its own review.
 4. **Yield is off.** The ERC 4626 hook is present and tested against `MockERC4626Vault`, a minimal mock that is not an audited vault and not an investment product. Do not enable it with real money without a vault review.
-5. **The compliance adapter is a stub.** Stock paired raises are tier V2 roadmap work. An ERC 3643 compatible adapter, transfer rules, counsel, and a regulated stock leg must exist first.
+5. **The compliance adapter is a stub.** V2 raises seed a test stock pool with a mock asset, and the policy registry is a permissive testnet mock. A production ERC 3643 compatible adapter, transfer rules, counsel, and a regulated stock leg must exist before any stock paired mainnet raise.
 
 ## Deployment status
 
 The PAIR v2 contracts are deployed on Base Sepolia. The current addresses are:
 
-1. Factory: `0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989`.
+1. Factory: `0x45DF4f76d3f6A236523E542bA49b977603C94FBe`.
 2. USDC: `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`.
-3. Pool factory: `0x7b169f953Ec3137EB69Ae6BC9120AAb42ffEB4E5`.
-4. Raise implementation: `0x5953fCE7e62F17a1495ea1F18431438D25F69e98`.
-5. Compliance adapter: `0x40b06A738D46988e1079474f473727e541BFE3E9`.
-6. Live NearHr raise: `0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C`.
-7. Live NearHr token: `0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5`.
+3. Test stock: `0x18D4C15EEbD158151f820209ac0347C8B537848e`.
+4. Pool factory: `0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660`.
+5. Policy registry: `0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C`.
+6. Raise implementation: `0xe212b00D741534067E26431c041270b0Ab12d6Ff`.
+7. Compliance adapter: `0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2`.
+8. Live NearHr raise: `0x44DAB76AA1f680207069D99EC5469617E8a8a839`.
+9. Live NearHr token: `0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303`.
 
 The deploy transactions and the raise creation transaction are recorded in `contracts/deployments/base-sepolia.json`. The v1 reference deployment is preserved under `v1` in the same file. The redeploy commands are in `README.md`.
 

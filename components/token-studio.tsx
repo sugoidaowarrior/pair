@@ -67,7 +67,7 @@ const SUPPLY = 1_000_000;
 const ALLOCATION = [
   { label: "Founder", value: 30, color: "var(--terra)", note: "Locked, milestone gated" },
   { label: "Investors", value: 50, color: "var(--s3)", note: "Released on claim" },
-  { label: "Liquidity", value: 15, color: "var(--s4)", note: "Paired with USDC" },
+  { label: "Liquidity", value: 15, color: "var(--s4)", note: "Split across USDC and test stock pools" },
   { label: "Treasury", value: 5, color: "var(--allocation-treasury, var(--ink))", note: "Protocol reserve" }
 ];
 
@@ -294,7 +294,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
           {result.name} is <em>live.</em>
         </h1>
         <p className="lead">
-          The project token and its raise are deployed. The paired pool opens when the raise finalizes.
+          The project token and its raise are deployed. The USDC and test stock pools open when the raise finalizes.
         </p>
         <div className="ts-success-grid">
           <div className="ts-success-card">
@@ -620,7 +620,7 @@ export function TokenStudio({ user }: { user: SessionUser }) {
             </div>
             <div className="ts-token-mark serif">{(form.name || "P").trim().charAt(0).toUpperCase()}</div>
             <h2 className="serif">{form.name.trim() || "Your token"}</h2>
-            <div className="ts-ticker">{form.symbol.trim() || "TICKER"} / USDC</div>
+            <div className="ts-ticker">{form.symbol.trim() || "TICKER"} / USDC + NVDAc</div>
             <p>{form.oneLine.trim() || "The one line that makes the room lean in."}</p>
             <div className="ts-preview-supply">
               <span>Fixed supply</span>
@@ -665,8 +665,9 @@ export function TokenStudio({ user }: { user: SessionUser }) {
             <div className="ts-preview-arch" aria-hidden="true" />
           </div>
           <p className="ts-aside-note">
-            Deploys a project token and a USDC paired raise on Base Sepolia. The pool opens after a successful raise.
-            No KYC. Testnet only. Stock pairing is roadmap work behind a compliance adapter.
+            Deploys a project token and a USDC raise on Base Sepolia. At finalize the liquidity allocation seeds a USDC
+            pool and a test stock pool. No KYC. Testnet only. The stock side is a mock test asset behind a testnet
+            compliance stub.
           </p>
         </aside>
       </div>

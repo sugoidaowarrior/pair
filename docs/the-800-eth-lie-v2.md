@@ -37,11 +37,11 @@ Version two fixes the structure, not the copy.
 PAIR is a launchpad for products that already work. V1 launches settle in USDC. The build is the pitch. The room is the evidence gate. Every backer gets a seat in the room with the founder.
 
 1. **Founder cash starts at zero.** There is no founder withdraw function. At close the founder wallet receives 0 percent. The 80 percent of accepted USDC that becomes the milestone treasury unlocks in four equal tranches. Each tranche needs a passed holder vote tied to objective evidence. The vendor reimbursement cap constant is 0 bps in this deployment.
-2. **The money is USDC.** Raise commitments are USDC with 6 decimals. The treasury is USDC. The pool leg is 20 percent of accepted USDC. An optional ERC 4626 vault hook can route yield back into the treasury, and it is disabled by default on testnet.
-3. **Control follows skin in the game.** Voting weight is `min(accepted USDC contribution, 30 day token TWAB converted at the final raise rate)`. A contributor who sells every token loses weight over the window. Flash bought tokens cannot spike weight because the contribution cap still binds. The founder, treasury, pool, and LP locker are excluded. Voting is a simple Approve or Reject with a configurable quorum.
+2. **The money is USDC.** Raise commitments are USDC with 6 decimals. The treasury is USDC. The USDC pool leg is 20 percent of accepted USDC. A second pool pairs 50,000 project tokens with 50,000 mock test stock. An optional ERC 4626 vault hook can route yield back into the treasury, and it is disabled by default on testnet.
+3. **Control follows skin in the game.** Voting weight is `min(accepted USDC contribution, 30 day token TWAB converted at the final raise rate)`. A contributor who sells every token loses weight over the window. Flash bought tokens cannot spike weight because the contribution cap still binds. The founder, treasury, USDC pool, test stock pool, and both LP lockers are excluded. Voting is a simple Approve or Reject with a configurable quorum.
 4. **Evidence comes before money.** A milestone proposal reverts unless all four fields are present: the demo recording URI from the token gated room, the commit hash, the live URL, and the invoice manifest. The event carries every field so the room and the voting screen render the evidence directly.
 5. **Exit is built into block zero.** Two consecutive rejected milestones, or 30 days past a milestone deadline with no submitted proof, let anyone trigger the dead man's switch. Payouts freeze permanently. Eligible holders can burn their tokens and claim an exact pro rata share of the remaining treasury USDC.
-6. **Supply is fixed forever.** One million tokens. No admin mint. No emissions. Founder tokens have a 12 month cliff and a 36 month linear release. The LP has a 12 month cliff and a 12 month linear lock. An upfront IP fallback hash is stored at launch so a wind down has predefined terms.
+6. **Supply is fixed forever.** One million tokens. No admin mint. No emissions. Founder tokens have a 12 month cliff and a 36 month linear release. Each pool LP has a 12 month cliff and a 12 month linear lock. An upfront IP fallback hash is stored at launch so a wind down has predefined terms.
 7. **The room is not a perk.** The token gated room is where the founder posts the demo that unlocks the money. The door is a position check, not a platform KYC form.
 
 ## Why this is different from MetaDAO
@@ -54,7 +54,7 @@ The difference is what unlocks the money, and what happens when governance fails
 | --- | --- | --- |
 | Cash release | Calendar based monthly allowance plus a reactive veto | Zero at close. Four proof gated tranches tied to evidence and an Approve or Reject vote |
 | Decision layer | Conditional futarchy trading markets | Capped 30 day TWAB voting with a contribution cap and excluded insiders |
-| Failure path | Ad hoc liquidation votes | Automatic dead man's switch after two rejections or a 30 day idle deadline, then atomic pro rata ragequit |
+| Failure path | Ad hoc liquidation votes | Automatic dead man's switch after two rejections or 30 days past a milestone deadline, then atomic pro rata ragequit |
 | Supply | Governance can mint | Hard fixed supply of 1,000,000, no admin mint, no emissions |
 | Evidence | Separate governance forum | Token gated room wired as the mandatory demo and evidence gate |
 
@@ -71,25 +71,25 @@ Most launchpads optimize the sale. PAIR optimizes what happens after the money l
 | Milestones | Three gates, recipient and amount budget | Four gates with demo URI, commit hash, live URL, and invoice manifest |
 | Voting | Original contribution weight | Capped 30 day TWAB and contribution cap, insiders excluded |
 | Exit | None | Dead man's switch plus pro rata ragequit |
-| Pair leg | Test stock NVDAc | USDC. Stock pairing moves to the compliance adapter roadmap |
+| Pair legs | Test stock NVDAc | Two pools at finalize: project token/USDC (100,000 tokens) and project token/test stock (50,000 tokens). The stock side is a mock test asset behind a testnet compliance stub |
 
-## Roadmap
+## Where it stands
 
-**V1, the USDC paired launchpad.** This is the current target. USDC settlement, zero upfront founder cash, four proof gated tranches, capped TWAB voting, the dead man's switch, ragequit, and the optional ERC 4626 yield hook off by default.
+**Live on testnet.** USDC settlement, zero upfront founder cash, four proof gated tranches, capped TWAB voting, the dead man's switch, ragequit, and the optional ERC 4626 yield hook off by default. At finalize each raise seeds a project token/USDC pool with 100,000 tokens and 20 percent of accepted USDC, and a project token/test stock pool with 50,000 tokens and 50,000 mock stock.
 
-**V2, the stock paired tier.** Roadmap only. Stock pairing moves behind a modular compliance adapter compatible with ERC 3643. The testnet stub returns `USDC_ONLY_V1` and `TESTNET_ONLY`. A production adapter, transfer restrictions, counsel, and a regulated stock leg have to exist before any stock paired mainnet raise. I will not fake KYC on testnet to make a chart look finished.
+**Mainnet gate.** The stock side is a testnet mock behind a permissive compliance stub. `mode()` returns `STOCK_PAIRED_TESTNET` and `jurisdiction()` returns `TESTNET_ONLY`. A production adapter compatible with ERC 3643, transfer restrictions, counsel, and a regulated stock leg have to exist before any stock paired mainnet raise. I will not fake KYC on testnet to make a chart look finished.
 
 ## What is not solved
 
-PAIR is a testnet build on Base Sepolia. The first live build is NearHr. The contracts pass 32 Foundry tests: 28 raise and factory tests and 4 policy tests. The app passes 9 tests on a production build. The PAIR v2 factory and the NearHr raise are live on Base Sepolia, with a hard cap of 800 test USDC.
+PAIR is a testnet build on Base Sepolia. The first live build is NearHr. The contracts pass 33 Foundry tests: 29 raise and factory tests and 4 policy tests. The app passes 9 tests on a production build. The PAIR v2 factory and the NearHr raise are live on Base Sepolia, with a hard cap of 800 test USDC.
 
-The yield hook is opt in and off. The compliance adapter is a stub. The stock tier is a roadmap item. There are no external users. I am not claiming mainnet. I am claiming the model is real enough to test.
+The yield hook is opt in and off. The compliance adapter is a stub. The stock side is a mock and a production adapter is still required before any stock paired mainnet raise. There are no external users. I am not claiming mainnet. I am claiming the model is real enough to test.
 
 At mainnet, no KYC with real stock and financial rights is not viable. PAIR needs a legal wrapper, KYC, transfer restrictions, and a real issuer. That is the next problem, not a reason to pretend it is solved. The hard part is not the contract. The hard part is legal. A real stock has rights, transfer rules, and a regulated issuer.
 
 ## Two trade offs I will name
 
-The ragequit payout uses the live eligible supply as its denominator. It starts at 500,000 tokens at finalize. Claims add to an account's eligible balance. Transfers move eligibility with the tokens. Tokens sent to the founder, treasury, raise, pool, or LP locker leave the eligible supply. That lets a secondary buyer inherit the exit right, and it stops excluded supply from diluting the pool. The invariant is tested: after a full exit, total eligible supply is 1 and treasury assets are 1 base unit of USDC.
+The ragequit payout uses the live eligible supply as its denominator. It starts at 500,000 tokens at finalize. Claims add to an account's eligible balance. Transfers move eligibility with the tokens. Tokens sent to the founder, treasury, raise, USDC pool, test stock pool, or either LP locker leave the eligible supply. That lets a secondary buyer inherit the exit right, and it stops excluded supply from diluting the pool. The invariant is tested: after a full exit, total eligible supply is 1 and treasury assets are 1 base unit of USDC.
 
 The TWAB design stores a cumulative balance integral per account. Transfers update the sender and the receiver. Claims from the raise do not double count because the raise is an excluded address. This is more code than a static contribution check. It is the cost of making a sold out voter lose weight without letting a flash buyer spike it.
 
@@ -133,7 +133,7 @@ Investors get a deck and a vesting chart.
 
 That is not fundraising. It is a transfer of trust.
 
-PAIR version two gives the founder zero at close. The treasury is USDC. Four tranches unlock only after a demo recording, a commit hash, a live URL, an invoice manifest, and a holder vote. Voting weight is capped 30 day TWAB, so sold out voters lose weight and flash buyers cannot spike it. Two rejected milestones or a 30 day idle deadline freeze the money and open a pro rata ragequit.
+PAIR version two gives the founder zero at close. The treasury is USDC. Four tranches unlock only after a demo recording, a commit hash, a live URL, an invoice manifest, and a holder vote. Voting weight is capped 30 day TWAB, so sold out voters lose weight and flash buyers cannot spike it. Two rejected milestones or 30 days past a milestone deadline freeze the money and open a pro rata ragequit.
 
 No founder withdraw function. Fixed supply of 1,000,000. The refund button is in block zero.
 

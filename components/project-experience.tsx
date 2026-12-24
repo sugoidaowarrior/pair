@@ -139,14 +139,14 @@ export function ProjectExperience({
 
             <section className="block">
               <div className="eyebrow">The pair</div>
-              <h2>Priced against USDC.</h2>
+              <h2>Priced against USDC and test stock.</h2>
               <p>
-                Live raises pair the token with USDC at launch. The pool holds USDC and the token. The stock tier is
-                roadmap work behind an ERC 3643 compatible compliance adapter, not a live testnet pair.
+                At finalize each live raise seeds two pools: the token with USDC, and the token with a mock test stock.
+                The stock side is a testnet mock behind a compliance adapter stub, not a real security.
               </p>
               <p>
-                This gives the market a stable reference. It does not give the token a claim on NVDA or any stock.
-                The pair is a market, not a promise.
+                The USDC pool gives the market a stable reference. The stock pool is a second quote. Neither gives the
+                token a claim on NVDA or any stock. The pair is a market, not a promise.
               </p>
             </section>
 
@@ -167,7 +167,7 @@ export function ProjectExperience({
               </div>
               <div className="cap-note">
                 Founder tokens have a 12 month cliff, then a 36 month linear release. No founder tokens at close.
-                Investor tokens release on claim. Liquidity is paired with USDC.
+                Investor tokens release on claim. Liquidity is split between a USDC pool and a test stock pool.
               </div>
             </section>
 
@@ -182,7 +182,7 @@ export function ProjectExperience({
                   <b>Payroll compliance.</b> Every new market brings a different set of employment rules.
                 </li>
                 <li>
-                  <b>No stock in this tier.</b> The token is not a claim on NVDA or any stock. Stock pairing is roadmap work.
+                  <b>Test stock only.</b> The stock pool holds a mock test asset. The token is not a claim on NVDA or any stock.
                 </li>
               </ul>
             </section>
@@ -344,7 +344,7 @@ export function ProjectExperience({
               <h2>Capital unlocks on evidence.</h2>
               <p>
                 Founder cash starts at zero. Four proof gated tranches release only after a passing milestone vote with
-                quorum. Nothing unlocks on a calendar timer. Two rejected milestones or a 30 day idle deadline trigger
+                quorum. Nothing unlocks on a calendar timer. Two rejected milestones or 30 days past a milestone deadline trigger
                 the dead man&apos;s switch and freeze payouts forever.
               </p>
             </section>
@@ -486,7 +486,7 @@ export function ProjectExperience({
             </div>
             <div className="rail-note">
               {currency === "USDC"
-                ? "Raise currency is testnet USDC. The treasury is held in USDC. The token has no financial rights on testnet."
+                ? "Raise currency is testnet USDC. The treasury is held in USDC. At finalize the liquidity allocation seeds a USDC pool and a test stock pool. The token has no financial rights on testnet."
                 : "This live raise is the v1 ETH reference. V2 raises settle in USDC with zero upfront founder cash. The token has no financial rights on testnet."}
             </div>
           </div>
@@ -505,7 +505,7 @@ export function ProjectExperience({
               <span>Liquidity 15%</span>
               <span>Treasury 5%</span>
             </div>
-            <div className="cap-note">Founder tokens have a 12 month cliff, then a 36 month linear release. Treasury tokens do not vote.</div>
+            <div className="cap-note">Founder tokens have a 12 month cliff, then a 36 month linear release. Treasury tokens do not vote. Liquidity splits 100,000 tokens into the USDC pool and 50,000 into the test stock pool.</div>
             <button className="link-btn mt2" type="button" onClick={openCapTable}>
               Open the cap table <span aria-hidden="true">→</span>
             </button>

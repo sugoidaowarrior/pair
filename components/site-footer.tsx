@@ -39,7 +39,7 @@ export function SiteFooter() {
         </div>
         <div className="foot-bottom">
           <span>
-            Testnet demo. Not an offer to sell securities. Raises settle in test USDC. Stock pairing is roadmap work.
+            Testnet demo. Not an offer to sell securities. Raises settle in test USDC and seed a test stock pool at finalize. The test stock is a mock.
           </span>
           <span>Base Sepolia / 2026 / Research by Obadaini Philip</span>
         </div>

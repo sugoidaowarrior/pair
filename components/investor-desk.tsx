@@ -186,7 +186,7 @@ export function InvestorDesk({ sub }: { sub: string }) {
               <Link key={position.address} href={`/raise/${position.address}`} className="position-row">
                 <div>
                   <div className="position-name">{position.name}</div>
-                  <div className="position-symbol">{position.symbol} / paired with {currency}</div>
+                  <div className="position-symbol">{position.symbol} / paired with {currency === "USDC" ? "USDC + test stock" : currency}</div>
                 </div>
                 <div className="position-meta">
                   <b>{amount(position.committed)} {currency}</b>

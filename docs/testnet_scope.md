@@ -1,8 +1,8 @@
 # Testnet scope
 
-This is the PAIR v2 testnet scope on Base Sepolia for launch tier V1, the USDC paired launchpad. Testnet assets only. No real funds move. Mainnet is a separate legal and compliance problem and it is not live.
+This is the PAIR v2 testnet scope on Base Sepolia. V2 raises settle in test USDC and seed two pools at finalize: a USDC pool and a test stock pool. Testnet assets only. No real funds move. Mainnet is a separate legal and compliance problem and it is not live.
 
-Version names: the upgrade is PAIR v2. The launch tiers are tier V1, USDC paired and the live target, and tier V2, stock paired and roadmap only.
+Version names: the upgrade is PAIR v2. A live v2 raise settles in test USDC and seeds a USDC pool and a test stock pool at finalize. The stock side is a mock test asset behind a permissive testnet compliance stub. It is not a compliant security offering.
 
 ## The one loop
 
@@ -18,15 +18,15 @@ The demo is the loop, not the platform. Every feature that does not serve the lo
 
 ## Contracts on Base Sepolia
 
-1. `MockUSDC`: 6 decimals, public faucet. This is the settlement asset for V1 raises.
+1. `MockUSDC`: 6 decimals, public faucet. This is the settlement asset for V2 raises.
 2. `MockERC4626Vault`: a minimal ERC 4626 shaped mock for the optional yield hook. Off by default. Never enabled by the default testnet deployment.
-3. `ComplianceAdapterStub`: returns `USDC_ONLY_V1` and `TESTNET_ONLY`. No stock pairing on V1 raises.
+3. `ComplianceAdapterStub`: `mode()` returns `STOCK_PAIRED_TESTNET` and `jurisdiction()` returns `TESTNET_ONLY`. It is a permissive testnet stub, not a compliance system.
 4. `ProjectToken`: 18 decimals, fixed 1,000,000 supply, no admin mint, no emissions, observer hook into the raise for TWAB checkpoints.
-5. `ProjectRaise`: USDC soft cap and hard cap, oversubscription refund liability, zero upfront founder cash, four proof gated milestone tranches, capped 30 day TWAB voting, the dead man's switch, pro rata ragequit, optional ERC 4626 yield routing, stored IP fallback hash.
-6. `PairFactory`: clones the raise implementation, deploys a project token, and wires the raise to the pool factory and the compliance adapter.
-7. `PairPool`: constant product pool for the project token and USDC.
-8. `LpLocker`: holds the LP, 12 month cliff then 12 month linear release.
-9. `MockStock`, `TestnetPolicyRegistry`, and `IB20`: kept for the stock tier roadmap and the B20 policy tests. V1 raises do not use them.
+5. `ProjectRaise`: USDC soft cap and hard cap, oversubscription refund liability, zero upfront founder cash, four proof gated milestone tranches, capped 30 day TWAB voting, the dead man's switch, pro rata ragequit, optional ERC 4626 yield routing, stored IP fallback hash, and both pools created at finalize.
+6. `PairFactory`: clones the raise implementation, deploys a project token, creates the shared `MockStock`, and wires the raise to the pool factory and the compliance adapter.
+7. `PairPool`: constant product pool for a project token and a paired token. The raise creates a project token/USDC pool and a project token/test stock pool.
+8. `LpLocker`: holds each pool's LP on a 12 month cliff then 12 month linear release.
+9. `MockStock`, `TestnetPolicyRegistry`, and `IB20`: the mock test stock, the permissive testnet policy registry used by both pools, and the B20 policy interfaces.
 
 ## App
 
@@ -34,7 +34,7 @@ The demo is the loop, not the platform. Every feature that does not serve the lo
 2. Raise page: the router probes `usdc()`. PAIR v2 raises show USDC commitments, pro rata excess refunds, token claims, the four evidence fields, capped TWAB voting weight, quorum progress, the dead man's switch panel, and the ragequit action. A legacy v1 raise still renders through the legacy ETH component.
 3. Room: one per project. Investors only. Server side position check. The room is the mandatory evidence source for milestone proposals.
 4. Dashboard: the founder sees the raise, four tranches, the room, and the pair chart.
-5. Documentation: the whole loop, V1 vs V2, roadmap, limits, and the V2 redeploy commands.
+5. Documentation: the whole loop, V1 vs V2, the dual pool terms, limits, and the V2 redeploy commands.
 
 ## Agents
 
@@ -43,11 +43,11 @@ The demo is the loop, not the platform. Every feature that does not serve the lo
 
 The agent output must show sources and a confidence label. No generic LLM summary.
 
-## Out of scope for tier V1
+## Out of scope for this testnet
 
 1. Mainnet money and real USDC.
 2. KYC.
-3. Stock paired raises. That is tier V2 roadmap work behind an ERC 3643 compatible adapter.
+3. Stock paired mainnet raises. The test stock is a mock. A production ERC 3643 compatible adapter must replace the stub before any stock paired mainnet raise.
 4. Multiple projects in the live demo. NearHr is the hero flow.
 5. Mobile app.
 6. Legal wrapper.
@@ -58,7 +58,7 @@ The agent output must show sources and a confidence label. No generic LLM summar
 
 ## Explicitly deferred
 
-1. A production ERC 3643 compliance adapter. The stub returns `TESTNET_ONLY`.
+1. A production ERC 3643 compliance adapter. The stub has mode `STOCK_PAIRED_TESTNET` and jurisdiction `TESTNET_ONLY`.
 2. An audited ERC 4626 vault. The hook stays off until one is selected.
 3. An external audit and a mainnet deployment.
 4. A real issuer and a regulated stock leg.

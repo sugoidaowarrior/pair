@@ -3,15 +3,17 @@ pragma solidity 0.8.24;
 
 import {Clones} from "@openzeppelin/contracts/proxy/Clones.sol";
 
+import {MockStock} from "./MockStock.sol";
 import {ProjectRaise} from "./ProjectRaise.sol";
 import {ProjectToken} from "./ProjectToken.sol";
 
 /// @notice Creates a fixed supply project token and a PAIR v2 raise clone.
-/// @dev V1 raises are USDC paired. Stock paired raises stay behind a separate compliance adapter.
+/// @dev Each v2 raise seeds a USDC pool and a test stock pool from its liquidity allocation.
 contract PairFactory {
     using Clones for address;
 
     uint256 public constant TOTAL_SUPPLY = 1_000_000 ether;
+    uint256 public constant STOCK_LIQUIDITY = 50_000 ether;
 
     address public immutable implementation;
     address public immutable poolFactory;
@@ -19,6 +21,7 @@ contract PairFactory {
     address public immutable usdc;
     address public immutable yieldVault;
     address public immutable complianceAdapter;
+    MockStock public immutable stockToken;
 
     address[] public raises;
     address[] public projectTokens;
@@ -52,6 +55,7 @@ contract PairFactory {
         usdc = usdc_;
         yieldVault = yieldVault_;
         complianceAdapter = complianceAdapter_;
+        stockToken = new MockStock();
     }
 
     function createRaise(
@@ -75,10 +79,12 @@ contract PairFactory {
             treasury,
             address(token),
             usdc,
+            address(stockToken),
             yieldVault,
             softCap,
             hardCap,
             deadline,
+            STOCK_LIQUIDITY,
             votePeriod,
             quorumBps,
             milestoneInterval,
@@ -86,6 +92,7 @@ contract PairFactory {
             poolFactory
         );
         token.transfer(raise, TOTAL_SUPPLY);
+        stockToken.mint(raise, STOCK_LIQUIDITY);
         token.setRaiseContract(raise);
 
         raises.push(raise);

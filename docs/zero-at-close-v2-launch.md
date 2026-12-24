@@ -47,9 +47,9 @@ Version one was a good sketch and a real testnet build. It was not the contract 
 ## Six rules now live in the contracts
 
 1. Founder cash at close is 0 percent. There is no founder withdraw function.
-2. 80 percent of accepted USDC becomes a milestone treasury, split into four equal tranches. 20 percent becomes the pool leg at finalize.
+2. 80 percent of accepted USDC becomes a milestone treasury, split into four equal tranches. 20 percent becomes the USDC pool leg at finalize, and 50,000 project tokens plus 50,000 mock test stock seed a second pool.
 3. A tranche unlocks only after a passed holder vote and a proposal carrying four evidence fields: the demo recording URI, the commit hash, the live URL, and the invoice manifest.
-4. Voting weight is `min(accepted USDC, 30 day token TWAB at the final raise rate)`. The founder, factory treasury, raise, pool, LP locker, and zero address cannot vote.
+4. Voting weight is `min(accepted USDC, 30 day token TWAB at the final raise rate)`. The founder, factory treasury, raise, USDC pool, test stock pool, both LP lockers, and zero address cannot vote.
 5. Two consecutive rejected milestones or 30 days past a milestone deadline freeze the treasury and open a pro rata exit for eligible holders.
 6. Supply is fixed at 1,000,000 tokens. No admin mint. No emissions.
 
@@ -79,7 +79,7 @@ The TWAB design stores a cumulative balance integral per account. Transfers upda
 
 Two events can trip the dead man's switch: two consecutive rejected milestones, or 30 days past a milestone deadline with no submitted proof. Anyone can trigger it. Once it trips, the state becomes Liquidated, the remaining tranches freeze, and payouts stop permanently.
 
-Eligible holders can then burn their tokens and claim an exact pro rata share of the remaining treasury USDC. The denominator is live eligible supply, which starts at 500,000 tokens at finalize. Claims add to an account's eligible balance. Transfers move eligibility with the tokens. Tokens sent to the founder, treasury, raise, pool, or LP locker leave the eligible supply. That lets a secondary buyer inherit the exit right and stops excluded supply from diluting the pool.
+Eligible holders can then burn their tokens and claim an exact pro rata share of the remaining treasury USDC. The denominator is live eligible supply, which starts at 500,000 tokens at finalize. Claims add to an account's eligible balance. Transfers move eligibility with the tokens. Tokens sent to the founder, treasury, raise, USDC pool, test stock pool, or either LP locker leave the eligible supply. That lets a secondary buyer inherit the exit right and stops excluded supply from diluting the pool.
 
 The invariant is tested: after a full exit, total eligible supply is 1 and treasury assets are 1 base unit of USDC. No holder can claim more than the pool holds.
 
@@ -103,21 +103,23 @@ The room is not a community perk. It is where the founder posts the demo that un
 
 The old testnet build was PAIR v1. It was stock paired, settled in ETH, and paid founder cash at close. The rebuild is PAIR v2.
 
-The v2 architecture also names the launch tiers. The live launch tier is tier V1, the USDC paired tier. The stock paired tier is tier V2 and it is roadmap only, behind an ERC 3643 compatible compliance adapter. The tier names are not the same as the version names. The current adapter is a testnet stub and returns `USDC_ONLY_V1` and `TESTNET_ONLY`.
+A v2 raise settles in test USDC. At finalize it seeds two pools: a project token/USDC pool with 100,000 tokens and 20 percent of accepted USDC, and a project token/test stock pool with 50,000 tokens and 50,000 mock stock. The stock side is a testnet mock behind a permissive compliance stub. The stub has mode `STOCK_PAIRED_TESTNET` and jurisdiction `TESTNET_ONLY`. A production adapter compatible with ERC 3643 is still required before any stock paired mainnet raise.
 
 ## What is live right now
 
 | Item | Address |
 | --- | --- |
-| PAIR v2 factory | `0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989` |
+| PAIR v2 factory | `0x45DF4f76d3f6A236523E542bA49b977603C94FBe` |
 | Test USDC | `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302` |
-| Pool factory | `0x7b169f953Ec3137EB69Ae6BC9120AAb42ffEB4E5` |
-| Raise implementation | `0x5953fCE7e62F17a1495ea1F18431438D25F69e98` |
-| Compliance adapter | `0x40b06A738D46988e1079474f473727e541BFE3E9` |
-| NearHr raise | `0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C` |
-| NearHr token | `0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5` |
+| Test stock | `0x18d4C15EEbD158151f820209ac0347C8B537848e` |
+| Pool factory | `0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660` |
+| Policy registry | `0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C` |
+| Raise implementation | `0xe212b00D741534067E26431c041270b0Ab12d6Ff` |
+| Compliance adapter | `0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2` |
+| NearHr raise | `0x44DAB76AA1f680207069D99EC5469617E8a8a839` |
+| NearHr token | `0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303` |
 
-The NearHr raise runs for 30 days from deployment, with a 100 USDC soft cap, an 800 USDC hard cap, a 3 day vote period, a 30 percent quorum, and a 30 day milestone interval. The yield vault is set to the zero address, so the ERC 4626 hook is off.
+The NearHr raise runs for 30 days from deployment, with a 100 USDC soft cap, an 800 USDC hard cap, a 3 day vote period, a 30 percent quorum, and a 30 day milestone interval. The raise is still in its raise phase, so both pools open when it finalizes. The yield vault is set to the zero address, so the ERC 4626 hook is off.
 
 The live app is at https://pair-gilt.vercel.app. The docs are at https://pair-gilt.vercel.app/docs. The NearHr raise page sits behind sign in.
 
@@ -125,9 +127,9 @@ One testnet detail: the deployer created the live raise, so the founder wallet a
 
 ## What is not solved
 
-PAIR is a testnet build on Base Sepolia. The contracts pass 32 Foundry tests: 28 raise and factory tests plus 4 policy tests. The app passes 9 tests on a production build. There is no external audit.
+PAIR is a testnet build on Base Sepolia. The contracts pass 33 Foundry tests: 29 raise and factory tests plus 4 policy tests. The app passes 9 tests on a production build. There is no external audit.
 
-The yield hook is off. The compliance adapter is a stub. The stock tier is roadmap. There are no external users. This is not mainnet, and I am not claiming it is.
+The yield hook is off. The compliance adapter is a stub. The stock side is a mock and a production adapter is still required before any stock paired mainnet raise. There are no external users. This is not mainnet, and I am not claiming it is.
 
 At mainnet, real stock and financial rights need a legal wrapper, KYC, transfer restrictions, a real issuer, and counsel. That is the next hard problem, not a reason to pretend testnet is production. The hard part is not only the contract. The hard part is legal and operational.
 
@@ -139,7 +141,7 @@ Open the docs. Read the contracts. Ask five questions.
 2. What proof unlocks each tranche?
 3. Whose vote counts, and what happens after they sell?
 4. What triggers the exit, and who can pull it?
-5. What is fixed, and what is still roadmap?
+5. What is fixed, and what is still a mainnet gate?
 
 If the answer is "the founder gets the raise," you know what you are buying.
 
@@ -165,7 +167,7 @@ Voting weight is capped 30 day TWAB, so sold out voters lose voice and flash buy
 
 Two rejected milestones or 30 days past a milestone deadline freeze the treasury and open a pro rata exit.
 
-1,000,000 fixed supply. No founder withdraw function. The first raise is NearHr.
+1,000,000 fixed supply. No founder withdraw function. At finalize the liquidity allocation seeds a USDC pool and a test stock pool. The first raise is NearHr.
 
 Read the article, inspect the contracts, then tell me what breaks. @buildonbase
 

@@ -22,10 +22,11 @@ export default function LegalPage() {
           revenue, or governance rights. Do not send real funds. The platform does not take custody of real assets.
         </p>
         <p>
-          No KYC on testnet. The mainnet product will require eligibility checks and counsel. The PAIR v2 launch tier V1
-          pairs the project token with test USDC. Stock pairing is tier V2 roadmap work. It needs a production ERC 3643
-          compatible compliance adapter, transfer restrictions, and a regulated issuer. Nothing here claims stock
-          compliance.
+          No KYC on testnet. The mainnet product will require eligibility checks and counsel. A PAIR v2 raise settles in
+          test USDC and seeds two constant product pools at finalize: one with test USDC and one with a mock test stock
+          (NVDAc). The stock side is a testnet mock behind a compliance adapter stub. It is not a real security, gives no
+          rights in any company, and makes no compliance claim. A production ERC 3643 compatible adapter, transfer
+          restrictions, and a regulated issuer are required before any stock paired mainnet raise.
         </p>
 
         <h2 id="ip-fallback">IP fallback</h2>

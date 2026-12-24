@@ -38,13 +38,13 @@ const baseUrl = process.env.APP_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
-  title: "PAIR / Stock paired fundraising on Base",
+  title: "PAIR / USDC fundraising with a test stock pool on Base",
   description:
-    "A USDC paired launchpad for products that already work. Founders raise against evidence, not a deck. Zero upfront cash, proof gated tranches, and a room with the founder.",
+    "A launchpad on Base where founders raise USDC against a working product and seed a test stock pool at finalize. Zero upfront cash, proof gated tranches, and a room with the founder.",
   openGraph: {
-    title: "PAIR / Stock paired fundraising on Base",
+    title: "PAIR / USDC fundraising with a test stock pool on Base",
     description:
-      "Ship the build. Then raise. A USDC paired launchpad with zero upfront cash and proof gated tranches.",
+      "Ship the build. Then raise. A USDC raise with a test stock pool, zero upfront cash, and proof gated tranches.",
     images: [
       {
         url: "/art/foundations.jpg",

@@ -12,11 +12,11 @@ Docs: https://pair-gilt.vercel.app/docs
 
 Testnet first. Base Sepolia. No KYC on testnet. The mainnet path is documented but not live.
 
-Version names: this upgrade is PAIR v2. The launch tiers are tier V1, USDC paired and the live target, and tier V2, stock paired and roadmap only.
+Version names: this upgrade is PAIR v2. A live v2 raise settles in test USDC and, at finalize, seeds a USDC pool and a test stock pool. The stock side is a testnet mock behind a compliance adapter stub.
 
-The PAIR v2 contract architecture is complete and deployed on Base Sepolia: USDC settlement, zero upfront founder cash, four proof gated tranches, capped 30 day TWAB voting, a permissionless dead man's switch, and an atomic pro rata ragequit. The V2 contracts pass 32 Foundry tests and the app passes 9 tests on a production build.
+The PAIR v2 contract architecture is complete and deployed on Base Sepolia: USDC settlement, zero upfront founder cash, four proof gated tranches, capped 30 day TWAB voting, a permissionless dead man's switch, and an atomic pro rata ragequit. The V2 contracts pass 33 Foundry tests and the app passes 9 tests on a production build.
 
-The PAIR v2 suite is deployed on Base Sepolia. The factory is `0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989`, the settlement asset is `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`, and the live NearHr raise is `0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C` with token `0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5`. The hard cap is 800 test USDC. The v1 reference deployment is preserved in `contracts/deployments/base-sepolia.json`.
+The PAIR v2 suite is deployed on Base Sepolia. The factory is `0x45DF4f76d3f6A236523E542bA49b977603C94FBe`, the settlement asset is `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`, the test stock is `0x18d4C15EEbD158151f820209ac0347C8B537848e`, and the live NearHr raise is `0x44DAB76AA1f680207069D99EC5469617E8a8a839` with token `0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303`. The test stock is a mock with no claim on any real security and the compliance adapter is a testnet stub. The hard cap is 800 test USDC. The v1 reference deployment is preserved in `contracts/deployments/base-sepolia.json`.
 
 ## Screens
 
@@ -57,9 +57,9 @@ All screens are from Base Sepolia. Test assets only. Live site: https://pair-gil
 | Founder cash | 10 percent at close, then two milestone tranches, 30 percent lifetime cap | 0 percent at close. Vendor reimbursement cap constant is 0 bps. Four proof gated tranches of the 80 percent treasury |
 | Milestones | Three gates with a recipient and amount budget vote | Four gates with mandatory demo URI, commit hash, live URL, and invoice manifest |
 | Voting | Original contribution weight | min(accepted USDC contribution, 30 day token TWAB converted at the final raise rate) |
-| Exit | No automatic exit | Permissionless dead man's switch after two rejections or a 30 day idle deadline, then atomic pro rata ragequit |
+| Exit | No automatic exit | Permissionless dead man's switch after two rejections or 30 days past a milestone deadline, then atomic pro rata ragequit |
 | Treasury | ETH | USDC with an optional ERC 4626 yield hook, disabled by default on testnet |
-| Pair leg | Test stock NVDAc | USDC. Stock pairing moves behind the V2 compliance adapter roadmap |
+| Pair legs | Test stock NVDAc | Two pools: project token/USDC (100,000 tokens) and project token/test stock (50,000 tokens). The stock side is a mock test asset behind a testnet compliance stub |
 | Oversubscription | Cap enforcement only | Exact pro rata refund liability, claimable after finalize |
 | Supply | 1,000,000 fixed | 1,000,000 fixed. No admin mint, no emissions |
 
@@ -69,9 +69,9 @@ All screens are from Base Sepolia. Test assets only. Live site: https://pair-gil
 2. `components/` and `lib/` hold the interface, the signed session, the role model, the raise router, the v2 raise screen, and the Google OAuth route.
 3. `design/` holds the light UI prototype and the screens.
 4. `research/` and `public/research/PAIR_Research_Monograph.pdf` hold the research monograph.
-5. `spikes/nvdac/` proves the NVDAc secondary transfer policy for the stock tier roadmap.
+5. `spikes/nvdac/` probes the NVDAc secondary transfer policy for the stock leg research.
 6. `docs/` holds the testnet scope, the contract review, the feature audit, the verification record, the hackathon packet, and the essay.
-7. `contracts/` is the Foundry project: the USDC mock, the ERC 4626 mock vault, the compliance adapter stub, the project token, the raise, the factory, the pool, the test stock, the LP locker, the B20 policy adapter, and 32 tests.
+7. `contracts/` is the Foundry project: the USDC mock, the ERC 4626 mock vault, the compliance adapter stub, the project token, the raise, the factory, the pool, the test stock, the LP locker, the B20 policy adapter, and 33 tests.
 
 ## Stack
 
@@ -104,21 +104,21 @@ npm run test:app
 npm run test:contracts
 ```
 
-The app suite reads `SMOKE_BASE_URL` and defaults to `http://localhost:3002`. The contract suite uses Foundry. The current record is 9 app tests and 32 contract tests (28 raise and factory tests, 4 policy tests).
+The app suite reads `SMOKE_BASE_URL` and defaults to `http://localhost:3002`. The contract suite uses Foundry. The current record is 9 app tests and 33 contract tests (29 raise and factory tests, 4 policy tests).
 
 ## V2 contracts
 
 Contract constants:
 
-1. Total supply is fixed at 1,000,000. The founder cohort is 300,000 with a 12 month cliff and a 36 month linear release. Investors receive 500,000. Liquidity receives 150,000 with a 12 month cliff and a 12 month linear lock. The treasury receives 50,000.
+1. Total supply is fixed at 1,000,000. The founder cohort is 300,000 with a 12 month cliff and a 36 month linear release. Investors receive 500,000. Liquidity receives 150,000: 100,000 for the USDC pool and 50,000 for the test stock pool, each with a 12 month cliff and a 12 month linear lock. The treasury receives 50,000.
 2. There is no founder withdraw function. Founder cash starts at 0 percent. `VENDOR_REIMBURSEMENT_CAP_BPS` is 0.
-3. `LIQUIDITY_USDC_BPS` is 2,000, so 20 percent of accepted USDC forms the pool leg and 80 percent becomes the milestone treasury.
+3. `LIQUIDITY_USDC_BPS` is 2,000, so 20 percent of accepted USDC forms the USDC pool leg and 80 percent becomes the milestone treasury. At finalize a second pool pairs 50,000 project tokens with 50,000 test stock.
 4. `MILESTONE_COUNT` is 4. Each tranche is `treasuryAssets / remaining tranches`, and a tranche only unlocks after a passed milestone vote.
 5. A milestone proposal reverts unless `demoRecordingURI`, `commitHash`, `liveURL`, and `invoiceManifestURI` are all non empty and at most 512 characters. The event carries every field so the room and the voting dashboard can render them.
-6. Voting weight is `min(acceptedContribution(account), twabUSDC)`. `twabUSDC` is the account's 30 day token balance integral scaled by the final raise rate. Founder, treasury, raise, pool, and LP locker are excluded.
+6. Voting weight is `min(acceptedContribution(account), twabUSDC)`. `twabUSDC` is the account's 30 day token balance integral scaled by the final raise rate. Founder, treasury, raise, USDC pool, test stock pool, and both LP lockers are excluded.
 7. Two consecutive rejected milestones, or 30 days past a milestone deadline with no submitted proof, let anyone call the trigger. Liquidation freezes payouts permanently and opens ragequit.
 8. Ragequit burns eligible tokens and pays `remainingTreasuryUSDC * eligibleAmount / totalEligibleOutstanding`. The denominator is the live eligible supply. The mock vault hook is opt in and off by default on testnet.
-9. Compliance is a stub that returns `USDC_ONLY_V1` and `TESTNET_ONLY`. Stock paired raises are roadmap work behind an ERC 3643 compatible adapter.
+9. Compliance is a stub. `mode()` returns `STOCK_PAIRED_TESTNET` and `jurisdiction()` returns `TESTNET_ONLY`. A production ERC 3643 compatible adapter is still required before any stock paired mainnet raise.
 
 ### Redeploy V2 on Base Sepolia
 
@@ -222,9 +222,9 @@ The build has no database and no native dependencies.
 10. The token studio at `/token/new` and the token page at `/token/[address]`.
 11. The proof and signal agents, the live agent console, and the scheduled heartbeat.
 12. The founder X ownership check with a posted code and a signed binding cookie.
-13. The public documentation page at `/docs` with the V1 vs V2 table and the roadmap.
+13. The public documentation page at `/docs` with the V1 vs V2 table, the dual pool terms, and the mainnet gate.
 
-The V2 contracts are tested with 32 Foundry tests and the app with 9 tests. The deployment needs Base Sepolia ETH for gas and test USDC for commitments. The testnet token, stock, and USDC have no value. No real funds move.
+The V2 contracts are tested with 33 Foundry tests and the app with 9 tests. The deployment needs Base Sepolia ETH for gas and test USDC for commitments. The testnet token, stock, and USDC have no value. No real funds move.
 
 The contract review and the PDF comparison are in `docs/contract-audit.md` and `docs/feature-audit.md`.
 
@@ -275,8 +275,8 @@ The first script reads the NVDAc token and its policy slots. The second script f
 
 ## Roadmap
 
-1. **V1, USDC paired launchpad.** USDC settlement, zero upfront, four proof gated tranches, capped TWAB voting, dead man's switch, ragequit, and an optional ERC 4626 hook disabled by default.
-2. **V2, stock paired tier.** Roadmap only. A production ERC 3643 compatible compliance adapter must replace the stub before any stock paired mainnet raise. That tier needs counsel, transfer restrictions, and a regulated stock leg. No KYC is faked on testnet.
+1. **Live on testnet.** USDC settlement with a USDC pool and a test stock pool seeded at finalize, zero upfront, four proof gated tranches, capped TWAB voting, dead man's switch, ragequit, and an optional ERC 4626 hook disabled by default. The test stock is a mock behind a testnet compliance stub.
+2. **Mainnet gate.** A production ERC 3643 compatible compliance adapter must replace the stub before any stock paired mainnet raise. That needs counsel, transfer restrictions, and a regulated stock leg. No KYC is faked on testnet.
 
 ## Guardrails
 

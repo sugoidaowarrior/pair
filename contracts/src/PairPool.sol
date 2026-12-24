@@ -8,7 +8,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 
 import {B20Scopes, IB20PolicyRegistry, IB20Stock} from "./IB20.sol";
 
-/// @notice Constant product pool for a project token and a stock token.
+/// @notice Constant product pool for a project token and a paired token.
 /// @dev The LP token is this contract. The fee is 0.30% and stays in the reserves.
 contract PairPool is ERC20, ReentrancyGuard {
     using SafeERC20 for IERC20;

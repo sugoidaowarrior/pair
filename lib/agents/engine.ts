@@ -129,6 +129,14 @@ async function readRaise(): Promise<AgentRaise> {
   } catch {
     usdc = null;
   }
+  let stockToken: Address | null = null;
+  if (usdc) {
+    try {
+      stockToken = await read.readContract({ address: RAISE_ADDRESS, abi: raiseAbi, functionName: "stockToken" });
+    } catch {
+      stockToken = null;
+    }
+  }
   const [
     founder,
     totalRaised,
@@ -149,7 +157,7 @@ async function readRaise(): Promise<AgentRaise> {
     read.readContract({ address: RAISE_ADDRESS, abi: raiseAbi, functionName: "voteOpen" })
   ]);
   const pairAsset: string = usdc
-    ? usdc
+    ? (stockToken ?? usdc)
     : await read.readContract({
         address: RAISE_ADDRESS,
         abi: legacyRaiseAbi,

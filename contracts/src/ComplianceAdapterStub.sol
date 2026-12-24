@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-/// @notice V2 compliance boundary for regulated stock paired raises.
-/// @dev V1 raises pair the project token with USDC and never call this adapter.
-/// A production ERC-3643 adapter must replace this stub before any stock paired mainnet raise.
+/// @notice Testnet compliance boundary for stock paired v2 raises.
+/// @dev The test stock is a mock. A production ERC-3643 adapter must replace this stub before any stock paired mainnet raise.
 interface IPairComplianceAdapter {
     function mode() external view returns (string memory);
 
@@ -15,7 +14,7 @@ interface IPairComplianceAdapter {
 /// @notice Deliberately permissive testnet stub. It proves wiring, not compliance.
 contract ComplianceAdapterStub is IPairComplianceAdapter {
     function mode() external pure returns (string memory) {
-        return "USDC_ONLY_V1";
+        return "STOCK_PAIRED_TESTNET";
     }
 
     function jurisdiction() external pure returns (string memory) {

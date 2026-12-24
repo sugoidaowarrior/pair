@@ -201,7 +201,7 @@ test("live agents expose NearHr, proof checks, Ethos, and SSE", { timeout: 90_00
   assert.equal(snapshot.proof.checks.length, 10);
   assert.equal(snapshot.signal.checks.length, 4);
   assert.equal(snapshot.raise.target, "800");
-  assert.equal(snapshot.raise.address.toLowerCase(), "0x235b5b842a944527376ef57206bf11ff2c039efe");
+  assert.equal(snapshot.raise.address.toLowerCase(), "0x44dab76aa1f680207069d99ec5469617e8a8a839");
   assert.equal(snapshot.site.url, "https://pair-gilt.vercel.app/builds/nearhr");
   assert.match(snapshot.proof.ethos.profileUrl, /app\.ethos\.network\/profile\/x\/SugoiDaowarrior/);
 
@@ -360,15 +360,16 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
     return;
   }
 
-  const token = "0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5";
-  const raise = "0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C";
+  const token = "0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303";
+  const raise = "0x44DAB76AA1f680207069D99EC5469617E8a8a839";
   const rpc = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC || undefined;
   const client = createPublicClient({ chain: baseSepolia, transport: http(rpc) });
 
   const tokenAbi = [
     { type: "function", name: "name", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
     { type: "function", name: "symbol", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
-    { type: "function", name: "totalSupply", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] }
+    { type: "function", name: "totalSupply", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+    { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }] }
   ];
   const factoryAbi = [
     {
@@ -377,7 +378,8 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
       stateMutability: "view",
       inputs: [{ type: "address" }],
       outputs: [{ type: "address" }]
-    }
+    },
+    { type: "function", name: "stockToken", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }
   ];
   const raiseAbi = [
     { type: "function", name: "projectToken", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
@@ -385,7 +387,9 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
     { type: "function", name: "totalRaised", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
     { type: "function", name: "deadline", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
     { type: "function", name: "state", stateMutability: "view", inputs: [], outputs: [{ type: "uint8" }] },
-    { type: "function", name: "founder", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }
+    { type: "function", name: "founder", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+    { type: "function", name: "stockToken", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+    { type: "function", name: "STOCK_POOL_TOKENS", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] }
   ];
 
   const [name, symbol, supply] = await Promise.all([
@@ -404,6 +408,22 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
     args: [token]
   });
   assert.equal(mapped.toLowerCase(), raise.toLowerCase());
+
+  const [factoryStock, raiseStock, stockPoolTokens] = await Promise.all([
+    client.readContract({ address: factory, abi: factoryAbi, functionName: "stockToken" }),
+    client.readContract({ address: raise, abi: raiseAbi, functionName: "stockToken" }),
+    client.readContract({ address: raise, abi: raiseAbi, functionName: "STOCK_POOL_TOKENS" })
+  ]);
+  assert.notEqual(factoryStock, "0x0000000000000000000000000000000000000000");
+  assert.equal(raiseStock.toLowerCase(), factoryStock.toLowerCase());
+  assert.equal(stockPoolTokens, 50_000n * 10n ** 18n);
+  const stockBalance = await client.readContract({
+    address: factoryStock,
+    abi: tokenAbi,
+    functionName: "balanceOf",
+    args: [raise]
+  });
+  assert.equal(stockBalance, 50_000n * 10n ** 18n);
 
   const [projectToken, hardCap, totalRaised, deadline, state, founder] = await Promise.all([
     client.readContract({ address: raise, abi: raiseAbi, functionName: "projectToken" }),

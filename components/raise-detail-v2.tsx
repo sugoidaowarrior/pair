@@ -43,6 +43,12 @@ type RaiseData = {
   totalCommitted: bigint;
   state: number;
   pool: Address;
+  stockToken: Address;
+  stockPool: Address;
+  stockLpLocker: Address;
+  stockLiquidity: bigint;
+  stockName: string;
+  stockSymbol: string;
   oversubscribed: boolean;
   refundLiability: bigint;
   founderTokensUnlocked: bigint;
@@ -239,6 +245,24 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
         publicClient.readContract({ address, abi: raiseAbi, functionName: "twab30d", args: [walletAddress] })
       ]);
 
+      const [stockToken, stockPool, stockLpLocker, stockLiquidity] = await Promise.all([
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "stockToken" }).catch(() => zero),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "stockPool" }).catch(() => zero),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "stockLpLocker" }).catch(() => zero),
+        publicClient.readContract({ address, abi: raiseAbi, functionName: "stockLiquidity" }).catch(() => BigInt(0))
+      ]);
+      const [stockName, stockSymbol] =
+        stockToken === zero
+          ? ["Test stock", "STOCK"]
+          : await Promise.all([
+              publicClient
+                .readContract({ address: stockToken as Address, abi: erc20Abi, functionName: "name" })
+                .catch(() => "Test stock"),
+              publicClient
+                .readContract({ address: stockToken as Address, abi: erc20Abi, functionName: "symbol" })
+                .catch(() => "STOCK")
+            ]);
+
       const [name, symbol, usdcSymbol] = await Promise.all([
         publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "name" }),
         publicClient.readContract({ address: projectToken, abi: tokenAbi, functionName: "symbol" }),
@@ -276,6 +300,12 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
         totalCommitted,
         state: Number(state),
         pool,
+        stockToken,
+        stockPool,
+        stockLpLocker,
+        stockLiquidity,
+        stockName,
+        stockSymbol,
         oversubscribed,
         refundLiability,
         founderTokensUnlocked,
@@ -534,8 +564,9 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
         <div className="eyebrow">Live raise / Base Sepolia / V2</div>
         <h1>{data.name}.</h1>
         <p className="lead">
-          {data.symbol} paired with {data.usdcSymbol}. Founder {short(data.founder)}. Fixed supply, zero upfront founder
-          cash, proof gated tranches.
+          {data.symbol} paired with {data.usdcSymbol}
+          {data.stockToken !== zero ? ` and ${data.stockSymbol}` : ""}. Founder {short(data.founder)}. Fixed supply, zero
+          upfront founder cash, proof gated tranches.
         </p>
         <div className="live-head-actions">
           <span className="pill">
@@ -675,7 +706,8 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
           ) : canFinalize ? (
             <>
               <p className="fine">
-                The raise is ready to finalize. Finalize opens the USDC pool, locks the liquidity, and arms milestone one.
+                The raise is ready to finalize. Finalize opens the USDC pool and the stock pool, locks both liquidity
+                positions, and arms milestone one.
               </p>
               <button
                 className="btn btn-primary"
@@ -1131,6 +1163,10 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
               <b>150,000 tokens</b>
             </div>
             <div>
+              <span>Pool split</span>
+              <b>100,000 USDC pool, 50,000 stock pool</b>
+            </div>
+            <div>
               <span>Treasury</span>
               <b>50,000 tokens</b>
             </div>
@@ -1144,8 +1180,11 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
             </div>
           </div>
           <p className="live-note">
-            No admin mint. No emissions. No founder cash at close. The token is paired with {data.usdcSymbol} in a
-            constant product pool. Stock paired raises stay behind the V2 compliance adapter roadmap.
+            No admin mint. No emissions. No founder cash at close. At finalize the liquidity allocation seeds two
+            constant product pools: 100,000 {data.symbol} with the raised {data.usdcSymbol}, and 50,000 {data.symbol} with
+            {" "}
+            {data.stockToken !== zero ? data.stockName : "a test stock"}. Both LP positions are locked for 12 months,
+            then released linearly over 12 months. The test stock is a mock and carries no claim on any real security.
           </p>
           <div className="live-budget-note">
             <b>IP fallback</b>
@@ -1162,7 +1201,7 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
       <div className="live-grid mt4">
         <section className="live-card">
           <div className="label">Contracts</div>
-          <h2>The USDC pair.</h2>
+          <h2>The pools.</h2>
           <div className="live-contracts">
             <div>
               <span>Project token</span>
@@ -1187,12 +1226,32 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
               )}
             </div>
             <div>
-              <span>Pool</span>
+              <span>USDC pool</span>
               {data.pool === zero ? (
                 <b className="live-note">Opens at finalize</b>
               ) : (
                 <a href={explorerAddress(data.pool)} target="_blank" rel="noreferrer">
                   {data.pool.slice(0, 10)}...{data.pool.slice(-6)}
+                </a>
+              )}
+            </div>
+            <div>
+              <span>Test stock</span>
+              {data.stockToken === zero ? (
+                <b className="live-note">Not on this raise</b>
+              ) : (
+                <a href={explorerAddress(data.stockToken)} target="_blank" rel="noreferrer">
+                  {data.stockSymbol} / {data.stockToken.slice(0, 10)}...{data.stockToken.slice(-6)}
+                </a>
+              )}
+            </div>
+            <div>
+              <span>Stock pool</span>
+              {data.stockPool === zero ? (
+                <b className="live-note">Opens at finalize</b>
+              ) : (
+                <a href={explorerAddress(data.stockPool)} target="_blank" rel="noreferrer">
+                  {data.stockPool.slice(0, 10)}...{data.stockPool.slice(-6)}
                 </a>
               )}
             </div>
@@ -1204,7 +1263,8 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
             </div>
           </div>
           <p className="live-note">
-            This is the V2 USDC paired raise on Base Sepolia testnet. Test assets have no real value.
+            This is the V2 raise on Base Sepolia testnet: test USDC settlement with a mock test stock pool. The stock
+            side is not a security and gives no rights in any company. Test assets have no real value.
           </p>
         </section>
 

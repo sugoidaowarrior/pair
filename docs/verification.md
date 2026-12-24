@@ -12,7 +12,7 @@ npm run test:app
 npm run test:contracts
 ```
 
-Current result: `tsc --noEmit` exits 0, the production build succeeds, 9 app tests pass, and 32 contract tests pass (28 raise and factory tests, 4 policy tests).
+Current result: `tsc --noEmit` exits 0, the production build succeeds, 9 app tests pass, and 33 contract tests pass (29 raise and factory tests, 4 policy tests).
 
 ## App suite coverage (9 tests)
 
@@ -24,20 +24,20 @@ Current result: `tsc --noEmit` exits 0, the production build succeeds, 9 app tes
 6. The investor dossier: every gate has a source, threshold, reason, detail, weight, and action; the Ethos source is a live link.
 7. The agent refresh is not a public endpoint.
 8. A room post written by one signed in user is readable by a second signed in user once both have a room access cookie. The room page shows the position gate without an access cookie and the full room with one.
-9. The deployed PAIR v2 NearHr reads on Base Sepolia: factory mapping, token name, symbol, fixed supply, project token, hard cap of 800 test USDC, committed total bounded by the hard cap, state, founder, and a nonzero deadline.
+9. The deployed PAIR v2 NearHr reads on Base Sepolia: factory mapping, token name, symbol, fixed supply, project token, hard cap of 800 test USDC, committed total bounded by the hard cap, state, founder, and a nonzero deadline. It also checks the test stock address on the factory and the raise, the 50,000 token stock pool allocation, and the raise balance of 50,000 mock stock.
 
 The CSP header and frame denial are asserted in the public routes test.
 
-## Contract suite coverage (32 tests)
+## Contract suite coverage (33 tests)
 
-The 28 raise and factory tests cover:
+The 29 raise and factory tests cover:
 
 1. Factory wiring and the zero upfront close.
 2. The ABI has no founder withdraw function.
 3. The full raise lifecycle across four milestone tranches with founder cash starting at zero.
 4. The vendor reimbursement cap constant is 0 bps and no `withdrawFounder` function exists. The founder wallet holds 0 USDC at close.
 5. The evidence gate reverts a milestone proposal when any of the four fields is empty: demo recording URI, commit hash, live URL, invoice manifest URI.
-6. Voting weight is min(accepted contribution, 30 day TWAB) and excludes the founder, treasury, pool, and LP locker.
+6. Voting weight is min(accepted contribution, 30 day TWAB) and excludes the founder, treasury, USDC pool, test stock pool, and both LP lockers.
 7. A sold out voter loses weight over the window and a flash buy cannot spike weight.
 8. The 30 percent quorum requirement in the test deployment and consecutive rejection behavior.
 9. The yield vault toggle, share accounting, and yield routing back into the treasury and the ragequit pool, with the hook off by default.
@@ -48,12 +48,13 @@ The 28 raise and factory tests cover:
 14. The invariant that after a full exit total eligible supply is 1 and treasury assets are 1 USDC base unit.
 15. Oversubscription pro rata refund liability and exact excess USDC refunds.
 16. Soft cap failure refunds, fixed 1,000,000 supply, no mint path, founder 12 month cliff and 36 month linear vesting, LP 12 month cliff and 12 month linear lock, and the compliance adapter stub.
+17. The stock pool receives 50,000 project tokens and 50,000 mock stock at finalize, swaps project token to stock, and its LP is locked in a second locker. Both pools and both lockers are excluded from voting.
 
 The 4 policy tests cover an allowed pool, a blocked pool receiver, a blocked pool executor, and a blocked swap receiver.
 
 ## Not covered by automation
 
-1. The live V2 NearHr raise is deployed, but the V2 raise screen has not been clicked through in a browser. It is verified by typecheck, production build, and app tests.
+1. The live V2 NearHr raise has not been clicked through in an automated browser test. It was clicked through manually on the local production build at 800, 1440, and 390 widths: the USDC commit panel, milestone gates, pool section, test stock contract, and evidence gate rendered without horizontal overflow. Production was verified over HTTP.
 2. The full Google OAuth callback in production is still unproven.
 3. `npm audit` reports high severity findings through `@vercel/blob`. They are not triaged.
 4. The Base Sepolia public RPC is flaky. Reads use a retry count and a 15 second timeout.
@@ -73,13 +74,17 @@ These checks were run on the v1 screens before the V2 upgrade and remain relevan
 
 The PAIR v2 suite was deployed on Base Sepolia on Dec 24, 2026 after the test pass.
 
-1. Factory: `0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989`.
+1. Factory: `0x45DF4f76d3f6A236523E542bA49b977603C94FBe`.
 2. USDC: `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`.
-3. Pool factory: `0x7b169f953Ec3137EB69Ae6BC9120AAb42ffEB4E5`.
-4. Raise implementation: `0x5953fCE7e62F17a1495ea1F18431438D25F69e98`.
-5. Compliance adapter: `0x40b06A738D46988e1079474f473727e541BFE3E9`.
-6. Live NearHr raise: `0x8c3aE436e7f37C3472E98Cd6b1633157473AE87C`.
-7. Live NearHr token: `0xd8389263d84Ab6dbf6E0d69f1467462C7b2C4EB5`.
+3. Test stock: `0x18d4C15EEbD158151f820209ac0347C8B537848e`.
+4. Pool factory: `0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660`.
+5. Policy registry: `0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C`.
+6. Raise implementation: `0xe212b00D741534067E26431c041270b0Ab12d6Ff`.
+7. Compliance adapter: `0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2`.
+8. Live NearHr raise: `0x44DAB76AA1f680207069D99EC5469617E8a8a839`.
+9. Live NearHr token: `0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303`.
+
+The NearHr raise is still in its raise phase. Both the USDC pool and the test stock pool are created when it finalizes.
 
 The v1 reference deployment is recorded under `v1` in `contracts/deployments/base-sepolia.json`. The deploy transactions and the NearHr raise creation transaction are recorded in the same file.
 
