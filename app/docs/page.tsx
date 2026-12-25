@@ -126,6 +126,30 @@ export default function DocsPage() {
                   pass 33 Foundry tests and the app passes 9 tests on a production build. No mainnet claim is made.
                 </p>
               </div>
+              <div className="docs-callout">
+                <b>Stock pool proof is live.</b>
+                <p>
+                  A throwaway 2 USDC verification raise hit its hard cap and finalized on Base Sepolia with both pools
+                  open. The USDC pool holds 100,000 project tokens and 0.4 test USDC. The stock pool holds 50,000 project
+                  tokens and 50,000 mock NVDAc, and its LP sits in its own locker. Inspect the{" "}
+                  <a
+                    href="https://sepolia.basescan.org/tx/0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    finalize transaction
+                  </a>{" "}
+                  or the{" "}
+                  <a
+                    href="https://sepolia.basescan.org/address/0x4c8A179720a36BC541c8833C4A38Fa27FC50eaB6"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    stock pool
+                  </a>
+                  . It is a verification check, not a surfaced live project.
+                </p>
+              </div>
             </section>
 
             <section className="docs-section" id="loop">

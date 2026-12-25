@@ -18,6 +18,8 @@ The PAIR v2 contract architecture is complete and deployed on Base Sepolia: USDC
 
 The PAIR v2 suite is deployed on Base Sepolia. The factory is `0x45DF4f76d3f6A236523E542bA49b977603C94FBe`, the settlement asset is `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`, the test stock is `0x18d4C15EEbD158151f820209ac0347C8B537848e`, and the live NearHr raise is `0x44DAB76AA1f680207069D99EC5469617E8a8a839` with token `0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303`. The test stock is a mock with no claim on any real security and the compliance adapter is a testnet stub. The hard cap is 800 test USDC. The v1 reference deployment is preserved in `contracts/deployments/base-sepolia.json`.
 
+The stock pool flow is verified live by a throwaway 2 USDC raise at `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f`. Its finalize transaction is `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`. Both pools opened: the USDC pool holds 100,000 project tokens and 0.4 test USDC, and the stock pool holds 50,000 project tokens and 50,000 mock NVDAc. The raise is not a surfaced project.
+
 ## Screens
 
 All screens are from Base Sepolia. Test assets only. Live site: https://pair-gilt.vercel.app

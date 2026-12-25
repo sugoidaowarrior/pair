@@ -81,6 +81,8 @@ Live NearHr raise    0x44DAB76AA1f680207069D99EC5469617E8a8a839
 Live NearHr token    0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303
 ```
 
+A throwaway 2 USDC verification raise at `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f` finalized on Base Sepolia and opened both pools. Finalize transaction: `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`. The USDC pool is `0xc3037F466d3d04e1499C7C36B1B227E5d1f18E4c`; the stock pool is `0x4c8A179720a36BC541c8833C4A38Fa27FC50eaB6` with its LP in `0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb`. It is not a surfaced project.
+
 The deployment transactions are recorded in `deployments/base-sepolia.json`. The v1 reference deployment is preserved under `v1` in the same file:
 
 ```text

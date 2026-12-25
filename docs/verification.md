@@ -54,11 +54,22 @@ The 4 policy tests cover an allowed pool, a blocked pool receiver, a blocked poo
 
 ## Not covered by automation
 
-1. The live V2 NearHr raise has not been clicked through in an automated browser test. It was clicked through manually on the local production build at 800, 1440, and 390 widths: the USDC commit panel, milestone gates, pool section, test stock contract, and evidence gate rendered without horizontal overflow. Production was verified over HTTP.
+1. The NearHr raise has not been finalized, so its own stock pool is not open yet. The dual pool flow is proven live by the verification raise below. The NearHr screen was clicked through manually on the local production build at 800, 1440, and 390 widths: the USDC commit panel, milestone gates, pool section, test stock contract, and evidence gate rendered without horizontal overflow. Production was verified over HTTP.
 2. The full Google OAuth callback in production is still unproven.
 3. `npm audit` reports high severity findings through `@vercel/blob`. They are not triaged.
 4. The Base Sepolia public RPC is flaky. Reads use a retry count and a 15 second timeout.
 5. The ERC 4626 yield path is tested against `MockERC4626Vault`, not an audited mainnet vault.
+
+## Live stock pool verification
+
+A throwaway 2 USDC verification raise on the new factory hit its hard cap and finalized on Base Sepolia. It is not NearHr and it is not surfaced on Builds.
+
+1. Raise: `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f`. Project token: `0xB05Eb0f783cB37350D90F3851146D0f3a83414AB`.
+2. Create transaction: `0xb57f2376cf8e54a7ea2c2a47728bd9833beecdd73149144b34476c7be23bd25f`. Commit transactions: `0x45d7f35b92b096913fbe2fc60a8185ee6ed6bf16c698a9864b9c4da69103750c` and `0x833f7505426ed36d9623767bd48a49bdced4bb567b39536fb2bf223dcb592956`. Finalize transaction: `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`.
+3. USDC pool: `0xc3037F466d3d04e1499C7C36B1B227E5d1f18E4c`. Reserves read back as 0.4 test USDC and 100,000 project tokens. Its LP locker is `0x536E7F055236064CCbb0f0877CfC00478ecEbC50`, holding the full LP supply.
+4. Stock pool: `0x4c8A179720a36BC541c8833C4A38Fa27FC50eaB6`. Reserves read back as 50,000 project tokens and 50,000 mock NVDAc. Its LP locker is `0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb`, holding 50,000 stock pool LP tokens.
+5. The stock locker token is the stock pool, its beneficiary is the treasury `0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91`, its cliff ends at `1829700877`, its vest ends at `1861236877`, and `releasable()` is 0.
+6. The raise read back as state `Success`, `totalRaised` 2 USDC, `treasuryAssets` 1.6 USDC, and `stockLiquidity` 50,000 tokens. `raiseCount()` is 2 and the NearHr raise remains state `Active`.
 
 ## Prior manual browser checks
 

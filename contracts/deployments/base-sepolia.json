@@ -79,5 +79,23 @@
     }
   },
   "policyRegistry": "0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C",
-  "stockToken": "0x18d4C15EEbD158151f820209ac0347C8B537848e"
+  "stockToken": "0x18d4C15EEbD158151f820209ac0347C8B537848e",
+  "verificationRaise": {
+    "note": "Throwaway 2 USDC verification raise, not a surfaced live project",
+    "raise": "0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f",
+    "projectToken": "0xB05Eb0f783cB37350D90F3851146D0f3a83414AB",
+    "usdcPool": "0xc3037F466d3d04e1499C7C36B1B227E5d1f18E4c",
+    "stockPool": "0x4c8A179720a36BC541c8833C4A38Fa27FC50eaB6",
+    "usdcLpLocker": "0x536E7F055236064CCbb0f0877CfC00478ecEbC50",
+    "stockLpLocker": "0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb",
+    "txs": {
+      "faucet": "0xf3a9ad04a33856628565da6e1acd18d00a7687d1351de35668e0ce315c60f44a",
+      "create": "0xb57f2376cf8e54a7ea2c2a47728bd9833beecdd73149144b34476c7be23bd25f",
+      "approve1": "0x2457ab2316e7e83a884aaa57360bcccf83061ef6d015bd7a0b828705753f8573",
+      "commit1": "0x45d7f35b92b096913fbe2fc60a8185ee6ed6bf16c698a9864b9c4da69103750c",
+      "approve2": "0x451a2f0804d4feb85e32a7278489af12f9badeb8db5ab6ca89a8c524cac6c772",
+      "commit2": "0x833f7505426ed36d9623767bd48a49bdced4bb567b39536fb2bf223dcb592956",
+      "finalize": "0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83"
+    }
+  }
 }
