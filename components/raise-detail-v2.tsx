@@ -27,7 +27,7 @@ import {
 } from "@/lib/contracts";
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
 import { assertPairChain } from "@/lib/chain-guard";
-import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
+import { FAUCET_LABEL, FAUCET_URL, USDC_FAUCET_LABEL, USDC_FAUCET_URL } from "@/lib/faucet";
 import { explainTransactionError } from "@/lib/tx-errors";
 
 type RaiseData = {
@@ -694,6 +694,9 @@ export function RaiseDetailV2({ address, user }: { address: Address; user: Sessi
                     Get testnet ETH at the {FAUCET_LABEL}
                   </a>
                 )}
+                <a className="link-btn" href={USDC_FAUCET_URL} target="_blank" rel="noreferrer">
+                  Get test USDC at the {USDC_FAUCET_LABEL} (choose Base Sepolia)
+                </a>
                 <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void commit()}>
                   {busy ? "Signing..." : `Commit ${data.usdcSymbol}`}
                 </button>

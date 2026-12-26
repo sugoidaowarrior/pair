@@ -201,7 +201,7 @@ test("live agents expose NearHr, proof checks, Ethos, and SSE", { timeout: 90_00
   assert.equal(snapshot.proof.checks.length, 10);
   assert.equal(snapshot.signal.checks.length, 4);
   assert.equal(snapshot.raise.target, "800");
-  assert.equal(snapshot.raise.address.toLowerCase(), "0x44dab76aa1f680207069d99ec5469617e8a8a839");
+  assert.equal(snapshot.raise.address.toLowerCase(), "0x12c0efaa0978831253c29af9c9f1057307160352");
   assert.equal(snapshot.site.url, "https://pair-gilt.vercel.app/builds/nearhr");
   assert.match(snapshot.proof.ethos.profileUrl, /app\.ethos\.network\/profile\/x\/SugoiDaowarrior/);
 
@@ -360,8 +360,9 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
     return;
   }
 
-  const token = "0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303";
-  const raise = "0x44DAB76AA1f680207069D99EC5469617E8a8a839";
+  const token = "0x09A19a3A48A2A1b79CB38a61b6925Cc6CBaf2BDf";
+  const raise = "0x12c0EFAA0978831253c29aF9c9f1057307160352";
+  const circleUsdc = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
   const rpc = process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC || undefined;
   const client = createPublicClient({ chain: baseSepolia, transport: http(rpc) });
 
@@ -379,7 +380,8 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
       inputs: [{ type: "address" }],
       outputs: [{ type: "address" }]
     },
-    { type: "function", name: "stockToken", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }
+    { type: "function", name: "stockToken", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+    { type: "function", name: "usdc", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }
   ];
   const raiseAbi = [
     { type: "function", name: "projectToken", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
@@ -389,7 +391,8 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
     { type: "function", name: "state", stateMutability: "view", inputs: [], outputs: [{ type: "uint8" }] },
     { type: "function", name: "founder", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
     { type: "function", name: "stockToken", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
-    { type: "function", name: "STOCK_POOL_TOKENS", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] }
+    { type: "function", name: "STOCK_POOL_TOKENS", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+    { type: "function", name: "usdc", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }
   ];
 
   const [name, symbol, supply] = await Promise.all([
@@ -417,6 +420,12 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
   assert.notEqual(factoryStock, "0x0000000000000000000000000000000000000000");
   assert.equal(raiseStock.toLowerCase(), factoryStock.toLowerCase());
   assert.equal(stockPoolTokens, 50_000n * 10n ** 18n);
+  const [factoryUsdc, raiseUsdc] = await Promise.all([
+    client.readContract({ address: factory, abi: factoryAbi, functionName: "usdc" }),
+    client.readContract({ address: raise, abi: raiseAbi, functionName: "usdc" })
+  ]);
+  assert.equal(factoryUsdc.toLowerCase(), circleUsdc.toLowerCase());
+  assert.equal(raiseUsdc.toLowerCase(), circleUsdc.toLowerCase());
   const stockBalance = await client.readContract({
     address: factoryStock,
     abi: tokenAbi,
@@ -439,5 +448,12 @@ test("the deployed launchpad reads back as NearHr with a live raise", { timeout:
   assert.equal(state, 0);
   assert.equal(founder.toLowerCase(), "0x509f19cd0ca81fa748ad6489a6e0bb4720b11a91");
   assert.ok(deadline > 0n);
+
+  const docsResponse = await fetch(`${BASE}/docs`);
+  assert.equal(docsResponse.status, 200);
+  const docsHtml = await docsResponse.text();
+  assert.match(docsHtml, /Circle native test USDC/);
+  assert.match(docsHtml, /faucet\.circle\.com/);
+  assert.match(docsHtml, new RegExp(raise, "i"));
 });
 

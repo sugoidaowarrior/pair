@@ -21,7 +21,7 @@ import {
   isPairConfigured
 } from "@/lib/contracts";
 import { ensureWallet, getWalletAccount } from "@/lib/wallet";
-import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
+import { FAUCET_LABEL, FAUCET_URL, USDC_FAUCET_LABEL, USDC_FAUCET_URL } from "@/lib/faucet";
 import { assertPairChain } from "@/lib/chain-guard";
 import { XVerify } from "./x-verify";
 
@@ -389,6 +389,14 @@ export function TokenStudio({ user }: { user: SessionUser }) {
               rel="noreferrer"
             >
               Get testnet ETH at the {FAUCET_LABEL} <span aria-hidden="true">→</span>
+            </a>
+            <a
+              className="link-btn ts-faucet"
+              href={USDC_FAUCET_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Get test USDC at the {USDC_FAUCET_LABEL} (choose Base Sepolia) <span aria-hidden="true">→</span>
             </a>
           </div>
           {walletError && <p className="ts-error">{walletError}</p>}

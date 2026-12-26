@@ -16,9 +16,9 @@ Version names: this upgrade is PAIR v2. A live v2 raise settles in test USDC and
 
 The PAIR v2 contract architecture is complete and deployed on Base Sepolia: USDC settlement, zero upfront founder cash, four proof gated tranches, capped 30 day TWAB voting, a permissionless dead man's switch, and an atomic pro rata ragequit. The V2 contracts pass 33 Foundry tests and the app passes 9 tests on a production build.
 
-The PAIR v2 suite is deployed on Base Sepolia. The factory is `0x45DF4f76d3f6A236523E542bA49b977603C94FBe`, the settlement asset is `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`, the test stock is `0x18d4C15EEbD158151f820209ac0347C8B537848e`, and the live NearHr raise is `0x44DAB76AA1f680207069D99EC5469617E8a8a839` with token `0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303`. The test stock is a mock with no claim on any real security and the compliance adapter is a testnet stub. The hard cap is 800 test USDC. The v1 reference deployment is preserved in `contracts/deployments/base-sepolia.json`.
+The PAIR v2 suite is deployed on Base Sepolia. The factory is `0x7CeF7204a8190cf0265Cc32072196B98bAB4C7Db`, the settlement asset is `0x036CbD53842c5426634e7929541eC2318f3dCF7e`, the test stock is `0xFb32E5fB733cf5E77C2e8c17de6Ccf08FA45A29b`, and the live NearHr raise is `0x12c0EFAA0978831253c29aF9c9f1057307160352` with token `0x09A19a3A48A2A1b79CB38a61b6925Cc6CBaf2BDf`. The test stock is a mock with no claim on any real security and the compliance adapter is a testnet stub. The hard cap is 800 test USDC. The v1 reference deployment is preserved in `contracts/deployments/base-sepolia.json`.
 
-The stock pool flow is verified live by a throwaway 2 USDC raise at `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f`. Its finalize transaction is `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`. Both pools opened: the USDC pool holds 100,000 project tokens and 0.4 test USDC, and the stock pool holds 50,000 project tokens and 50,000 mock NVDAc. The raise is not a surfaced project.
+On the previous test USDC suite, the stock pool flow was verified live by a throwaway 2 USDC raise at `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f`. Its finalize transaction is `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`. Both pools opened: the USDC pool holds 100,000 project tokens and 0.4 test USDC, and the stock pool holds 50,000 project tokens and 50,000 mock NVDAc. The raise is not a surfaced project.
 
 ## Screens
 
@@ -138,7 +138,7 @@ set +a
 forge script script/Deploy.s.sol:Deploy --rpc-url base_sepolia --broadcast
 ```
 
-`Deploy.s.sol` reads `PRIVATE_KEY`, `TREASURY`, `USDC`, `YIELD_VAULT`, and `COMPLIANCE_ADAPTER`. `foundry.toml` defines the `base_sepolia` endpoint. Use `--rpc-url "$BASE_SEPOLIA_RPC_URL"` if you need a private RPC. If `USDC` is unset it deploys `MockUSDC`. If `COMPLIANCE_ADAPTER` is unset it deploys `ComplianceAdapterStub`. It deploys `PoolFactory(address(0))`, the `ProjectRaise` implementation, and `PairFactory(implementation, poolFactory, treasury, usdc, yieldVault, complianceAdapter)`. It does not deploy `MockERC4626Vault`. Keep `YIELD_VAULT` at zero on testnet. If `TREASURY` is unset the script defaults to the deployer address, so set it explicitly.
+`Deploy.s.sol` reads `PRIVATE_KEY`, `TREASURY`, `USDC`, `YIELD_VAULT`, and `COMPLIANCE_ADAPTER`. `foundry.toml` defines the `base_sepolia` endpoint. Use `--rpc-url "$BASE_SEPOLIA_RPC_URL"` if you need a private RPC. If `USDC` is unset it deploys a local `MockUSDC`. For the live suite we set `USDC` to Circle native test USDC. If `COMPLIANCE_ADAPTER` is unset it deploys `ComplianceAdapterStub`. It deploys `TestnetPolicyRegistry`, `PoolFactory(address(policyRegistry))`, the `ProjectRaise` implementation, and `PairFactory(implementation, poolFactory, treasury, usdc, yieldVault, complianceAdapter)`. It does not deploy `MockERC4626Vault`. Keep `YIELD_VAULT` at zero on testnet. If `TREASURY` is unset the script defaults to the deployer address, so set it explicitly.
 
 The script prints `USDC`, `POOL_FACTORY`, `RAISE_IMPLEMENTATION`, `PAIR_FACTORY`, `COMPLIANCE_ADAPTER`, `YIELD_VAULT`, and `TREASURY`. Record the printed factory address. Then set `NEXT_PUBLIC_PAIR_FACTORY` in `.env.local` and in Vercel to the new factory, redeploy the app, and set any new test raise addresses in `lib/live-project.ts`. Do not enable a vault until an audited mainnet vault is selected. Add a Basescan key and `--verify` if you want source verification.
 
@@ -188,7 +188,7 @@ The browser wallet remains a testnet development wallet. Its key is in the brows
 
 Every signed in account gets a testnet wallet on Base Sepolia. The wallet is created in the browser on first use. The private key is stored in `localStorage` for that account and is never sent to the server. The platform does not custody it.
 
-The wallet page shows the address, its QR code, the testnet ETH balance, a send form, and a receive address. Gas is paid in testnet ETH. V2 raise commitments are paid in test USDC; the test USDC contract has a public faucet. Use a Base Sepolia faucet to fund gas.
+The wallet page shows the address, its QR code, the testnet ETH balance, a send form, and a receive address. Gas is paid in testnet ETH. V2 raise commitments are paid in Circle native test USDC on Base Sepolia. Use the Circle faucet and choose Base Sepolia for test USDC, and the Coinbase Developer faucet for test ETH.
 
 Clearing site data removes the key. Export the private key before you clear the browser or switch devices. The same account on another browser gets a new wallet. The wallet has no real value.
 

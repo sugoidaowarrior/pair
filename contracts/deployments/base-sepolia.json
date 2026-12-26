@@ -3,11 +3,11 @@
   "network": "Base Sepolia",
   "deployer": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
   "treasury": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
-  "factory": "0x45DF4f76d3f6A236523E542bA49b977603C94FBe",
+  "factory": "0x7CeF7204a8190cf0265Cc32072196B98bAB4C7Db",
   "poolFactory": "0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660",
   "raiseImplementation": "0xe212b00D741534067E26431c041270b0Ab12d6Ff",
-  "liveRaise": "0x44DAB76AA1f680207069D99EC5469617E8a8a839",
-  "liveProjectToken": "0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303",
+  "liveRaise": "0x12c0EFAA0978831253c29aF9c9f1057307160352",
+  "liveProjectToken": "0x09A19a3A48A2A1b79CB38a61b6925Cc6CBaf2BDf",
   "previous": {
     "factory": "0x9aD36566DF9A2a550B868673EEc8b8acb05E8C1e",
     "stock": "0xA74fd4f4c46F090387Af45dCd313A9d81b7757dc",
@@ -47,17 +47,13 @@
     "liveRaise": "0x235b5B842A944527376eF57206bf11FF2C039efe",
     "liveProjectToken": "0x33123D13A4Ee156c3a3346F40727Ca733eaA0B8B"
   },
-  "usdc": "0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302",
+  "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
   "complianceAdapter": "0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2",
   "yieldVault": "0x0000000000000000000000000000000000000000",
-  "redeployedAt": "2026-12-24",
+  "redeployedAt": "2026-12-25",
   "deployTxs": {
-    "complianceAdapter": "0xdc19a50d812b4101c7afe2b39448d8ffda31a1e7e58c0e992f777b99e3873294",
-    "testnetPolicyRegistry": "0xe5a222c64e33e68d0dda06de554a2149f8b82f19305dbd4880922a1c4ad902c5",
-    "poolFactory": "0x60601b6b2c94dd3a4091eaf3975705028cbb2f6df120442142ec152cb4bd247f",
-    "raiseImplementation": "0x6a0b4370e18afb1e592a6f47c597f7a23d50b77f7a4437b55f3beb93734421e6",
-    "pairFactory": "0x838551d1b47dc21df382364bf373162ada62fa8bf90276200b7d2f192ea0e6cc",
-    "nearHrRaise": "0x1d1a46c265dd28eb15d3873fbcd014a7ae0b2f10600bb69680f13c9448245040"
+    "pairFactory": "0x0e19a46ef39bf075b4d972148a44148c51103b662420bdf06afac0df0ce83e4b",
+    "nearHrRaise": "0x5be29af7ce411992ec3239024ba7bddb6ffa40300f7c5f537f3daf3e3990f436"
   },
   "previousV2": {
     "factory": "0x291B89e9D6D5B3A5eb6295F945aEE4637bB42989",
@@ -79,23 +75,52 @@
     }
   },
   "policyRegistry": "0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C",
-  "stockToken": "0x18d4C15EEbD158151f820209ac0347C8B537848e",
-  "verificationRaise": {
-    "note": "Throwaway 2 USDC verification raise, not a surfaced live project",
-    "raise": "0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f",
-    "projectToken": "0xB05Eb0f783cB37350D90F3851146D0f3a83414AB",
-    "usdcPool": "0xc3037F466d3d04e1499C7C36B1B227E5d1f18E4c",
-    "stockPool": "0x4c8A179720a36BC541c8833C4A38Fa27FC50eaB6",
-    "usdcLpLocker": "0x536E7F055236064CCbb0f0877CfC00478ecEbC50",
-    "stockLpLocker": "0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb",
-    "txs": {
-      "faucet": "0xf3a9ad04a33856628565da6e1acd18d00a7687d1351de35668e0ce315c60f44a",
-      "create": "0xb57f2376cf8e54a7ea2c2a47728bd9833beecdd73149144b34476c7be23bd25f",
-      "approve1": "0x2457ab2316e7e83a884aaa57360bcccf83061ef6d015bd7a0b828705753f8573",
-      "commit1": "0x45d7f35b92b096913fbe2fc60a8185ee6ed6bf16c698a9864b9c4da69103750c",
-      "approve2": "0x451a2f0804d4feb85e32a7278489af12f9badeb8db5ab6ca89a8c524cac6c772",
-      "commit2": "0x833f7505426ed36d9623767bd48a49bdced4bb567b39536fb2bf223dcb592956",
-      "finalize": "0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83"
+  "stockToken": "0xFb32E5fB733cf5E77C2e8c17de6Ccf08FA45A29b",
+  "previousMockUsdc": {
+    "chainId": 84532,
+    "network": "Base Sepolia",
+    "deployer": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
+    "treasury": "0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91",
+    "factory": "0x45DF4f76d3f6A236523E542bA49b977603C94FBe",
+    "poolFactory": "0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660",
+    "raiseImplementation": "0xe212b00D741534067E26431c041270b0Ab12d6Ff",
+    "liveRaise": "0x44DAB76AA1f680207069D99EC5469617E8a8a839",
+    "liveProjectToken": "0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303",
+    "usdc": "0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302",
+    "complianceAdapter": "0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2",
+    "yieldVault": "0x0000000000000000000000000000000000000000",
+    "redeployedAt": "2026-12-24",
+    "deployTxs": {
+      "complianceAdapter": "0xdc19a50d812b4101c7afe2b39448d8ffda31a1e7e58c0e992f777b99e3873294",
+      "testnetPolicyRegistry": "0xe5a222c64e33e68d0dda06de554a2149f8b82f19305dbd4880922a1c4ad902c5",
+      "poolFactory": "0x60601b6b2c94dd3a4091eaf3975705028cbb2f6df120442142ec152cb4bd247f",
+      "raiseImplementation": "0x6a0b4370e18afb1e592a6f47c597f7a23d50b77f7a4437b55f3beb93734421e6",
+      "pairFactory": "0x838551d1b47dc21df382364bf373162ada62fa8bf90276200b7d2f192ea0e6cc",
+      "nearHrRaise": "0x1d1a46c265dd28eb15d3873fbcd014a7ae0b2f10600bb69680f13c9448245040"
+    },
+    "policyRegistry": "0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C",
+    "stockToken": "0x18d4C15EEbD158151f820209ac0347C8B537848e",
+    "verificationRaise": {
+      "note": "Throwaway 2 USDC verification raise, not a surfaced live project",
+      "raise": "0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f",
+      "projectToken": "0xB05Eb0f783cB37350D90F3851146D0f3a83414AB",
+      "usdcPool": "0xc3037F466d3d04e1499C7C36B1B227E5d1f18E4c",
+      "stockPool": "0x4c8A179720a36BC541c8833C4A38Fa27FC50eaB6",
+      "usdcLpLocker": "0x536E7F055236064CCbb0f0877CfC00478ecEbC50",
+      "stockLpLocker": "0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb",
+      "txs": {
+        "faucet": "0xf3a9ad04a33856628565da6e1acd18d00a7687d1351de35668e0ce315c60f44a",
+        "create": "0xb57f2376cf8e54a7ea2c2a47728bd9833beecdd73149144b34476c7be23bd25f",
+        "approve1": "0x2457ab2316e7e83a884aaa57360bcccf83061ef6d015bd7a0b828705753f8573",
+        "commit1": "0x45d7f35b92b096913fbe2fc60a8185ee6ed6bf16c698a9864b9c4da69103750c",
+        "approve2": "0x451a2f0804d4feb85e32a7278489af12f9badeb8db5ab6ca89a8c524cac6c772",
+        "commit2": "0x833f7505426ed36d9623767bd48a49bdced4bb567b39536fb2bf223dcb592956",
+        "finalize": "0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83"
+      }
     }
-  }
+  },
+  "usdcSource": "Circle native test USDC on Base Sepolia",
+  "faucet": "https://faucet.circle.com/",
+  "note": "Factory and NearHr raise were deployed fresh against Circle native test USDC. Compliance adapter, policy registry, pool factory, and raise implementation are reused from the previous suite.",
+  "reusedFromPrevious": "complianceAdapter, policyRegistry, poolFactory, raiseImplementation"
 }

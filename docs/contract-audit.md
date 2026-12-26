@@ -71,17 +71,17 @@ The 4 policy tests are `testAuthorizedPoolCanAddLiquidity`, `testPolicyBlocksThe
 
 The PAIR v2 contracts are deployed on Base Sepolia. The current addresses are:
 
-1. Factory: `0x45DF4f76d3f6A236523E542bA49b977603C94FBe`.
-2. USDC: `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`.
-3. Test stock: `0x18D4C15EEbD158151f820209ac0347C8B537848e`.
+1. Factory: `0x7CeF7204a8190cf0265Cc32072196B98bAB4C7Db`.
+2. USDC: `0x036CbD53842c5426634e7929541eC2318f3dCF7e` (Circle native test USDC on Base Sepolia).
+3. Test stock: `0xFb32E5fB733cf5E77C2e8c17de6Ccf08FA45A29b`.
 4. Pool factory: `0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660`.
 5. Policy registry: `0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C`.
 6. Raise implementation: `0xe212b00D741534067E26431c041270b0Ab12d6Ff`.
 7. Compliance adapter: `0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2`.
-8. Live NearHr raise: `0x44DAB76AA1f680207069D99EC5469617E8a8a839`.
-9. Live NearHr token: `0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303`.
+8. Live NearHr raise: `0x12c0EFAA0978831253c29aF9c9f1057307160352`.
+9. Live NearHr token: `0x09A19a3A48A2A1b79CB38a61b6925Cc6CBaf2BDf`.
 
-A throwaway 2 USDC verification raise at `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f` finalized on Base Sepolia. Finalize transaction: `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`. The USDC pool holds 100,000 project tokens and 0.4 test USDC; the stock pool holds 50,000 project tokens and 50,000 mock NVDAc, with its LP in `0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb`. It is not a surfaced project.
+On the previous test USDC suite, a throwaway 2 USDC verification raise at `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f` finalized on Base Sepolia. Finalize transaction: `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`. The USDC pool holds 100,000 project tokens and 0.4 test USDC; the stock pool holds 50,000 project tokens and 50,000 mock NVDAc, with its LP in `0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb`. It is not a surfaced project.
 
 The deploy transactions and the raise creation transaction are recorded in `contracts/deployments/base-sepolia.json`. The v1 reference deployment is preserved under `v1` in the same file. The redeploy commands are in `README.md`.
 

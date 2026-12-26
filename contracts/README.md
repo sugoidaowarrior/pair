@@ -16,7 +16,7 @@ At finalize the raise creates two constant product pools at a 0.30% fee: the pro
 
 ## Contracts
 
-1. `MockUSDC`: 6 decimals, public faucet. A test settlement asset, not real USDC.
+1. `Circle native test USDC`: 6 decimals on Base Sepolia, funded by the Circle faucet. Not real money. The Foundry suite still uses a local `MockUSDC` helper.
 2. `MockERC4626Vault`: minimal ERC 4626 shaped mock for the optional yield hook. Not audited and not deployed by the default script.
 3. `ComplianceAdapterStub`: `mode()` returns `STOCK_PAIRED_TESTNET` and `jurisdiction()` returns `TESTNET_ONLY`. It is a testnet stub, not a compliance system. A production ERC 3643 compatible adapter is still required before any stock paired mainnet raise.
 4. `PairFactory`: deploys the project token, creates the shared `MockStock`, clones the raise, wires the pool factory, USDC, test stock, yield vault, and compliance adapter, and keeps the raise registry.
@@ -58,7 +58,7 @@ set +a
 forge script script/Deploy.s.sol:Deploy --rpc-url base_sepolia --broadcast
 ```
 
-The script deploys `MockUSDC` when `USDC` is empty, `ComplianceAdapterStub` when `COMPLIANCE_ADAPTER` is empty, `TestnetPolicyRegistry`, `PoolFactory(address(policyRegistry))`, the `ProjectRaise` implementation, and `PairFactory(implementation, poolFactory, treasury, usdc, yieldVault, complianceAdapter)`. The `PairFactory` constructor creates the shared `MockStock`. It does not deploy `MockERC4626Vault`. Leave `YIELD_VAULT` empty to keep the hook off. The script prints `USDC`, `STOCK_TOKEN`, `POLICY_REGISTRY`, `POOL_FACTORY`, `RAISE_IMPLEMENTATION`, `PAIR_FACTORY`, `COMPLIANCE_ADAPTER`, `YIELD_VAULT`, and `TREASURY`.
+The script deploys a local `MockUSDC` when `USDC` is empty. For the live Base Sepolia suite we pass `USDC=0x036CbD53842c5426634e7929541eC2318f3dCF7e` so the factory uses Circle native test USDC. The script deploys `ComplianceAdapterStub` when `COMPLIANCE_ADAPTER` is empty, `TestnetPolicyRegistry`, `PoolFactory(address(policyRegistry))`, the `ProjectRaise` implementation, and `PairFactory(implementation, poolFactory, treasury, usdc, yieldVault, complianceAdapter)`. The `PairFactory` constructor creates the shared `MockStock`. It does not deploy `MockERC4626Vault`. Leave `YIELD_VAULT` empty to keep the hook off. The script prints `USDC`, `STOCK_TOKEN`, `POLICY_REGISTRY`, `POOL_FACTORY`, `RAISE_IMPLEMENTATION`, `PAIR_FACTORY`, `COMPLIANCE_ADAPTER`, `YIELD_VAULT`, and `TREASURY`.
 
 5. Copy the printed `PAIR_FACTORY` into the app as `NEXT_PUBLIC_PAIR_FACTORY` in `.env.local` and in Vercel. Redeploy the app.
 6. Set any new test raise addresses in `lib/live-project.ts`.
@@ -69,19 +69,19 @@ The script deploys `MockUSDC` when `USDC` is empty, `ComplianceAdapterStub` when
 The current app reads the PAIR v2 deployment:
 
 ```text
-Factory              0x45DF4f76d3f6A236523E542bA49b977603C94FBe
-USDC                 0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302
-Test stock           0x18d4C15EEbD158151f820209ac0347C8B537848e
+Factory              0x7CeF7204a8190cf0265Cc32072196B98bAB4C7Db
+USDC                 0x036CbD53842c5426634e7929541eC2318f3dCF7e
+Test stock           0xFb32E5fB733cf5E77C2e8c17de6Ccf08FA45A29b
 Compliance adapter   0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2
 Policy registry      0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C
 Yield vault          0x0000000000000000000000000000000000000000
 Pool factory         0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660
 Raise implementation 0xe212b00D741534067E26431c041270b0Ab12d6Ff
-Live NearHr raise    0x44DAB76AA1f680207069D99EC5469617E8a8a839
-Live NearHr token    0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303
+Live NearHr raise    0x12c0EFAA0978831253c29aF9c9f1057307160352
+Live NearHr token    0x09A19a3A48A2A1b79CB38a61b6925Cc6CBaf2BDf
 ```
 
-A throwaway 2 USDC verification raise at `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f` finalized on Base Sepolia and opened both pools. Finalize transaction: `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`. The USDC pool is `0xc3037F466d3d04e1499C7C36B1B227E5d1f18E4c`; the stock pool is `0x4c8A179720a36BC541c8833C4A38Fa27FC50eaB6` with its LP in `0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb`. It is not a surfaced project.
+On the previous test USDC suite, a throwaway 2 USDC verification raise at `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f` finalized on Base Sepolia and opened both pools. Finalize transaction: `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`. The USDC pool is `0xc3037F466d3d04e1499C7C36B1B227E5d1f18E4c`; the stock pool is `0x4c8A179720a36BC541c8833C4A38Fa27FC50eaB6` with its LP in `0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb`. It is not a surfaced project.
 
 The deployment transactions are recorded in `deployments/base-sepolia.json`. The v1 reference deployment is preserved under `v1` in the same file:
 

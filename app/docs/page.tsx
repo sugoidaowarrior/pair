@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { explorerAddress } from "@/lib/contracts";
 import { LIVE_PROJECT } from "@/lib/live-project";
-import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
+import { FAUCET_LABEL, FAUCET_URL, USDC_FAUCET_LABEL, USDC_FAUCET_URL } from "@/lib/faucet";
 
 export const metadata = {
   title: "Documentation / PAIR",
@@ -10,17 +10,17 @@ export const metadata = {
     "The PAIR v2 operating manual: USDC settlement, dual USDC and test stock pools, zero upfront founder cash, proof gated tranches, capped TWAB voting, and the dead man's switch."
 };
 
-const factory = "0x45DF4f76d3f6A236523E542bA49b977603C94FBe";
-const usdc = "0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302";
+const factory = "0x7CeF7204a8190cf0265Cc32072196B98bAB4C7Db";
+const usdc = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
 const compliance = "0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2";
 const policyRegistry = "0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C";
 const poolFactory = "0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660";
 const raiseImplementation = "0xe212b00D741534067E26431c041270b0Ab12d6Ff";
-const stockToken = "0x18d4C15EEbD158151f820209ac0347C8B537848e";
+const stockToken = "0xFb32E5fB733cf5E77C2e8c17de6Ccf08FA45A29b";
 
 const contracts = [
   { label: "Factory", value: factory, note: "PAIR v2 factory, live on Base Sepolia." },
-  { label: "USDC", value: usdc, note: "Test USDC with 6 decimals and a public faucet." },
+  { label: "USDC", value: usdc, note: "Circle native test USDC on Base Sepolia, 6 decimals. Get it at the Circle faucet." },
   { label: "Compliance adapter", value: compliance, note: "Stub. Returns STOCK_PAIRED_TESTNET." },
   { label: "Policy registry", value: policyRegistry, note: "Testnet B20 policy registry for the stock side." },
   { label: "Pool factory", value: poolFactory, note: "Opens the USDC pool and the test stock pool at finalize." },
@@ -122,16 +122,17 @@ export default function DocsPage() {
               <div className="docs-callout">
                 <b>PAIR v2 is live on Base Sepolia.</b>
                 <p>
-                  The PAIR v2 factory, USDC, test stock, and NearHr raise are deployed and read by this site. The contracts
+                  The PAIR v2 factory, Circle native test USDC, test stock, and NearHr raise are deployed and read by this site. The contracts
                   pass 33 Foundry tests and the app passes 9 tests on a production build. No mainnet claim is made.
                 </p>
               </div>
               <div className="docs-callout">
                 <b>Stock pool proof is live.</b>
                 <p>
-                  A throwaway 2 USDC verification raise hit its hard cap and finalized on Base Sepolia with both pools
-                  open. The USDC pool holds 100,000 project tokens and 0.4 test USDC. The stock pool holds 50,000 project
-                  tokens and 50,000 mock NVDAc, and its LP sits in its own locker. Inspect the{" "}
+                  A throwaway 2 USDC verification raise on the previous suite hit its hard cap and finalized on Base
+                  Sepolia with both pools open. The mechanics are unchanged in this suite; only the settlement asset
+                  moved to Circle native test USDC. The USDC pool holds 100,000 project tokens and 0.4 test USDC. The
+                  stock pool holds 50,000 project tokens and 50,000 mock NVDAc, and its LP sits in its own locker. Inspect the{" "}
                   <a
                     href="https://sepolia.basescan.org/tx/0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83"
                     target="_blank"
@@ -178,7 +179,11 @@ export default function DocsPage() {
                 <a href={FAUCET_URL} target="_blank" rel="noreferrer">
                   {FAUCET_LABEL}
                 </a>
-                . Raise commitments are USDC. The test USDC contract has a public faucet so testers need no bridge.
+                . Need test USDC? Use the{" "}
+                <a href={USDC_FAUCET_URL} target="_blank" rel="noreferrer">
+                  {USDC_FAUCET_LABEL}
+                </a>{" "}
+                and choose Base Sepolia. Raise commitments settle in Circle native test USDC, so testers need no bridge.
               </p>
               <p className="docs-note">
                 Live raises seed a project token/USDC pool and a project token/test stock pool at finalize. The stock side

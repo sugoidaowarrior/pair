@@ -18,7 +18,7 @@ The demo is the loop, not the platform. Every feature that does not serve the lo
 
 ## Contracts on Base Sepolia
 
-1. `MockUSDC`: 6 decimals, public faucet. This is the settlement asset for V2 raises.
+1. `Circle native test USDC`: 6 decimals on Base Sepolia, funded by the Circle faucet. This is the settlement asset for V2 raises. The Foundry tests still use a local `MockUSDC` helper.
 2. `MockERC4626Vault`: a minimal ERC 4626 shaped mock for the optional yield hook. Off by default. Never enabled by the default testnet deployment.
 3. `ComplianceAdapterStub`: `mode()` returns `STOCK_PAIRED_TESTNET` and `jurisdiction()` returns `TESTNET_ONLY`. It is a permissive testnet stub, not a compliance system.
 4. `ProjectToken`: 18 decimals, fixed 1,000,000 supply, no admin mint, no emissions, observer hook into the raise for TWAB checkpoints.

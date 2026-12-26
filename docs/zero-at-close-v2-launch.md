@@ -109,15 +109,15 @@ A v2 raise settles in test USDC. At finalize it seeds two pools: a project token
 
 | Item | Address |
 | --- | --- |
-| PAIR v2 factory | `0x45DF4f76d3f6A236523E542bA49b977603C94FBe` |
-| Test USDC | `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302` |
-| Test stock | `0x18d4C15EEbD158151f820209ac0347C8B537848e` |
+| PAIR v2 factory | `0x7CeF7204a8190cf0265Cc32072196B98bAB4C7Db` |
+| Circle native test USDC | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` |
+| Test stock | `0xFb32E5fB733cf5E77C2e8c17de6Ccf08FA45A29b` |
 | Pool factory | `0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660` |
 | Policy registry | `0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C` |
 | Raise implementation | `0xe212b00D741534067E26431c041270b0Ab12d6Ff` |
 | Compliance adapter | `0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2` |
-| NearHr raise | `0x44DAB76AA1f680207069D99EC5469617E8a8a839` |
-| NearHr token | `0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303` |
+| NearHr raise | `0x12c0EFAA0978831253c29aF9c9f1057307160352` |
+| NearHr token | `0x09A19a3A48A2A1b79CB38a61b6925Cc6CBaf2BDf` |
 
 The NearHr raise runs for 30 days from deployment, with a 100 USDC soft cap, an 800 USDC hard cap, a 3 day vote period, a 30 percent quorum, and a 30 day milestone interval. The raise is still in its raise phase, so both pools open when it finalizes. The yield vault is set to the zero address, so the ERC 4626 hook is off.
 

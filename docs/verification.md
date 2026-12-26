@@ -24,7 +24,7 @@ Current result: `tsc --noEmit` exits 0, the production build succeeds, 9 app tes
 6. The investor dossier: every gate has a source, threshold, reason, detail, weight, and action; the Ethos source is a live link.
 7. The agent refresh is not a public endpoint.
 8. A room post written by one signed in user is readable by a second signed in user once both have a room access cookie. The room page shows the position gate without an access cookie and the full room with one.
-9. The deployed PAIR v2 NearHr reads on Base Sepolia: factory mapping, token name, symbol, fixed supply, project token, hard cap of 800 test USDC, committed total bounded by the hard cap, state, founder, and a nonzero deadline. It also checks the test stock address on the factory and the raise, the 50,000 token stock pool allocation, and the raise balance of 50,000 mock stock.
+9. The deployed PAIR v2 NearHr reads on Base Sepolia: factory mapping, token name, symbol, fixed supply, project token, hard cap of 800 test USDC, committed total bounded by the hard cap, state, founder, and a nonzero deadline. It also checks the test stock address on the factory and the raise, the 50,000 token stock pool allocation, the raise balance of 50,000 mock stock, and that both the factory and the raise point to Circle native test USDC at 0x036CbD53842c5426634e7929541eC2318f3dCF7e.
 
 The CSP header and frame denial are asserted in the public routes test.
 
@@ -62,14 +62,18 @@ The 4 policy tests cover an allowed pool, a blocked pool receiver, a blocked poo
 
 ## Live stock pool verification
 
-A throwaway 2 USDC verification raise on the new factory hit its hard cap and finalized on Base Sepolia. It is not NearHr and it is not surfaced on Builds.
+A throwaway 2 USDC verification raise on the previous test USDC suite hit its hard cap and finalized on Base Sepolia. It is not NearHr and it is not surfaced on Builds. The current NearHr raise uses Circle native test USDC and remains in its raise phase; the dual pool code path is unchanged.
 
 1. Raise: `0xeEc045b3c5b15D0Ef24300C3E41Ec9b8f1FdB60f`. Project token: `0xB05Eb0f783cB37350D90F3851146D0f3a83414AB`.
 2. Create transaction: `0xb57f2376cf8e54a7ea2c2a47728bd9833beecdd73149144b34476c7be23bd25f`. Commit transactions: `0x45d7f35b92b096913fbe2fc60a8185ee6ed6bf16c698a9864b9c4da69103750c` and `0x833f7505426ed36d9623767bd48a49bdced4bb567b39536fb2bf223dcb592956`. Finalize transaction: `0x27a9669cad5c9e2ebb077274b48a6a99dd8b18a8601450f2bb539e877ac35b83`.
 3. USDC pool: `0xc3037F466d3d04e1499C7C36B1B227E5d1f18E4c`. Reserves read back as 0.4 test USDC and 100,000 project tokens. Its LP locker is `0x536E7F055236064CCbb0f0877CfC00478ecEbC50`, holding the full LP supply.
 4. Stock pool: `0x4c8A179720a36BC541c8833C4A38Fa27FC50eaB6`. Reserves read back as 50,000 project tokens and 50,000 mock NVDAc. Its LP locker is `0x9559ef461C2a22EEc819a83BDa45D3C0a311B0bb`, holding 50,000 stock pool LP tokens.
 5. The stock locker token is the stock pool, its beneficiary is the treasury `0x509f19CD0Ca81Fa748AD6489a6E0Bb4720b11a91`, its cliff ends at `1829700877`, its vest ends at `1861236877`, and `releasable()` is 0.
-6. The raise read back as state `Success`, `totalRaised` 2 USDC, `treasuryAssets` 1.6 USDC, and `stockLiquidity` 50,000 tokens. `raiseCount()` is 2 and the NearHr raise remains state `Active`.
+6. The raise read back as state `Success`, `totalRaised` 2 USDC, `treasuryAssets` 1.6 USDC, and `stockLiquidity` 50,000 tokens. On that previous factory, `raiseCount()` was 2. The current factory has `raiseCount()` 1 and its NearHr raise remains state `Active`.
+
+## Circle native test USDC switch check
+
+The new factory and NearHr raise were opened on the local production build after the Circle USDC switch. The raise page rendered the link `Get test USDC at the Circle faucet (choose Base Sepolia)` with `href` `https://faucet.circle.com/`, the USDC balance label, and no horizontal overflow at 800 px. Production `/docs` returned 200 with the new factory, Circle USDC, test stock, NearHr raise, and Circle faucet link. The unauthenticated new raise route returned 307 to sign in.
 
 ## Prior manual browser checks
 
@@ -83,17 +87,17 @@ These checks were run on the v1 screens before the V2 upgrade and remain relevan
 
 ## Onchain state
 
-The PAIR v2 suite was deployed on Base Sepolia on Dec 24, 2026 after the test pass.
+The current PAIR v2 factory and NearHr raise were deployed on Base Sepolia on Dec 25, 2026 against Circle native test USDC. The compliance adapter, policy registry, pool factory, and raise implementation are reused from the prior suite.
 
-1. Factory: `0x45DF4f76d3f6A236523E542bA49b977603C94FBe`.
-2. USDC: `0xA759E74A4c38BCB3c407CC836bDE08cC03c2d302`.
-3. Test stock: `0x18d4C15EEbD158151f820209ac0347C8B537848e`.
+1. Factory: `0x7CeF7204a8190cf0265Cc32072196B98bAB4C7Db`.
+2. USDC: `0x036CbD53842c5426634e7929541eC2318f3dCF7e` (Circle native test USDC on Base Sepolia, funded by the Circle faucet).
+3. Test stock: `0xFb32E5fB733cf5E77C2e8c17de6Ccf08FA45A29b`.
 4. Pool factory: `0xBAcf124A70722B57b3a2bee69a6E2F4dBc69F660`.
 5. Policy registry: `0x0F6F5b81359d7B833FCA4d56d31edfb53535EB1C`.
 6. Raise implementation: `0xe212b00D741534067E26431c041270b0Ab12d6Ff`.
 7. Compliance adapter: `0x609a079C1912A0B6F8E05Bc8C06500a25005DDA2`.
-8. Live NearHr raise: `0x44DAB76AA1f680207069D99EC5469617E8a8a839`.
-9. Live NearHr token: `0x5651C6E1fa102bf3Bdc0A533a04E5e30Aa48E303`.
+8. Live NearHr raise: `0x12c0EFAA0978831253c29aF9c9f1057307160352`.
+9. Live NearHr token: `0x09A19a3A48A2A1b79CB38a61b6925Cc6CBaf2BDf`.
 
 The NearHr raise is still in its raise phase. Both the USDC pool and the test stock pool are created when it finalizes.
 

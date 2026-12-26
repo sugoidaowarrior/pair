@@ -15,7 +15,7 @@ import type { PrivateKeyAccount } from "viem/accounts";
 import type { SessionUser } from "@/lib/auth";
 import { ensureWallet, getWalletAccount, type StoredWallet } from "@/lib/wallet";
 import { assertPairChain } from "@/lib/chain-guard";
-import { FAUCET_LABEL, FAUCET_URL } from "@/lib/faucet";
+import { FAUCET_LABEL, FAUCET_URL, USDC_FAUCET_LABEL, USDC_FAUCET_URL } from "@/lib/faucet";
 import { explainTransactionError } from "@/lib/tx-errors";
 
 type SendState = "idle" | "sending" | "sent" | "confirmed" | "error";
@@ -257,6 +257,14 @@ export function WalletPanel({ user }: { user: SessionUser }) {
             rel="noreferrer"
           >
             Get testnet ETH at the {FAUCET_LABEL} <span aria-hidden="true">→</span>
+          </a>
+          <a
+            className="link-btn"
+            href={USDC_FAUCET_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Get test USDC at the {USDC_FAUCET_LABEL} (choose Base Sepolia) <span aria-hidden="true">→</span>
           </a>
           {balanceState === "error" && <div className="wallet-alert">The balance could not be read. Try refresh.</div>}
         </section>
