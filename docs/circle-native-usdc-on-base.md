@@ -41,8 +41,28 @@ The Foundry suite passes 33 tests. The app suite passes 9 tests on the productio
 
 This is a testnet change. It swaps a mock dollar for Circle's native test USDC on Base Sepolia. It does not make the mock stock a real security, does not make the raise a compliant offering, and does not put real funds at risk.
 
-## Short post for X
+## Caption for X
 
-PAIR v2 raises now settle in Circle native test USDC on Base Sepolia. The raise page, wallet, and docs link the Circle faucet so testers can get USDC in a few clicks. New factory and NearHr raise are live. 33 contract tests, 9 app tests. Testnet only. @buildonbase
+PAIR v2 raises now settle in Circle native test USDC on Base Sepolia. The Circle faucet link is live in the app. New factory and NearHr raise are live. 33 Foundry tests, 9 app tests. Testnet only. @buildonbase
 
 https://pair-gilt.vercel.app
+
+## Suggested image order
+
+1. `00_x_banner_5x2.png` for the main post or the pinned reply.
+2. `01_settlement.png` for the Circle native test USDC switch.
+3. `02_live.png` for the new factory, NearHr raise, token, and test stock.
+4. `03_faucet.png` for the Circle faucet steps.
+5. `04_rules.png` for what did not change.
+6. `05_verified.png` for the readback and test counts.
+7. `06_testnet.png` for the mock stock and testnet caveat.
+
+## Alt text for images
+
+1. PAIR banner. A real test dollar. Circle native test USDC on Base Sepolia. Settlement asset USDC at 0x036CbD53842c5426634e7929541eC2318f3dCF7e.
+2. Card. PAIR v2 raises settle in Circle native test USDC at 0x036CbD53842c5426634e7929541eC2318f3dCF7e on Base Sepolia. 6 decimals.
+3. Card. New PAIR v2 factory 0x7CeF7204a8190cf0265Cc32072196B98bAB4C7Db and new NearHr raise 0x12c0EFAA0978831253c29aF9c9f1057307160352 are live. NearHr is active.
+4. Card. Get test USDC at https://faucet.circle.com/ by choosing Base Sepolia. Four steps show how to claim test USDC and get test ETH.
+5. Card. The rules did not move. Only the dollar did. 80 percent milestone treasury, 20 percent USDC pool, 100,000 project tokens for the USDC pool, 50,000 project tokens for the stock pool.
+6. Card. Read back onchain. 33 Foundry tests, 9 app tests, 6 USDC decimals, NearHr active. Factory usdc and raise usdc both return the Circle USDC address.
+7. Card. Testnet only. The stock stays mock. Mock NVDAc Test Stock behind ComplianceAdapterStub. NearHr is active. Pools open at finalize. Not mainnet. Not a real security.
