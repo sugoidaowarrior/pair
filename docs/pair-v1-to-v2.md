@@ -4,7 +4,7 @@
 
 A founder can raise 800 ETH and take 800 ETH. The backer gets a token, a vesting chart, and a story about what the founder will build next. Most fundraising asks the investor to trust the story. PAIR was built to make the contract carry that trust.
 
-Version one was a stock paired launchpad on Base Sepolia. Version two is a USDC launchpad where the founder takes zero at close, four proof gates stand between a vote and a payout, and a refund button is wired into block zero. This is the whole path between them: what version one was, why it was rebuilt, and what version two does now.
+Version one was a stock paired launchpad on Base Sepolia. Version two is a dual pool launchpad: it settles in USDC, pays the founder zero at close, puts four proof gates between a vote and a payout, wires a refund button into block zero, and opens both a USDC pool and a test stock pool at finalize. This is the whole path between them: what version one was, why it was rebuilt, and what version two does now.
 
 ## The original bet
 
@@ -43,7 +43,7 @@ Version one was a good sketch and a real testnet build. It was not the contract 
 
 ## The version two rebuild
 
-A version two raise moves the financial core to test USDC with 6 decimals. The founder takes zero at close. The treasury is USDC, not ETH and not the project token. Four proof gates stand between a vote and a payout. Control is capped time weighted voting. The exit is automatic. At finalize the raise opens two pools.
+A version two raise moves the financial core to test USDC with 6 decimals. The founder takes zero at close. The treasury is USDC, not ETH and not the project token. Four proof gates stand between a vote and a payout. Control is capped time weighted voting. The exit is automatic. At finalize the raise opens two pools. Version two is still stock paired. The difference is that version one raised ETH and paired only with stock; version two settles in USDC and pairs with USDC and test stock.
 
 | Area | Version one | Version two |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ The demo recording that unlocks a tranche comes from this room, so the room is n
 
 ### The stock side stays honest
 
-Version two did not abandon the stock idea. It moved USDC to the primary leg and demoted the stock pair to a second pool. The stock is `MockStock`, named NVDAc Test Stock, behind `ComplianceAdapterStub`. The stub reports mode `STOCK_PAIRED_TESTNET` and jurisdiction `TESTNET_ONLY`; the permissive `TestnetPolicyRegistry` is not a compliance system. The four policy tests check a pool as receiver and a pool as executor, not only a swap recipient.
+Version two did not abandon the stock pair. It kept the stock pair and added a USDC pool beside it. The USDC pool is the primary liquidity leg for settlement; the stock pool still opens at finalize. The stock is `MockStock`, named NVDAc Test Stock, behind `ComplianceAdapterStub`. The stub reports mode `STOCK_PAIRED_TESTNET` and jurisdiction `TESTNET_ONLY`; the permissive `TestnetPolicyRegistry` is not a compliance system. The four policy tests check a pool as receiver and a pool as executor, not only a swap recipient.
 
 A production ERC 3643 compatible adapter, transfer rules, counsel, and a regulated stock leg are required before any stock paired mainnet raise. The testnet build does not fake KYC to make the chart look finished.
 
@@ -140,7 +140,7 @@ There are no external users. At mainnet a stock paired raise needs a legal wrapp
 
 Fixed supply of 1,000,000. Founder vesting. The LP lock. The room as the place where evidence lives. No platform KYC on testnet. The conviction that most launchpads optimize the sale while the real question is who can extract cash, when, under what proof, and who controls the reserve.
 
-Version two keeps the stock idea but no longer lets it carry the entire identity. USDC is the reserve. Proof is the release mechanism. The holder has an exit that does not ask the founder.
+Version two keeps the stock pair and adds a USDC pool beside it. USDC is the reserve. Proof is the release mechanism. The holder has an exit that does not ask the founder.
 
 ## How to verify any raise
 
