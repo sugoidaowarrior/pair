@@ -163,3 +163,29 @@ Version one proved the model could exist on testnet. Version two makes the found
 The testnet is live. The first build is NearHr. The code is public. Read the contracts, then tell me what breaks.
 
 Capital should follow evidence. Community should be the product. That is PAIR.
+
+## Caption for X
+
+PAIR v1 raised ETH and paired only with stock. PAIR v2 settles in USDC and is still stock paired: a USDC pool and a test stock pool open at finalize. Founder cash at close is 0 percent. Read the full rebuild. @buildonbase
+
+https://pair-gilt.vercel.app
+
+## Suggested image order
+
+1. `00_x_banner_5x2.png` for the main post.
+2. `01_v1.png` after the section on what version one was.
+3. `02_six_holes.png` after the section on why it was rebuilt.
+4. `03_dual_pool.png` after the section that says version two is still stock paired.
+5. `04_proof.png` after the section on zero at close, evidence, and voting.
+6. `05_exit.png` after the section on the exit and fixed supply.
+7. `06_live.png` at the end with the live record and limits.
+
+## Alt text for images
+
+1. PAIR v1 to v2 banner. From v1 to v2, the full rebuild. Still stock paired, now dual pool. Founder cash at close is 0 percent, with 80 percent milestone treasury, 20 percent USDC pool, and a 50,000 token mock stock leg.
+2. Card. Version one was stock paired on ETH. 1,000,000 fixed supply, 30 percent founder cash cap, 150,000 project tokens in one stock pool, and 31 contract tests.
+3. Card. Six holes made the rebuild necessary: cash at close, a story milestone, sold out voting, an ETH treasury, no exit, and stock pair overload.
+4. Card. Version two is still stock paired and now dual pool. 100,000 project tokens pair with 20 percent of accepted USDC in the USDC pool, and 50,000 project tokens pair with 50,000 mock NVDAc in the stock pool.
+5. Card. Zero at close. Founder cash at close is 0 percent. 80 percent is a milestone treasury, 20 percent is the USDC pool leg, and four proof gates need a demo recording URI, commit hash, live URL, and invoice manifest. Vote weight is capped at 30 day TWAB.
+6. Card. Exit and fixed supply. Two consecutive rejected milestones or 30 days with no proof freeze payouts and open an exact pro rata ragequit. Supply is fixed at 1,000,000 tokens.
+7. Card. Read back onchain, still testnet. 33 Foundry tests, 9 app tests, both pools opened in a 2 test USDC proof raise, and the live NearHr raise is Active.
